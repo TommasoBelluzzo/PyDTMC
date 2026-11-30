@@ -86,6 +86,10 @@ jobs:
         source "$(conda info --base)/etc/profile.d/conda.sh"
         conda create --quiet --yes --name conda-build-env python=3.12 conda-build anaconda-client
         conda activate conda-build-env
+        if ! anaconda --token "$ANACONDA_API_TOKEN" whoami; then
+          echo "CONDA AUTHENTICATION FAILED"
+          exit 1
+        fi
         URL="https://files.pythonhosted.org/packages/source/p/pydtmc/pydtmc-${VERSION}.tar.gz"
         FILE="/tmp/pydtmc-${VERSION}.tar.gz"
         for ATTEMPT in {1..30}; do
@@ -110,9 +114,18 @@ jobs:
           exit 1
         fi
         conda config --set always_yes yes
-        conda config --set anaconda_upload yes
+        conda config --set anaconda_upload no
         conda config --set changeps1 no
-        conda-build --channel conda-forge --override-channels --use-local --output-folder /tmp/conda-build .
+        conda-build --channel conda-forge --override-channels --use-local --package-format .conda --output-folder /tmp/conda-build .
+        FILE="/tmp/conda-build/noarch/pydtmc-${VERSION}-py_0.conda"
+        if [[ ! -s "$FILE" ]]; then
+          echo "CONDA PACKAGE FILE UNAVAILABLE ($VERSION)"
+          exit 1
+        fi
+        if ! anaconda --token "$ANACONDA_API_TOKEN" upload --user TommasoBelluzzo --label main "$FILE"; then
+          echo "CONDA PUBLICATION FAILED ($VERSION)"
+          exit 1
+        fi
     - name: Conda Metadata
       env:
         VERSION: ${{ steps.version.outputs.version }}
