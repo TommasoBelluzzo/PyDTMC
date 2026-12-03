@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from __future__ import annotations
+
 __all__ = [
     'calculate_first_passage_distance',
     'calculate_stationary_distance',

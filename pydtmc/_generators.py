@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
 
+from __future__ import annotations
+
 __all__ = [
     'hmm_cpg_islands',
     'hmm_dishonest_casino',

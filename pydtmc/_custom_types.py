@@ -204,8 +204,9 @@ if _tp.TYPE_CHECKING:
     tmc: _tp.TypeAlias = MarkovChain
 
 else:
-    thmm = _tp.ForwardRef('HiddenMarkovModel')
-    tmc = _tp.ForwardRef('MarkovChain')
+
+    thmm = _tp.ForwardRef('HiddenMarkovModel', module='pydtmc')
+    tmc = _tp.ForwardRef('MarkovChain', module='pydtmc')
 
 ohmm = _tp.Optional[thmm]
 omc = _tp.Optional[tmc]

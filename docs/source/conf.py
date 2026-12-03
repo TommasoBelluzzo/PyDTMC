@@ -141,7 +141,7 @@ autodoc_typehints_format = 'short'
 
 # Autodoc Typehints
 
-set_type_checking_flag = True
+set_type_checking_flag = False
 simplify_optional_unions = True
 always_use_bars_union = True
 typehints_fully_qualified = False
@@ -474,26 +474,6 @@ class _SphinxPostTransformReturnTypes(_sppt.SphinxPostTransform):
 #############
 
 # noinspection PyUnusedLocal
-def _hook_autodoc_before_process_signature(app, obj, bound_method):  # pylint: disable=unused-argument
-
-    from pydtmc import assessments
-    from pydtmc import comparisons
-    from pydtmc import plotting
-
-    from pydtmc.hidden_markov_model import HiddenMarkovModel
-    from pydtmc.markov_chain import MarkovChain
-
-    assessments.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    assessments.__dict__.setdefault('MarkovChain', MarkovChain)
-
-    comparisons.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    comparisons.__dict__.setdefault('MarkovChain', MarkovChain)
-
-    plotting.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    plotting.__dict__.setdefault('MarkovChain', MarkovChain)
-
-
-# noinspection PyUnusedLocal
 def _hook_autodoc_process_docstring(app, what, name, obj, options, lines):  # pylint: disable=unused-argument
 
     if (what != 'property') or (not isinstance(obj, property)):
@@ -518,6 +498,25 @@ def _hook_autodoc_process_docstring(app, what, name, obj, options, lines):  # py
         lines.append('')
 
     lines.append(f':rtype: {annotation}')
+
+
+# noinspection PyUnusedLocal
+def _hook_doctree_read(app, doctree):  # pylint: disable=unused-argument
+
+    aliases = {
+        'pydtmc.hidden_markov_model.HiddenMarkovModel': 'pydtmc.HiddenMarkovModel',
+        'pydtmc.markov_chain.MarkovChain': 'pydtmc.MarkovChain'
+    }
+
+    for node in doctree.findall(_san.pending_xref):
+
+        if node.get('refdomain') != 'py':
+            continue
+
+        target = node.get('reftarget')
+
+        if target in aliases:
+            node['reftarget'] = aliases[target]
 
 
 # noinspection PyUnusedLocal
@@ -604,8 +603,8 @@ def setup(app):
     app.add_post_transform(_SphinxPostTransformLists)
     app.add_post_transform(_SphinxPostTransformProperties)
 
-    app.connect('autodoc-before-process-signature', _hook_autodoc_before_process_signature)
     app.connect('autodoc-process-docstring', _hook_autodoc_process_docstring, priority=700)
     app.connect('builder-inited', _hook_builder_inited)
+    app.connect('doctree-read', _hook_doctree_read)
     app.connect('html-page-context', _hook_html_page_context)
     app.connect('missing-reference', _hook_missing_reference)
