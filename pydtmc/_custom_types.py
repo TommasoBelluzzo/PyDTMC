@@ -132,10 +132,8 @@ import scipy.sparse as _spsp
 
 try:
     import pandas as _pd
-    _pandas_found = True
 except ImportError:
     _pd = None
-    _pandas_found = False
 
 
 #########
@@ -183,7 +181,7 @@ oarray = _tp.Optional[tarray]
 tnum = _tp.Union[float, int]
 onum = _tp.Optional[tnum]
 
-if _pandas_found:
+if _pd is not None:
     tvec = _tp.Union[_tp.List[tnum], tarray, _pd.Series]
     tmat = _tp.Union[_tp.List[_tp.List[tnum]], tarray, _spsp.spmatrix, _pd.DataFrame]
 else:

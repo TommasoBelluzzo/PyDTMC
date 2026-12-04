@@ -50,10 +50,8 @@ import scipy.sparse as _spsp
 
 try:
     import pandas as _pd
-    _pandas_found = True
 except ImportError:  # pragma: no cover
     _pd = None
-    _pandas_found = False
 
 # Internal
 
@@ -96,6 +94,7 @@ def build_mc_graph(p: _ct.tarray, states: _ct.tlist_str) -> _ct.tgraph:
     graph = _nx.DiGraph()
     graph.add_nodes_from(states)
 
+    # noinspection PyTupleAssignmentBalance
     rows, columns = _np.nonzero(p > 0.0)
 
     graph.add_weighted_edges_from(
@@ -336,7 +335,7 @@ def is_number(value: _ct.tany) -> bool:
 
 def is_pandas(value: _ct.tany) -> bool:
 
-    return _pandas_found and isinstance(value, (_pd.DataFrame, _pd.Series))
+    return (_pd is not None) and isinstance(value, (_pd.DataFrame, _pd.Series))
 
 
 def is_spmatrix(value: _ct.tany) -> bool:

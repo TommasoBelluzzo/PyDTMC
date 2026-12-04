@@ -19,21 +19,15 @@ import types as _tp
 
 # Libraries
 
-# noinspection PyUnresolvedReferences
-import networkx as _nx  # noqa: F401
-
+import networkx as _nx
 import numpy as _np
 import numpy.testing as _npt
-
-# noinspection PyUnresolvedReferences
-import scipy.sparse as _spsp  # noqa: F401
+import scipy.sparse as _spsp
 
 try:
     import pandas as _pd
-    _pandas_found = True
 except ImportError:  # pragma: no cover
     _pd = None
-    _pandas_found = False
 
 # Internal
 
@@ -42,8 +36,7 @@ from pydtmc._constants import (
     FTOL as _FTOL
 )
 
-# noinspection PyUnresolvedReferences
-from pydtmc import (  # noqa
+from pydtmc import (
     HiddenMarkovModel as _HiddenMarkovModel,
     MarkovChain as _MarkovChain,
     ValidationError as _ValidationError
@@ -68,20 +61,21 @@ def assert_stochastic_matrix(matrix):
 
 def evaluate(value):
 
-    if 'pd.' in value and not _pandas_found:
+    if ('pd.' in value) and (_pd is None):
         skip = True
     else:
 
         skip = False
 
-        value = value.replace('np.', '_np.')
-        value = value.replace('nx.', '_nx.')
-        value = value.replace('pd.', '_pd.')
-        value = value.replace('spsp.', '_spsp.')
-        value = value.replace('HiddenMarkovModel', '_HiddenMarkovModel')
-        value = value.replace('MarkovChain', '_MarkovChain')
-        value = value.replace('ValidationError', '_ValidationError')
-        value = eval(value)
+        value = eval(value, {
+            'np': _np,
+            'nx': _nx,
+            'pd': _pd,
+            'spsp': _spsp,
+            'HiddenMarkovModel': _HiddenMarkovModel,
+            'MarkovChain': _MarkovChain,
+            'ValidationError': _ValidationError
+        })
 
     return value, skip
 

@@ -4447,10 +4447,11 @@ class MarkovChain(_bc.Model):
     def urn_model(model: str, n: int, states: _ct.olist_str = None) -> _ct.tmc:
 
         """
-        | The method generates a Markov chain based on the specified urn model, with **2n + 1** states.
+        | The method generates a Markov chain based on the specified urn model.
 
         | **Notes:**
 
+        - The chain has :math:`2n + 1` states, where :math:`n` is the number of elements in each urn.
         - The Ehrenfest model changes the state by one at each transition.
         - The Bernoulli-Laplace model permits transitions to neighboring states or remaining in the current state.
         - Both models have reflecting boundaries.

@@ -44,10 +44,8 @@ import scipy.special as _sps
 
 try:
     import pydot as _pyd
-    _pydot_found = True
 except ImportError:  # pragma: no cover
     _pyd = None
-    _pydot_found = False
 
 # Internal
 
@@ -1077,7 +1075,7 @@ def _get_ticks_steps(length: int, interval: int = 1, offset: int = 0, cell_bound
 
 def _is_graphviz_available(layout: _ct.ostr = None) -> bool:
 
-    if not _pydot_found:  # pragma: no cover
+    if _pyd is None:  # pragma: no cover
         return False
 
     if layout is None:
@@ -1308,12 +1306,6 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _
 
         panels.append((name, matrix, color_map, ann))
 
-    legend_handlers_symbols, legend_handlers_states = [], []
-
-    if not detailed:
-        legend_handlers_symbols = [_mplpc.Patch(facecolor=color_map_symbols(i), label=label) for i, label in enumerate(hmm.symbols)]
-        legend_handlers_states = [_mplpc.Patch(facecolor=color_map_states(i), label=label) for i, label in enumerate(hmm.states)]
-
     figure, axes = _mplp.subplots(nrows=4, sharex=True, figsize=(_FIGURE_WIDTH * 1.5, _FIGURE_HEIGHT), tight_layout=True, dpi=dpi)
     axes = list(axes.flat)
 
@@ -1339,6 +1331,10 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _
     legend_margin = None
 
     if not detailed:
+
+        legend_handlers_symbols = [_mplpc.Patch(facecolor=color_map_symbols(i), label=label) for i, label in enumerate(hmm.symbols)]
+        legend_handlers_states = [_mplpc.Patch(facecolor=color_map_states(i), label=label) for i, label in enumerate(hmm.states)]
+
         legend_handlers = legend_handlers_symbols + legend_handlers_states
         legend_labels = hmm.symbols + hmm.states
         legend_margin = _draw_legend_bottom(figure, legend_handlers, legend_labels, tight_layout=True)
@@ -1746,16 +1742,6 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi
     denominator = _np.dot(centered, centered)
     autocorrelation_available = (maximum_lag > 0) and (denominator > 0.0)
 
-    if autocorrelation_available:
-        lags = _np.arange(1, maximum_lag + 1)
-        correlations = _np.array([_np.dot(centered[:-lag], centered[lag:]) / denominator for lag in lags])
-        threshold = _sps.ndtri(0.975) / _np.sqrt(size)  # pylint: disable=no-member
-        limit = min(1.0, max(_np.max(_np.abs(correlations)), threshold) * 1.1)
-        ticks_lags = _get_ticks_steps(maximum_lag, offset=1)
-    else:  # pragma: no cover
-        lags, correlations = _np.array([]), _np.array([])
-        threshold, limit, ticks_lags = None, None, None
-
     offset = 1 if model.__class__.__name__ == 'MarkovChain' else 0
     x_residuals = _np.arange(offset, size + offset)
     ticks_residuals = _get_ticks_steps(size, offset=offset)
@@ -1787,7 +1773,16 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi
 
     ax_distribution.set_title('Distribution', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
 
-    if autocorrelation_available:
+    if not autocorrelation_available:  # pragma: no cover
+        ax_autocorrelation.set_xticks([])
+        ax_autocorrelation.set_yticks([])
+    else:
+
+        lags = _np.arange(1, maximum_lag + 1)
+        correlations = _np.array([_np.dot(centered[:-lag], centered[lag:]) / denominator for lag in lags])
+        threshold = _sps.ndtri(0.975) / _np.sqrt(size)  # pylint: disable=no-member
+        limit = min(1.0, max(_np.max(_np.abs(correlations)), threshold) * 1.1)
+        ticks_lags = _get_ticks_steps(maximum_lag, offset=1)
 
         ax_autocorrelation.axhspan(-threshold, threshold, color=_DEFAULT_COLOR_REFERENCE, alpha=0.2)
         ax_autocorrelation.vlines(lags, 0.0, correlations, color=_DEFAULT_COLOR_DATA, linewidth=_LINE_WIDTH)
@@ -1798,10 +1793,6 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi
         ax_autocorrelation.set_ylim(-limit, limit)
 
         ax_autocorrelation.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
-
-    else:  # pragma: no cover
-        ax_autocorrelation.set_xticks([])
-        ax_autocorrelation.set_yticks([])
 
     ax_autocorrelation.set_title('Autocorrelation', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
 
@@ -1943,20 +1934,6 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
     spectral_gap = (mu is not None) and (not _np.isclose(mu, 1.0))
     slem_circle = (mu is not None) and (not _np.isclose(mu, 0.0))
 
-    if spectral_gap:
-        cs = _np.linspace(-1.1, 1.1, 201)
-        x_spectral_gap, y_spectral_gap = _np.meshgrid(cs, cs)
-        z_spectral_gap = x_spectral_gap ** 2.0 + y_spectral_gap ** 2.0
-        levels = [mu ** 2.0, 1.0]
-    else:
-        x_spectral_gap, y_spectral_gap, z_spectral_gap, levels = None, None, None, None
-
-    if slem_circle:
-        x_slem_circle = mu * x_unit_circle
-        y_slem_circle = mu * y_unit_circle
-    else:
-        x_slem_circle, y_slem_circle = None, None
-
     x_evalues, y_evalues = _np.real(evalues_final), _np.imag(evalues_final)
     ticks = _np.linspace(-1.0, 1.0, 9)
     labels_x = [str(i + 1) for i in range(mc.size)]
@@ -1969,11 +1946,19 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
     handles, labels = [], []
 
     if spectral_gap:
+
+        cs = _np.linspace(-1.1, 1.1, 201)
+        x_spectral_gap, y_spectral_gap = _np.meshgrid(cs, cs)
+        z_spectral_gap = x_spectral_gap ** 2.0 + y_spectral_gap ** 2.0
+        levels = [mu ** 2.0, 1.0]
+
         ax_evalues.contourf(x_spectral_gap, y_spectral_gap, z_spectral_gap, levels=levels, colors=_DEFAULT_COLOR_REFERENCE, alpha=0.2)
         handles.append(_mplpc.Patch(facecolor=_DEFAULT_COLOR_REFERENCE, alpha=0.2))
         labels.append('Spectral Gap')
 
     if slem_circle:
+        x_slem_circle = mu * x_unit_circle
+        y_slem_circle = mu * y_unit_circle
         ax_evalues.plot(x_slem_circle, y_slem_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
 
     ax_evalues.plot(x_unit_circle, y_unit_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='-', linewidth=_LINE_WIDTH_EMPHASIZED)
