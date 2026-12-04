@@ -195,40 +195,17 @@ omat = _tp.Optional[tmat]
 
 if _tp.TYPE_CHECKING:
 
-    from .hidden_markov_model import HiddenMarkovModel
-    from .markov_chain import MarkovChain
-
-    thmm: _tp.TypeAlias = HiddenMarkovModel
-    tmc: _tp.TypeAlias = MarkovChain
-
-else:
-
-    thmm = _tp.ForwardRef('HiddenMarkovModel', module='pydtmc')
-    tmc = _tp.ForwardRef('MarkovChain', module='pydtmc')
-
-ohmm = _tp.Optional[thmm]
-omc = _tp.Optional[tmc]
-
-tmdl = _tp.Union[thmm, tmc]
-omdl = _tp.Optional[tmdl]
-
-tlist_hmm = _tp.List[thmm]
-olist_hmm = _tp.Optional[tlist_hmm]
-
-tlist_mc = _tp.List[tmc]
-olist_mc = _tp.Optional[tlist_mc]
-
-tlist_mdl = _tp.List[tmdl]
-olist_mdl = _tp.Optional[tlist_mdl]
-
-thmms = _tp.Union[thmm, tlist_hmm]
-ohmms = _tp.Optional[thmms]
-
-tmcs = _tp.Union[tmc, tlist_mc]
-omcs = _tp.Optional[tmcs]
-
-tmdls = _tp.Union[tmdl, tlist_mdl]
-omdls = _tp.Optional[tmdls]
+    from ._model_types import (
+        thmm, ohmm,
+        thmms, ohmms,
+        tmc, omc,
+        tmcs, omcs,
+        tmdl, omdl,
+        tmdls, omdls,
+        tlist_hmm, olist_hmm,
+        tlist_mc, olist_mc,
+        tlist_mdl, olist_mdl
+    )
 
 # LISTS
 
@@ -463,3 +440,17 @@ trpaths = _tp.Union[_rpaths[ttup_int], _rpaths[ttup_str]]
 orpaths = _tp.Optional[trpaths]
 trpaths_str = _rpaths[ttup_str]
 orpaths_str = _tp.Optional[trpaths_str]
+
+
+#############
+# FUNCTIONS #
+#############
+
+def initialize_library_types():
+
+    from . import _model_types
+
+    globals().update({
+        name: getattr(_model_types, name)
+        for name in _model_types.__all__
+    })
