@@ -473,25 +473,6 @@ class _SphinxPostTransformReturnTypes(_sppt.SphinxPostTransform):
 #############
 
 # noinspection PyUnusedLocal
-def _hook_autodoc_before_process_signature(app, obj, bound_method):  # pylint: disable=unused-argument
-
-    from pydtmc.hidden_markov_model import HiddenMarkovModel
-    from pydtmc.markov_chain import MarkovChain
-
-    from pydtmc import assessments
-    assessments.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    assessments.__dict__.setdefault('MarkovChain', MarkovChain)
-
-    from pydtmc import comparisons
-    comparisons.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    comparisons.__dict__.setdefault('MarkovChain', MarkovChain)
-
-    from pydtmc import plotting
-    plotting.__dict__.setdefault('HiddenMarkovModel', HiddenMarkovModel)
-    plotting.__dict__.setdefault('MarkovChain', MarkovChain)
-
-
-# noinspection PyUnusedLocal
 def _hook_autodoc_process_docstring(app, what, name, obj, options, lines):  # pylint: disable=unused-argument
 
     if (what != 'property') or (not isinstance(obj, property)):
@@ -621,9 +602,8 @@ def setup(app):
     app.add_post_transform(_SphinxPostTransformLists)
     app.add_post_transform(_SphinxPostTransformProperties)
 
-    app.connect('autodoc-before-process-signature', _hook_autodoc_before_process_signature, priority=300)
     app.connect('autodoc-process-docstring', _hook_autodoc_process_docstring, priority=700)
-    app.connect('builder-inited', _hook_builder_inited)
-    app.connect('doctree-read', _hook_doctree_read)
-    app.connect('html-page-context', _hook_html_page_context)
-    app.connect('missing-reference', _hook_missing_reference)
+    app.connect('builder-inited', _hook_builder_inited, priority=500)
+    app.connect('doctree-read', _hook_doctree_read, priority=500)
+    app.connect('html-page-context', _hook_html_page_context, priority=500)
+    app.connect('missing-reference', _hook_missing_reference, priority=500)
