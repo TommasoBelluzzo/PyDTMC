@@ -157,6 +157,7 @@ def test_cached_method_mutability():
         def __init__(self):
             self.calls = 0
 
+        # noinspection PyUnusedLocal
         @_cached_method
         def value(self, statistic):  # pylint: disable=unused-argument
             self.calls += 1

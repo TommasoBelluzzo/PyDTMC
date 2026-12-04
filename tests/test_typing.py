@@ -41,7 +41,7 @@ from pydtmc._custom_types import (
 def test_forward_references_mandatory():
 
     # noinspection PyUnusedLocal
-    def _test(mc: _tmc, hmm: _thmm) -> _tlist_mdl:
+    def _test(mc: _tmc, hmm: _thmm) -> _tlist_mdl:  # pylint: disable=unused-argument
         pass
 
     hints = _tp.get_type_hints(_test)
@@ -54,7 +54,7 @@ def test_forward_references_mandatory():
 def test_forward_references_optional():
 
     # noinspection PyUnusedLocal
-    def _test(mc: _omc, hmm: _ohmm):
+    def _test(mc: _omc, hmm: _ohmm):  # pylint: disable=unused-argument
         pass
 
     hints = _tp.get_type_hints(_test)
