@@ -61,7 +61,7 @@ For the latest development version:
 pip install git+https://github.com/TommasoBelluzzo/PyDTMC.git
 ```
 
-**Note:** [Graphviz](https://graphviz.org/) and [pydot](https://pypi.org/project/pydot/) are recommended for graph visualization using the `plot_graph` function.
+**Note:** [Graphviz](https://graphviz.org/) and [pydot](https://pypi.org/project/pydot/) are optional dependencies that enable the extended rendering mode for plots.
 
 ## Resources
 

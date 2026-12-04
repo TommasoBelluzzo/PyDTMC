@@ -165,6 +165,7 @@ html_short_title = ''
 html_show_sourcelink = False
 html_show_sphinx = False
 html_static_path = ['_static']
+html_extra_path = ['../../llms.txt']
 html_style = 'css/style.css'
 html_theme = 'sphinx_rtd_theme'
 html_theme_options = {'language_selector': False, 'version_selector': False}

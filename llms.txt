@@ -1,0 +1,27 @@
+# PyDTMC
+
+> PyDTMC is a lightweight Python library focused on discrete-time Markov chains and hidden Markov models. It provides a comprehensive set of classes and functions for creating, manipulating, analyzing, simulating, and visualizing Markovian stochastic processes.
+
+Important notes:
+* PyDTMC is open-source and distributed under the MIT license.
+* Python 3.12 or greater is required.
+* Core dependencies are [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [NetworkX](https://networkx.org/), and [Matplotlib](https://matplotlib.org/).
+* Extended rendering for plots is supported through the optional integration of [Graphviz](https://graphviz.org/) and [pydot](https://pypi.org/project/pydot/).
+
+## Installation
+
+* [PyPI](https://pypi.org/project/PyDTMC/): Install using `pip install pydtmc`.
+* [Conda Forge](https://anaconda.org/conda-forge/pydtmc): Install using `conda install -c conda-forge pydtmc`.
+
+## Project Resources
+
+* [GitHub](https://github.com/TommasoBelluzzo/PyDTMC): The official repository.
+* [Documentation](https://pydtmc.readthedocs.io/): The library documentation, including installation instructions, complete API reference, and practical guides.
+* [Examples](https://github.com/TommasoBelluzzo/PyDTMC/tree/master/examples): Standalone application examples with source code, example data, and usage instructions.
+* [Releases](https://github.com/TommasoBelluzzo/PyDTMC/releases): Library release history.
+
+## Citation & License
+
+* [Zenodo](https://doi.org/10.5281/zenodo.23423407): Scientific software citation.
+* [Citation](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/CITATION.cff): Machine-readable software citation metadata.
+* [License](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/LICENSE.md): MIT license.
