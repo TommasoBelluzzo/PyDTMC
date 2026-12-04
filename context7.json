@@ -1,0 +1,5 @@
+{
+    "$schema": "https://context7.com/schema/context7.json",
+    "projectTitle": "PyDTMC",
+    "description": "PyDTMC is a lightweight Python library focused on discrete-time Markov chains and hidden Markov models. It provides a comprehensive set of classes and functions for creating, manipulating, analyzing, simulating, and visualizing Markovian stochastic processes."
+}
