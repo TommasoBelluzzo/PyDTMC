@@ -53,7 +53,7 @@ class SequenceModel:  # pylint: disable=missing-class-docstring
     @classmethod
     def from_file(cls, path: str | Path) -> 'SequenceModel':
 
-        path = path if isinstance(path, str) else Path(path)
+        path = path if isinstance(path, Path) else Path(path)
 
         text = path.read_text(encoding='utf-8')
         sequence = ''.join(text.split()).upper()

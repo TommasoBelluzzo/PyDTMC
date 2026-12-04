@@ -9,7 +9,7 @@ import numpy as np
 from pydtmc import HiddenMarkovModel
 
 
-class RegimeModel:  # pylint: disable=missing-class-docstring
+class MarketRegimeModel:  # pylint: disable=missing-class-docstring
 
     _states = ['regime_1', 'regime_2', 'regime_3']
     _symbols = ['negative', 'neutral', 'positive']
@@ -102,9 +102,9 @@ class RegimeModel:  # pylint: disable=missing-class-docstring
         return self._hmm.p.copy()
 
     @classmethod
-    def from_csv(cls, path: str | Path) -> 'RegimeModel':
+    def from_csv(cls, path: str | Path) -> 'MarketRegimeModel':
 
-        path = path if isinstance(path, str) else Path(path)
+        path = path if isinstance(path, Path) else Path(path)
 
         observations = []
 

@@ -21,15 +21,15 @@ Lowercase characters are accepted and handled, but ambiguous symbols such as `N`
 The `SequenceModel` class:
 1. Reads and validates the nucleotide sequence.
 2. Fits a first-order PyDTMC `MarkovChain` from consecutive nucleotides.
-3. Generates a reproducible sequence using `MarkovChain.simulate()`.
+3. Generates a reproducible sequence using `simulate()`.
 4. Computes observed and generated nucleotide and dinucleotide frequencies.
 5. Calculates the fitted chain's stationary nucleotide frequencies.
 
 The following metrics are calculated:
-- **Generated sequence:** a new nucleotide sequence sampled from the fitted model.
-- **Nucleotide frequencies:** fractions of `A`, `C`, `G`, and `T` in each sequence.
-- **Dinucleotide frequencies:** fractions of each consecutive nucleotide pair.
-- **Stationary frequencies:** long-run nucleotide probabilities under the fitted chain.
+* **Generated sequence:** a new nucleotide sequence sampled from the fitted model.
+* **Nucleotide frequencies:** fractions of `A`, `C`, `G`, and `T` in each sequence.
+* **Dinucleotide frequencies:** fractions of each consecutive nucleotide pair.
+* **Stationary frequencies:** long-run nucleotide probabilities under the fitted chain.
 
 A first-order model preserves only one-step conditional structure.\
 It does not model codons, biological constraints, or long-range sequence dependencies.\

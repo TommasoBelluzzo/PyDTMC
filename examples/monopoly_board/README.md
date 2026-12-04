@@ -34,6 +34,6 @@ The `MonopolyModel` class:
 5. Estimates finite-horizon square visits and simulates a sequence of positions.
 
 The following metrics are calculated:
-- **Stationary probability:** the long-run proportion of rolls ending on each square.
-- **Expected visits:** expected number of times a roll ends on each square, starting at `GO` and excluding the initial position.
-- **Simulated positions:** a reproducible sequence of model positions.
+* **Stationary probability:** the long-run proportion of rolls ending on each square.
+* **Expected visits:** expected number of times a roll ends on each square, starting at `GO` and excluding the initial position.
+* **Simulated positions:** a reproducible sequence of model positions.

@@ -52,10 +52,14 @@ class ReliabilityModel:  # pylint: disable=missing-class-docstring
         if initial_state not in self._states:
             raise ValueError(f'Unknown initial state: {initial_state!r}.')
 
-        rewards = [float(state in self._available_states) for state in self._states]
-        expected_rewards = self._chain.expected_rewards(hours - 1, rewards)
+        if hours == 1:
+            value = float(initial_state in self._available_states)
+        else:
 
-        value = float(expected_rewards[self._states.index(initial_state)])
+            rewards = [float(state in self._available_states) for state in self._states]
+            expected_rewards = self._chain.expected_rewards(hours - 1, rewards)
+
+            value = float(expected_rewards[self._states.index(initial_state)])
 
         return value
 
@@ -75,7 +79,7 @@ class ReliabilityModel:  # pylint: disable=missing-class-docstring
     @classmethod
     def from_csv(cls, path: str | Path) -> 'ReliabilityModel':
 
-        path = path if isinstance(path, str) else Path(path)
+        path = path if isinstance(path, Path) else Path(path)
 
         incidents = []
 

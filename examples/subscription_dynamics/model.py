@@ -117,7 +117,7 @@ class SubscriptionModel:  # pylint: disable=missing-class-docstring
     @classmethod
     def from_csv(cls, path: str | Path) -> 'SubscriptionModel':
 
-        path = path if isinstance(path, str) else Path(path)
+        path = path if isinstance(path, Path) else Path(path)
 
         customers = {}
 

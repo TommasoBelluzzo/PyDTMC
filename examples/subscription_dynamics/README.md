@@ -16,9 +16,9 @@ python main.py --customers path/to/customers.csv --months 18 --discount 0.02
 ```
 
 The synthetic `customers.csv` contains monthly histories for 200 customers, with three columns:
-- `customer_id`: unique customer identifier;
-- `month`: consecutive observation index, starting at `0`;
-- `state`: `active`, `at_risk`, `dormant`, or `churned`.
+* `customer_id`: unique customer identifier;
+* `month`: consecutive observation index, starting at `0`;
+* `state`: `active`, `at_risk`, `dormant`, or `churned`.
 
 Each history starts in `active` and ends in `churned`. The file includes the terminal churn observation. All months are equal-length modelling steps, not calendar months.
 
@@ -30,12 +30,12 @@ The `RetentionModel` class:
 5. Calculates finite-horizon churn, expected remaining lifetime, and discounted contributions.
 
 The following metrics are calculated:
-- **Observed mean lifetime:** average monthly transitions before churn in the sample.
-- **Model mean time to churn:** expected transitions until churn, starting from `active`.
-- **Churn probability:** probability of reaching `churned` within the selected horizon.
-- **Retention probability:** probability of remaining unchurned at that horizon.
-- **Discounted lifetime contribution:** expected discounted contribution until churn, including the starting month.
-- **Retention by state:** horizon-specific survival probability from each non-terminal state.
+* **Observed mean lifetime:** average monthly transitions before churn in the sample.
+* **Model mean time to churn:** expected transitions until churn, starting from `active`.
+* **Churn probability:** probability of reaching `churned` within the selected horizon.
+* **Retention probability:** probability of remaining unchurned at that horizon.
+* **Discounted lifetime contribution:** expected discounted contribution until churn, including the starting month.
+* **Retention by state:** horizon-specific survival probability from each non-terminal state.
 
 For illustration, monthly contributions are 20 units in `active`, 12 in `at_risk`, and zero otherwise.\
 The default discount rate is 1% per month.

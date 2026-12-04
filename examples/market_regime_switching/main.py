@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-from model import RegimeModel  # pylint: disable=import-error
+from model import MarketRegimeModel  # pylint: disable=import-error
 
 
 def main() -> None:
@@ -10,7 +10,7 @@ def main() -> None:
     parser.add_argument('--observations', type=Path, default=Path(__file__).with_name('observations.csv'))
     args = parser.parse_args()
 
-    model = RegimeModel.from_csv(args.observations)
+    model = MarketRegimeModel.from_csv(args.observations)
     model.fit()
 
     print(f'Observations: {model.observations_count}')

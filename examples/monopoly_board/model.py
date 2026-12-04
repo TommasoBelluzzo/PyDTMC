@@ -117,7 +117,7 @@ class MonopolyModel:  # pylint: disable=missing-class-docstring
     @classmethod
     def from_json(cls, path: str | Path) -> 'MonopolyModel':
 
-        path = path if isinstance(path, str) else Path(path)
+        path = path if isinstance(path, Path) else Path(path)
 
         data = loads(Path(path).read_text(encoding='utf-8'))
         squares = data['squares']
