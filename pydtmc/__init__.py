@@ -52,9 +52,6 @@ from pydtmc.hidden_markov_model import (
     HiddenMarkovModel
 )
 
-from pydtmc import _custom_types as _ct
-_ct.initialize_library_types()
-
 from pydtmc.assessments import (
     assess_change_point,
     assess_hidden_states,
@@ -91,3 +88,6 @@ from pydtmc.plotting import (
     plot_spectrum,
     plot_trellis
 )
+
+from pydtmc import _custom_types as _ct
+_ct.initialize_library_types()
