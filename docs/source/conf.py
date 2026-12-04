@@ -141,7 +141,7 @@ autodoc_typehints_format = 'short'
 
 # Autodoc Typehints
 
-set_type_checking_flag = False
+set_type_checking_flag = True
 simplify_optional_unions = True
 always_use_bars_union = True
 typehints_fully_qualified = False
