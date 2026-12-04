@@ -68,7 +68,7 @@ def main() -> None:
         print(f'  {label:<9}{normal:>12.2%}{stressed:>12.2%}')
 
     print('')
-    print(f'Default probability term structure:')
+    print('Default probability term structure:')
     print(f'  {"Year":<4}{"Normal Cum.":>16}{"Normal Marg.":>16}{"Stressed Cum.":>16}{"Stressed Marg.":>16}')
 
     for i in range(args.years):
