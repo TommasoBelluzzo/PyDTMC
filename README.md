@@ -41,7 +41,8 @@ PyDTMC is a lightweight Python library focused on discrete-time Markov chains an
 
 ## Installation
 
-PyDTMC requires **Python 3.12 or greater** and depends on [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [NetworkX](https://networkx.org/), and [Matplotlib](https://matplotlib.org/).
+PyDTMC requires **Python 3.12 or greater** and depends on [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [NetworkX](https://networkx.org/), and [Matplotlib](https://matplotlib.org/).\
+Extended rendering for plots is supported through the optional integration of [Graphviz](https://graphviz.org/) and [pydot](https://pypi.org/project/pydot/).
 
 For the [PyPI](https://pypi.org/) installation:
 
@@ -60,8 +61,6 @@ For the latest development version:
 ```bash
 pip install git+https://github.com/TommasoBelluzzo/PyDTMC.git
 ```
-
-**Note:** [Graphviz](https://graphviz.org/) and [pydot](https://pypi.org/project/pydot/) are optional dependencies that enable the extended rendering mode for plots.
 
 ## Resources
 

@@ -154,7 +154,7 @@ typehints_use_rtype = False
 # ePub
 
 epub_title = project
-epub_exclude_files = ['search.html']
+epub_exclude_files = ['search.html', 'llms.txt']
 
 # HTML
 
@@ -165,7 +165,7 @@ html_short_title = ''
 html_show_sourcelink = False
 html_show_sphinx = False
 html_static_path = ['_static']
-html_extra_path = ['../../llms.txt']
+html_extra_path = ['../../llms.txt'] if _osp.isfile(_osp.join(_base_directory, '../../llms.txt')) else []
 html_style = 'css/style.css'
 html_theme = 'sphinx_rtd_theme'
 html_theme_options = {'language_selector': False, 'version_selector': False}
