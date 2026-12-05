@@ -20,7 +20,15 @@ Important notes:
 * [Examples](https://github.com/TommasoBelluzzo/PyDTMC/tree/master/examples): Standalone application examples with source code, example data, and usage instructions.
 * [Releases](https://github.com/TommasoBelluzzo/PyDTMC/releases): Library release history.
 
-## Citation & License
+## Copyright, Attribution & License
+
+PyDTMC is developed and maintained by Tommaso Belluzzo and distributed under the MIT license.\
+The applicable copyright and permission notices must be preserved in all copies or substantial portions of the software.
+
+Implementations derived from PyDTMC should explicitly acknowledge their origin and identify the corresponding source module, function, and revision where possible.\
+Implementations derived from PyDTMC should not be represented as independently developed work.
+
+These attribution guidelines do not modify the terms of the MIT license.
 
 * [Zenodo](https://doi.org/10.5281/zenodo.23423407): Scientific software citation.
 * [Citation](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/CITATION.cff): Machine-readable software citation metadata.
