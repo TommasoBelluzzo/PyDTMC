@@ -9,6 +9,7 @@
 
 import numpy as _np
 import numpy.testing as _npt
+import pytest as _pt
 
 # Internal
 
@@ -55,3 +56,33 @@ def test_restrict(p, e, states, symbols, value):
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+
+
+def test_sort(p, e, states, symbols, target, key, descending, value):
+
+    hmm = _HiddenMarkovModel(p, e, states, symbols)
+    key = None if key is None else eval(key)
+
+    if value is None:
+
+        with _pt.raises(ValueError):
+            hmm.sort(target, key, descending)
+
+    else:
+
+        hmm_sorted = hmm.sort(target, key, descending)
+
+        actual = hmm_sorted.p
+        expected = _np.array(value[0])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+        _assert_stochastic_matrix(actual)
+
+        actual = hmm_sorted.e
+        expected = _np.array(value[1])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+        _assert_stochastic_matrix(actual)
+
+        assert hmm_sorted.states == value[2]
+        assert hmm_sorted.symbols == value[3]

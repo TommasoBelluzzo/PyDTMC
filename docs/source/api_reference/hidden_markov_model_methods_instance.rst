@@ -26,6 +26,7 @@ Instance Methods
       restrict,
       sequence_probability,
       simulate,
+      sort,
       synchronization_entropy,
       synchronization_information,
       to_dictionary,

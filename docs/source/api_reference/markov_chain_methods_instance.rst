@@ -55,6 +55,7 @@ Instance Methods
       sensitivity,
       sequence_probability,
       simulate,
+      sort,
       spectral_aggregation,
       stationary_perturbation_bound,
       stationary_sampling,

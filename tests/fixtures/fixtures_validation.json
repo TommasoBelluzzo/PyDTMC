@@ -4351,6 +4351,88 @@
       "is_valid": false
     }
   ],
+  "validate_sorting_function_data": [
+    {
+      "value": null,
+      "is_valid": true
+    },
+    {
+      "value": true,
+      "is_valid": false
+    },
+    {
+      "value": 1,
+      "is_valid": false
+    },
+    {
+      "value": 3.14,
+      "is_valid": false
+    },
+    {
+      "value": {},
+      "is_valid": false
+    },
+    {
+      "value": [],
+      "is_valid": false
+    },
+    {
+      "value": "",
+      "is_valid": false
+    },
+    {
+      "value": "function",
+      "is_valid": false
+    },
+    {
+      "value": "int",
+      "is_valid": false
+    },
+    {
+      "value": "str",
+      "is_valid": false
+    },
+    {
+      "value": "def f(x): return x",
+      "is_valid": true
+    },
+    {
+      "value": "def f(x): return int(x)",
+      "is_valid": true
+    },
+    {
+      "value": "def f(x): return len(x)",
+      "is_valid": true
+    },
+    {
+      "value": "def f(x): return 1",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: x.lower()",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: int(x)",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: int(x[1:])",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: (len(x), x.lower())",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: -len(x)",
+      "is_valid": true
+    },
+    {
+      "value": "lambda x: 0",
+      "is_valid": true
+    }
+  ],
   "validate_status_data": [
     {
       "value": 0,

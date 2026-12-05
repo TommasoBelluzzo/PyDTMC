@@ -65,6 +65,7 @@ from pydtmc._validation import (
     validate_rewards as _validate_rewards,
     validate_sequence as _validate_sequence,
     validate_sequences as _validate_sequences,
+    validate_sorting_function as _validate_sorting_function,
     validate_status as _validate_status,
     validate_string as _validate_string,
     validate_strings as _validate_strings,
@@ -592,6 +593,22 @@ def test_validate_sequences(value, labels, flex, is_valid):
     else:
         with _pt.raises(Exception):
             _validate_sequences(value, labels, flex)
+
+
+def test_validate_sorting_function(value, is_valid):
+
+    if isinstance(value, str):
+        if value.startswith('def'):
+            value = _string_to_function(value)
+        elif value.startswith('lambda'):
+            value = eval(value)
+
+    if is_valid:
+        result = _validate_sorting_function(value)
+        assert (result is None) or callable(result)
+    else:
+        with _pt.raises(Exception):
+            _validate_sorting_function(value)
 
 
 def test_validate_status(value, labels, is_valid):

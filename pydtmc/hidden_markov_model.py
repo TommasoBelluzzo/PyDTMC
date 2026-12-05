@@ -1014,6 +1014,42 @@ class HiddenMarkovModel(_bc.Model):
 
         return simulation
 
+    @_dc.object_mark(instance_generator=True)
+    def sort(self, target: str, key: _ct.osfunc = None, descending: bool = False) -> _ct.thmm:
+
+        """
+        | The method returns a hidden Markov model whose hidden states or emitted symbols are sorted according to the specified criteria.
+
+        | **Notes:**
+
+        - The sorting function receives a label of the specified target and returns its sorting key.
+        - The sorting is stable: labels with equal sorting keys retain their original relative order.
+        - Sorting hidden states reorders the rows and columns of the transition matrix and the rows of the emission matrix.
+        - Sorting emitted symbols reorders only the columns of the emission matrix.
+
+        :param target:
+         - **states** for sorting hidden states;
+         - **symbols** for sorting emitted symbols.
+        :param key: a callable object defining the sorting key (*if omitted, labels are sorted lexicographically*).
+        :param descending: a boolean indicating whether sorting must be performed in descending order.
+        :raises ValidationError: if any input argument is not compliant.
+        :raises ValueError: if the sorting callable does not define a valid ordering.
+        """
+
+        try:
+
+            target = _v.validate_enumerator(target, ['states', 'symbols'])
+            key = _v.validate_sorting_function(key)
+            descending = _v.validate_boolean(descending)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        p_out, e_out, states_out, symbols_out = _g.hmm_sort(self.__p, self.__e, self.__states, self.__symbols, target, key, descending)
+        hmm = HiddenMarkovModel(p_out, e_out, states_out, symbols_out)
+
+        return hmm
+
     @_dc.object_mark(aliases=['hs'])
     def synchronization_entropy(self, length: int) -> _ct.tarray:
 

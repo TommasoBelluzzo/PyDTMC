@@ -333,6 +333,29 @@ def test_reweight(p, weights, value):
     _assert_stochastic_matrix(actual)
 
 
+def test_sort(p, states, key, descending, value):
+
+    mc = _MarkovChain(p, states)
+    key = None if key is None else eval(key)
+
+    if value is None:
+
+        with _pt.raises(ValueError):
+            mc.sort(key, descending)
+
+    else:
+
+        mc_sorted = mc.sort(key, descending)
+
+        actual = mc_sorted.p
+        expected = _np.array(value[0])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+        _assert_stochastic_matrix(actual)
+
+        assert mc_sorted.states == value[1]
+
+
 def test_spectral_aggregation(p, method, s, value):
 
     mc = _MarkovChain(p)

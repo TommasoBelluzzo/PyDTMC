@@ -2774,6 +2774,36 @@ class MarkovChain(_bc.Model):
         return simulation
 
     @_dc.object_mark(instance_generator=True)
+    def sort(self, key: _ct.osfunc = None, descending: bool = False) -> _ct.tmc:
+
+        """
+        | The method returns a Markov chain whose states are sorted according to the specified criteria.
+
+        | **Notes:**
+
+        - The sorting function receives a state name and returns its sorting key.
+        - The sorting is stable: states with equal sorting keys retain their original relative order.
+
+        :param key: a callable object defining the sorting key (*if omitted, states are sorted lexicographically*).
+        :param descending: a boolean indicating whether sorting must be performed in descending order.
+        :raises ValidationError: if any input argument is not compliant.
+        :raises ValueError: if the sorting callable does not define a valid ordering.
+        """
+
+        try:
+
+            key = _v.validate_sorting_function(key)
+            descending = _v.validate_boolean(descending)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        p_out, states_out = _g.mc_sort(self.__p, self.__states, key, descending)
+        mc = MarkovChain(p_out, states_out)
+
+        return mc
+
+    @_dc.object_mark(instance_generator=True)
     def spectral_aggregation(self, s: int, method: str = 'adaptive') -> _ct.tmc:
 
         """

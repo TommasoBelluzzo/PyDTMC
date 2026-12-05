@@ -11,8 +11,9 @@ __all__ = [
     'hmm_from_graph',
     'hmm_from_matrices',
     'hmm_gilbert_elliott',
-    'hmm_restrict',
     'hmm_random',
+    'hmm_restrict',
+    'hmm_sort',
     'mc_approximation',
     'mc_bernoulli_trials',
     'mc_birth_death',
@@ -48,6 +49,7 @@ __all__ = [
     'mc_reversibilize',
     'mc_reweight',
     'mc_self_attention',
+    'mc_sort',
     'mc_spectral_aggregation',
     'mc_sub',
     'mc_teleport',
@@ -351,6 +353,38 @@ def hmm_restrict(p: _ct.tarray, e: _ct.tarray, states: _ct.tlist_str, symbols: _
     symbol_names = [*map(symbols.__getitem__, sub_symbols)]
 
     return p, e, state_names, symbol_names
+
+
+def hmm_sort(p: _ct.tarray, e: _ct.tarray, states: _ct.tlist_str, symbols: _ct.tlist_str, target: str, key: _ct.osfunc, descending: bool) -> _ct.thmm_gen_x:
+
+    labels = states if target == 'states' else symbols
+
+    if key is None:
+        indices = sorted(range(len(labels)), key=labels.__getitem__, reverse=descending)
+    else:
+
+        try:
+            indices = sorted(range(len(labels)), key=lambda i: key(labels[i]), reverse=descending)
+        except Exception as ex:
+            raise ValueError('The sorting callable does not define a valid ordering.') from ex
+
+    if target == 'states':
+
+        p = p[_np.ix_(indices, indices)]
+        e = e[indices, :]
+
+        states_final = [*map(states.__getitem__, indices)]
+        symbols_final = symbols.copy()
+
+    else:
+
+        p = _np.copy(p)
+        e = e[:, indices]
+
+        states_final = states.copy()
+        symbols_final = [*map(symbols.__getitem__, indices)]
+
+    return p, e, states_final, symbols_final
 
 
 # HMM STATIC GENERATORS
@@ -1193,6 +1227,23 @@ def mc_reversibilize(p: _ct.tarray, recurrent_classes_indices: _ct.tlists_int, t
     return result
 
 
+def mc_sort(p: _ct.tarray, states: _ct.tlist_str, key: _ct.osfunc, descending: bool) -> _ct.tmc_gen_x:
+
+    if key is None:
+        indices = sorted(range(len(states)), key=states.__getitem__, reverse=descending)
+    else:
+
+        try:
+            indices = sorted(range(len(states)), key=lambda i: key(states[i]), reverse=descending)
+        except Exception as ex:
+            raise ValueError('The sorting callable does not define a valid ordering.') from ex
+
+    p = p[_np.ix_(indices, indices)]
+    states_final = [*map(states.__getitem__, indices)]
+
+    return p, states_final
+
+
 def mc_spectral_aggregation(method: str, p: _ct.tarray, is_ergodic: bool, pi: _ct.tlist_array, s: int) -> _ct.tmc_gen_x:
 
     size = p.shape[0]
@@ -1927,7 +1978,7 @@ def mc_population_genetics_model(model: str, n: int, s: float, u: float, v: floa
             nmi = n - i
             ri = r * i
 
-            pm1 = (i / n) * (((ri * v) + (nmi * vi)) / (ri + nmi))
+            pm1 = (i / n) * (((ri * u) + (nmi * vi)) / (ri + nmi))
             pp1 = (nmi / n) * (((ri * ui) + (nmi * v)) / (ri + nmi))
 
             p[i, i - 1] = pm1

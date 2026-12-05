@@ -67,6 +67,7 @@ __all__ = [
     'tlim_num', 'olim_num',
     'trfunc', 'orfunc',
     'trfunc_f', 'orfunc_f',
+    'tsfunc', 'osfunc',
     # Compound Types - Specific
     'tass_cp', 'oass_cp',
     'tass_cnt', 'oass_cnt',
@@ -315,6 +316,9 @@ orfunc = _tp.Optional[trfunc]
 
 trfunc_f = _tp.Union[trfunc, str]
 orfunc_f = _tp.Optional[trfunc_f]
+
+tsfunc = _tp.Callable[[str], tany]
+osfunc = _tp.Optional[tsfunc]
 
 # COMPOUND TYPES - SPECIFIC
 

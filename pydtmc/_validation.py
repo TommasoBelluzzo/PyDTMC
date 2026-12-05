@@ -41,6 +41,7 @@ __all__ = [
     'validate_rewards',
     'validate_sequence',
     'validate_sequences',
+    'validate_sorting_function',
     'validate_status',
     'validate_string',
     'validate_strings',
@@ -987,15 +988,15 @@ def validate_random_distribution(value: _ct.tany, rng: _ct.trand, accepted_value
     if callable(value):  # pragma: no cover
 
         if 'of numpy.random' not in repr(value):
-            raise ValueError('The "@arg@" parameter, when specified as a callable function, must be defined in the "numpy.random" module.')
+            raise ValueError('The "@arg@" parameter, when specified as a callable object, must be defined in the "numpy.random" module.')
 
         value = value.__name__
 
         if value not in dir(rng):
-            raise ValueError('The "@arg@" parameter, when specified as a callable function, must reference a valid "numpy.random" module object.')
+            raise ValueError('The "@arg@" parameter, when specified as a callable object, must reference a valid "numpy.random" module object.')
 
         if value not in accepted_values:
-            raise ValueError(f'The "@arg@" parameter, when specified as a callable function, must reference one of the following "numpy.random" module objects: {", ".join(accepted_values)}.')
+            raise ValueError(f'The "@arg@" parameter, when specified as a callable object, must reference one of the following "numpy.random" module objects: {", ".join(accepted_values)}.')
 
         value = getattr(rng, value)
 
@@ -1013,7 +1014,7 @@ def validate_random_distribution(value: _ct.tany, rng: _ct.trand, accepted_value
 
         return value
 
-    raise TypeError('The "@arg@" parameter must be either a callable function or the name of a callable function.')
+    raise TypeError('The "@arg@" parameter must be either a callable object or the name of a callable object.')
 
 
 def validate_rewards(value: _ct.tany, size: int) -> _ct.tarray:
@@ -1094,6 +1095,14 @@ def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _c
             value.append(validate_sequence(value_current, labels))
         except Exception as ex:
             raise ValueError('The "@arg@" parameter contains invalid elements.') from ex
+
+    return value
+
+
+def validate_sorting_function(value: _ct.tany) -> _ct.osfunc:
+
+    if (value is not None) and (not callable(value)):
+        raise TypeError('The "@arg@" parameter must be either null or a callable object.')
 
     return value
 
@@ -1195,8 +1204,8 @@ def validate_time_points(value: _ct.tany) -> _ct.ttimes_in:
 # noinspection PyBroadException
 def validate_transition_function(value: _ct.tany) -> _ct.ttfunc:
 
-    if value is None or _ins.isclass(value) or not callable(value):
-        raise TypeError('The "@arg@" parameter must be a callable function or method.')
+    if (value is None) or _ins.isclass(value) or (not callable(value)):
+        raise TypeError('The "@arg@" parameter must be a callable object.')
 
     sig = _ins.signature(value)
 

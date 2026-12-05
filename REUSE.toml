@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "Tommaso Belluzzo"
+SPDX-License-Identifier = "MIT"
