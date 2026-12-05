@@ -324,11 +324,24 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
     elif quadrature_type == 'simpson-rule':
 
         nodes = _np.linspace(a, b, size)
+        step = nodes[1] - nodes[0]
 
-        weights = _np.kron(_np.ones((size + 1) // 2, dtype=float), _np.array([2.0, 4.0]))
-        weights = weights[:size]
-        weights[0] = weights[-1] = 1
-        weights = ((nodes[1] - nodes[0]) / 3.0) * weights
+        weights = _np.zeros(size, dtype=float)
+
+        if size == 2:
+            weights[:] = step / 2.0
+        else:
+
+            size_simpson = size if (size % 2) == 1 else size - 3
+
+            if size_simpson >= 3:
+                weights[:size_simpson] = 2.0
+                weights[1:size_simpson - 1:2] = 4.0
+                weights[0] = weights[size_simpson - 1] = 1.0
+                weights[:size_simpson] *= step / 3.0
+
+            if (size % 2) == 0:
+                weights[-4:] += (3.0 * step / 8.0) * _np.array([1.0, 3.0, 3.0, 1.0])
 
     elif quadrature_type == 'trapezoid-rule':
 

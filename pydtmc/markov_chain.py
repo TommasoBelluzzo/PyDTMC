@@ -3755,6 +3755,7 @@ class MarkovChain(_bc.Model):
         - The transition function receives 4 arguments, in order: **x_index**, **x_value**, **y_index** and **y_value**, representing the indices and values of the origin and destination quadrature nodes.
         - The transition function must return a finite, non-negative real scalar.
         - If all transition weights in a row are 0, a uniform transition distribution is assigned.
+        - The Simpson quadrature uses the 1/3 rule for odd state counts, the combined 1/3 and 3/8 rules for even state counts greater than 2, and falls back to the trapezoidal rule for 2 states.
 
         :param quadrature_type:
          - **gauss-chebyshev** for the Gauss-Chebyshev quadrature;
@@ -3766,7 +3767,7 @@ class MarkovChain(_bc.Model):
         :param possible_states: the possible states of the process.
         :param f: the transition function of the process.
         :param quadrature_interval: the quadrature interval used to compute the nodes and weights (*if omitted, the interval [0, 1] is used*).
-        :raises ValidationError: if any input argument is not compliant or if Simpson quadrature is requested with an even number of states.
+        :raises ValidationError: if any input argument is not compliant.
         :raises ValueError: if the transition function returns an invalid value, if the quadrature produces invalid nodes or weights, if any transition weight is invalid or if the Gauss-Legendre quadrature fails to converge.
         """
 
@@ -3779,9 +3780,6 @@ class MarkovChain(_bc.Model):
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
-
-        if (quadrature_type == 'simpson-rule') and ((len(possible_states) % 2) == 0):  # pragma: no cover
-            raise _ValidationError('The quadrature based on the Simpson rule requires an odd number of possible states.')
 
         p = _ft.mc_fit_function(quadrature_type, quadrature_interval, possible_states, f)
         mc = MarkovChain(p, possible_states)

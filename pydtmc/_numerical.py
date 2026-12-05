@@ -39,7 +39,7 @@ import math as _mt
 import networkx as _nx
 import numpy as _np
 import numpy.linalg as _npl
-import scipy.special as _sps
+import scipy.special as _spc
 
 
 # Internal
@@ -388,7 +388,7 @@ def randomized_quantile_residuals(probabilities: _ct.tarray, observations: _ct.t
     values = lower + (observed * rng.random_sample(size))
     values = _np.clip(values, _np.nextafter(0.0, 1.0), _np.nextafter(1.0, 0.0))
 
-    residuals = _sps.ndtri(values)  # pylint: disable=no-member
+    residuals = _spc.ndtri(values)  # pylint: disable=no-member
 
     return residuals
 
@@ -458,7 +458,7 @@ def gth_solve(p: _ct.tarray) -> _ct.tarray:
 
             for sl_i in range(sl_n - 1):
 
-                sl_scale = _sps.logsumexp(sl_a[sl_i, sl_i + 1:sl_n])
+                sl_scale = _spc.logsumexp(sl_a[sl_i, sl_i + 1:sl_n])
 
                 if _np.isneginf(sl_scale):  # pragma: no cover
                     sl_n = sl_i + 1
@@ -475,7 +475,7 @@ def gth_solve(p: _ct.tarray) -> _ct.tarray:
             sl_x[sl_n - 1] = 0.0
 
             for sl_i in range(sl_n - 2, -1, -1):
-                sl_x[sl_i] = _sps.logsumexp(sl_x[sl_i + 1:sl_n] + sl_a[sl_i + 1:sl_n, sl_i])
+                sl_x[sl_i] = _spc.logsumexp(sl_x[sl_i + 1:sl_n] + sl_a[sl_i + 1:sl_n, sl_i])
 
             sl_x = _np.exp(sl_x - _np.max(sl_x))
             sl_x /= _np.sum(sl_x)
@@ -592,9 +592,9 @@ def kullback_leibler_divergence(p: _ct.tarray, pi: _ct.tarray, phi: _ct.tarray, 
     super_q = _np.dot(_np.dot(phi, q), _np.transpose(phi))
     super_pi = _np.dot(_np.dot(pi, phi), _np.transpose(phi))
 
-    theta = _np.sum(_sps.rel_entr(p[positive, :], super_q[positive, :]), axis=1)  # pylint: disable=no-member
+    theta = _np.sum(_spc.rel_entr(p[positive, :], super_q[positive, :]), axis=1)  # pylint: disable=no-member
     t = _np.dot(pi[positive], theta)
-    u = _np.sum(_sps.rel_entr(pi[positive], super_pi[positive]))  # pylint: disable=no-member
+    u = _np.sum(_spc.rel_entr(pi[positive], super_pi[positive]))  # pylint: disable=no-member
 
     kld = float((t - u) / _np.log(2.0))
 

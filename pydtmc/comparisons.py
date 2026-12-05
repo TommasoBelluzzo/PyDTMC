@@ -24,7 +24,7 @@ import inspect as _ins
 import numpy as _np
 import numpy.linalg as _npl
 import scipy.optimize as _spo
-import scipy.special as _sps
+import scipy.special as _spc
 
 # Internal
 
@@ -206,9 +206,9 @@ def calculate_stationary_divergence(divergence_type: str, model1: _ct.tmdl, mode
 
     if divergence_type == 'js':
         m = 0.5 * (pi1 + pi2)
-        d = 0.5 * _np.sum(_sps.rel_entr(pi1, m) + _sps.rel_entr(pi2, m))  # pylint: disable=no-member
+        d = 0.5 * _np.sum(_spc.rel_entr(pi1, m) + _spc.rel_entr(pi2, m))  # pylint: disable=no-member
     else:
-        d = _np.sum(_sps.rel_entr(pi1, pi2))  # pylint: disable=no-member
+        d = _np.sum(_spc.rel_entr(pi1, pi2))  # pylint: disable=no-member
 
     d = float(d)
 
@@ -325,9 +325,9 @@ def calculate_transition_divergence(divergence_type: str, model1: _ct.tmdl, mode
 
     if divergence_type == 'js':
         m = 0.5 * (p1 + p2)
-        divergences = 0.5 * _np.sum(_sps.rel_entr(p1, m) + _sps.rel_entr(p2, m), axis=1)  # pylint: disable=no-member
+        divergences = 0.5 * _np.sum(_spc.rel_entr(p1, m) + _spc.rel_entr(p2, m), axis=1)  # pylint: disable=no-member
     else:
-        divergences = _np.sum(_sps.rel_entr(p1, p2), axis=1)  # pylint: disable=no-member
+        divergences = _np.sum(_spc.rel_entr(p1, p2), axis=1)  # pylint: disable=no-member
 
     d = float(_np.max(divergences))
 

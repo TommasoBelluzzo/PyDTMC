@@ -40,7 +40,7 @@ import matplotlib.transforms as _mpltr
 import networkx as _nx
 import numpy as _np
 import numpy.linalg as _npl
-import scipy.special as _sps
+import scipy.special as _spc
 
 try:
     import pydot as _pyd
@@ -1728,7 +1728,7 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi
     residuals_sorted = _np.sort(residuals)
     size = residuals.size
 
-    quantiles = _sps.ndtri((_np.arange(1, size + 1) - 0.5) / size)  # pylint: disable=no-member
+    quantiles = _spc.ndtri((_np.arange(1, size + 1) - 0.5) / size)  # pylint: disable=no-member
     quantiles_limits = [min(quantiles[0], residuals_sorted[0]), max(quantiles[-1], residuals_sorted[-1])]
 
     lower = min(-4.0, _np.min(residuals))
@@ -1780,7 +1780,7 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi
 
         lags = _np.arange(1, maximum_lag + 1)
         correlations = _np.array([_np.dot(centered[:-lag], centered[lag:]) / denominator for lag in lags])
-        threshold = _sps.ndtri(0.975) / _np.sqrt(size)  # pylint: disable=no-member
+        threshold = _spc.ndtri(0.975) / _np.sqrt(size)  # pylint: disable=no-member
         limit = min(1.0, max(_np.max(_np.abs(correlations)), threshold) * 1.1)
         ticks_lags = _get_ticks_steps(maximum_lag, offset=1)
 
