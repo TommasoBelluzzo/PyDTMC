@@ -193,6 +193,23 @@ def test_contraction_coefficients(p, dobrushin_coefficient, doeblin_coefficient)
     assert r1 or r2
 
 
+def test_eigenvalue_moduli():
+
+    mc = _MarkovChain([[0.0, 1.0], [1.0, 0.0]])
+
+    actual = mc.eigenvalue_moduli
+    expected = _np.array([1.0, 1.0])
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    mc = _MarkovChain([[0.8, 0.2], [0.3, 0.7]])
+
+    actual = mc.eigenvalue_moduli
+    expected = _np.array([0.5, 1.0])
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
 def test_entropy_production_rate(p, entropy_production_rate):
 
     mc = _MarkovChain(p)
@@ -334,6 +351,71 @@ def test_irreducibility(p):
         expected = mc.p
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_is_reversible_stationary_underflow():
+
+    mc = _MarkovChain([
+        [1.0, 1e-200, 0.0],
+        [0.5, 0.5, 1e-200],
+        [0.0, 0.5, 0.5]
+    ])
+
+    assert mc.is_irreducible
+    assert mc.is_reversible
+
+
+def test_is_reversible_subnormal_flux():
+
+    mc = _MarkovChain([
+        [1.0, 1e-250, 1e-250],
+        [0.5, 0.5, 1e-100],
+        [0.5, 1e-100, 0.5]
+    ])
+
+    assert mc.is_irreducible
+    assert mc.is_reversible
+
+    mc = _MarkovChain([
+        [1.0, 1e-250, 1e-250],
+        [0.5, 0.5, 2e-100],
+        [0.5, 1e-100, 0.5]
+    ])
+
+    assert mc.is_irreducible
+    assert not mc.is_reversible
+
+
+def test_is_reversible_tolerance():
+
+    for delta in (1e-10, 1e-15, 1e-100, 1e-300):
+
+        mc = _MarkovChain([
+            [1.0 - (2.0 * delta), delta, delta],
+            [delta, 1.0 - (2.0 * delta), delta],
+            [delta, delta, 1.0 - (2.0 * delta)]
+        ])
+
+        assert mc.is_irreducible
+        assert mc.is_reversible
+
+        mc = _MarkovChain([
+            [1.0 - (3.0 * delta), 2.0 * delta, delta],
+            [delta, 1.0 - (3.0 * delta), 2.0 * delta],
+            [2.0 * delta, delta, 1.0 - (3.0 * delta)]
+        ])
+
+        assert mc.is_irreducible
+        assert not mc.is_reversible
+
+        mc = _MarkovChain([
+            [1.0 - delta, delta, 0.0],
+            [0.0, 1.0 - delta, delta],
+            [delta, 0.0, 1.0 - delta]
+        ])
+
+        assert mc.is_irreducible
+        assert not mc.is_reversible
 
 
 def test_lumping_partitions(p, lumping_partitions):
@@ -499,6 +581,34 @@ def test_pi_subnormal_flux():
 
     _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
     _npt.assert_allclose(_np.dot(actual, mc.p), actual, rtol=1e-10, atol=0.0)
+
+
+def test_slem():
+
+    mc = _MarkovChain([[0.5, 0.5], [0.5, 0.5]])
+
+    actual = mc.slem
+    expected = 0.0
+
+    assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    mc = _MarkovChain([[0.8, 0.2], [0.3, 0.7]])
+
+    actual = mc.slem
+    expected = 0.5
+
+    assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    mc = _MarkovChain([[0.0, 1.0], [1.0, 0.0]])
+
+    actual = mc.slem
+    expected = 1.0
+
+    assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    mc = _MarkovChain([[1.0, 0.0], [0.0, 1.0]])
+
+    assert mc.slem is None
 
 
 def test_spectral_gaps(p, absolute_spectral_gap, ordinary_spectral_gap):

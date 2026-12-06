@@ -442,7 +442,7 @@ def validate_file_path(value: _ct.tany, accepted_extensions: _ct.olist_str, writ
 
         try:
 
-            with open(file_path, mode='a'):
+            with open(file_path, mode='ab'):
                 pass
 
         except Exception as ex:  # pragma: no cover
@@ -457,7 +457,7 @@ def validate_file_path(value: _ct.tany, accepted_extensions: _ct.olist_str, writ
 
         try:
 
-            with open(file_path, mode='r') as file:
+            with open(file_path, mode='rb') as file:
 
                 file.seek(0)
 

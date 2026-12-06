@@ -277,6 +277,38 @@ def _spectral_aggregation_top_down(p: _ct.tarray, pi: _ct.tarray, s: int) -> _ct
 
         return pair_candidates
 
+    def _calculate_merge_scores(cms_w, cms_pi, cms_pairs):
+
+        f = _spc.xlogy(cms_w, cms_w)  # pylint: disable=no-member
+        row_f = _np.sum(f, axis=1)
+        column_f = _np.sum(f, axis=0)
+
+        r = _np.sum(cms_w, axis=1)
+        g = (r + cms_pi) * _np.log(cms_pi)
+
+        cms_scores = []
+
+        for vi in cms_pairs:
+
+            vi0, vi1 = vi[0], vi[1]
+
+            keep = _np.ones(cms_pi.size, dtype=bool)
+            keep[[vi0, vi1]] = False
+
+            row = cms_w[vi0, keep] + cms_w[vi1, keep]
+            column = cms_w[keep, vi0] + cms_w[keep, vi1]
+            diagonal = cms_w[vi0, vi0] + cms_w[vi0, vi1] + cms_w[vi1, vi0] + cms_w[vi1, vi1]
+
+            removed = row_f[vi0] + row_f[vi1] + column_f[vi0] + column_f[vi1] - f[vi0, vi0] - f[vi0, vi1] - f[vi1, vi0] - f[vi1, vi1]
+            added = _np.sum(_spc.xlogy(row, row)) + _np.sum(_spc.xlogy(column, column)) + _spc.xlogy(diagonal, diagonal)  # pylint: disable=no-member
+            nodes = ((r[vi0] + r[vi1] + cms_pi[vi0] + cms_pi[vi1]) * _np.log(cms_pi[vi0] + cms_pi[vi1])) - g[vi0] - g[vi1]
+
+            cms_scores.append((removed - added + nodes) / _np.log(2.0))
+
+        cms_scores = _np.array(cms_scores, dtype=float)
+
+        return cms_scores
+
     def _calculate_q(cq_p, cq_pi, cq_eta, cq_vi0, cq_vi1):
 
         cq_pi = _np.diag(cq_pi)
@@ -309,23 +341,42 @@ def _spectral_aggregation_top_down(p: _ct.tarray, pi: _ct.tarray, s: int) -> _ct
     k = q.shape[0]
     eta = _np.eye(k)
 
+    w = pi[:, _np.newaxis] * p
+    masses = _np.copy(pi)
+
     for i in range(k - s):
 
         q_pi = pi if i == 0 else _calculate_invariant(q)
         pairs = _build_pair_candidates(q, q_pi)
 
+        scores = _calculate_merge_scores(w, masses, pairs)
+
+        if _np.all(_np.isfinite(scores)):
+            best_score = scores[_np.argmin(scores)]
+            tolerance = 1e-9 * max(1.0, abs(float(best_score)))
+            tied = _np.flatnonzero(scores <= (best_score + tolerance))
+        else:  # pragma: no cover
+            tied = _np.arange(len(pairs))
+
         u = []
 
-        for vi in pairs:
+        for j in tied:
 
-            vi0, vi1 = vi[0], vi[1]
+            p0, p1 = pairs[j]
 
-            q_j, phi_j = _calculate_q(p, pi, eta, vi0, vi1)
+            q_j, phi_j = _calculate_q(p, pi, eta, p0, p1)
             r_j = _n.kullback_leibler_divergence(p, pi, phi_j, q_j)
 
-            u.append((r_j, q_j, phi_j))
+            u.append((r_j, q_j, phi_j, p0, p1))
 
-        _, q, eta = min(u, key=lambda x: x[0])
+        _, q, eta, p0, p1 = min(u, key=lambda x: x[0])
+
+        w[p0, :] += w[p1, :]
+        w[:, p0] += w[:, p1]
+        w = _np.delete(_np.delete(w, p1, axis=0), p1, axis=1)
+
+        masses[p0] += masses[p1]
+        masses = _np.delete(masses, p1)
 
     q /= _np.sum(q, axis=1, keepdims=True)
 
@@ -712,34 +763,38 @@ def mc_censor(p: _ct.tarray, states: _ct.tlist_str, retained_states: _ct.tlist_i
 
 def mc_closest_reversible(p: _ct.tarray, initial_distribution: _ct.tarray, weighted: bool) -> _ct.tmc_gen:
 
-    def _is_reversible_with(irw_p, irw_d, irw_tolerance):
+    def _is_reversible_with(irw_p, irw_d):
 
         irw_support = (irw_d[:, _np.newaxis] > 0.0) & (irw_p > 0.0)
 
         if not _np.array_equal(irw_support, _np.transpose(irw_support)):
             return False
 
-        irw_flow = irw_d[:, _np.newaxis] * irw_p
-        result = _np.max(_np.abs(irw_flow - _np.transpose(irw_flow))) <= irw_tolerance
+        with _np.errstate(divide='ignore'):
+            irw_flow = _np.log(irw_d[:, _np.newaxis]) + _np.log(irw_p)
+
+        irw_difference = irw_flow[irw_support] - _np.transpose(irw_flow)[irw_support]
+        result = _np.all(_np.abs(irw_difference) <= _np.log1p(_c.ETOL))
 
         return result
 
-    def _jacobian(xj, hj, fj):
+    def _jacobian(xj, aj, dj, hj, fj):
 
-        output = _np.dot(_np.transpose(xj), hj) + fj
+        residual = _np.dot(aj, xj) - dj
+        output = 2.0 * (_np.dot(_np.transpose(aj), residual) + (hj * xj) - fj)
 
         return output
 
-    def _objective(xo, ho, fo):
+    def _objective(xo, ao, do, ho, fo):
 
-        output = (0.5 * _npl.multi_dot([_np.transpose(xo), ho, xo])) + _np.dot(_np.transpose(fo), xo)
+        residual = _np.dot(ao, xo) - do
+        output = _np.dot(residual, residual) + _np.dot((ho * xo) - (2.0 * fo), xo)
 
         return output
 
     size = p.shape[0]
-    size_m1 = size - 1
 
-    if _is_reversible_with(p, initial_distribution, _c.FTOL):
+    if _is_reversible_with(p, initial_distribution):
         return _np.copy(p)
 
     support = _np.flatnonzero(initial_distribution)
@@ -754,175 +809,81 @@ def mc_closest_reversible(p: _ct.tarray, initial_distribution: _ct.tarray, weigh
 
         return p
 
-    zeros = len(initial_distribution) - _np.count_nonzero(initial_distribution)
+    rows, columns = _np.triu_indices(size, k=1)
 
-    m = int(((size_m1 * size) / 2) + (((zeros - 1) * zeros) / 2) + 1)
-    mm1 = m - 1
+    dr = initial_distribution[rows]
+    dc = initial_distribution[columns]
 
-    basis_vectors = []
+    totals = dr + dc
+    zeros = totals == 0.0
+    zeros_count = _np.count_nonzero(zeros)
 
-    for r in range(size_m1):
+    coefficients_r = _np.divide(dc, totals, out=_np.ones_like(totals), where=~zeros)
+    coefficients_c = _np.divide(dr, totals, out=_np.zeros_like(totals), where=~zeros)
 
-        dr = initial_distribution[r]
-        drc = 1.0 - dr
-        dr_zero = dr == 0.0
+    pairs_count = rows.size
+    variables_count = pairs_count + zeros_count
 
-        for s in range(r + 1, size):
+    indices = _np.arange(pairs_count)
 
-            ds = initial_distribution[s]
-            dsc = 1.0 - ds
-            ds_zero = ds == 0.0
+    r = _np.concatenate((rows, columns, columns[zeros]))
+    c = _np.concatenate((columns, rows, rows[zeros]))
+    v = _np.concatenate((indices, indices, _np.arange(pairs_count, variables_count)))
 
-            if dr_zero and ds_zero:
+    coefficients = _np.concatenate((
+        coefficients_r,
+        coefficients_c,
+        _np.ones(zeros_count, dtype=float)
+    ))
 
-                bv = _np.eye(size)
-                bv[r, r] = 0.0
-                bv[r, s] = 1.0
-                basis_vectors.append(bv)
+    a = _np.zeros((size, variables_count), dtype=float)
+    _np.add.at(a, (r, v), coefficients)
 
-                bv = _np.eye(size)
-                bv[r, r] = 1.0
-                bv[r, s] = 0.0
-                bv[s, s] = 0.0
-                bv[s, r] = 1.0
-                basis_vectors.append(bv)
-
-            else:
-
-                bv = _np.eye(size)
-                bv[r, r] = dsc
-                bv[r, s] = ds
-                bv[s, s] = drc
-                bv[s, r] = dr
-                basis_vectors.append(bv)
-
-    basis_vectors.append(_np.eye(size))
-
-    h = _np.zeros((m, m), dtype=float)
-    f = _np.zeros(m, dtype=float)
+    d = 1.0 - _np.diag(p)
 
     if weighted:
-
-        d = _np.diag(initial_distribution)
-        di = _npl.inv(d)
-
-        for i in range(m):
-
-            bv_i = basis_vectors[i]
-            z = _npl.multi_dot([d, bv_i, di])
-
-            f[i] = -2.0 * _np.trace(_np.dot(z, _np.transpose(p)))
-
-            for j in range(m):
-
-                bv_j = basis_vectors[j]
-                tau = 2.0 * _np.trace(_np.dot(_np.transpose(z), bv_j))
-                h[i, j] = tau
-                h[j, i] = tau
-
+        h = 2.0 * coefficients_r * coefficients_c
+        f = (coefficients_c * p[rows, columns]) + (coefficients_r * p[columns, rows])
     else:
+        h = _np.bincount(v, weights=coefficients**2.0, minlength=variables_count)
+        f = _np.bincount(v, weights=coefficients * p[r, c], minlength=variables_count)
 
-        for i in range(m):
-
-            bv_i = basis_vectors[i]
-            f[i] = -2.0 * _np.trace(_np.dot(_np.transpose(bv_i), p))
-
-            for j in range(m):
-
-                bv_j = basis_vectors[j]
-                tau = 2.0 * _np.trace(_np.dot(_np.transpose(bv_i), bv_j))
-                h[i, j] = tau
-                h[j, i] = tau
-
-    a = _np.zeros((m + size_m1, m), dtype=float)
-    _np.fill_diagonal(a, -1.0)
-    a[mm1, mm1] = 0.0
-
-    for i in range(size):
-
-        mim1 = m + i - 1
-        k = 0
-
-        for r in range(size_m1):
-
-            r_eq_i = r == i
-            dr = initial_distribution[r]
-            drc = -1.0 + dr
-            dr_zero = dr == 0.0
-
-            for s in range(r + 1, size):
-
-                s_eq_i = s == i
-                ds = initial_distribution[s]
-                dsc = -1.0 + ds
-                ds_zero = ds == 0.0
-
-                if dr_zero and ds_zero:
-
-                    if not r_eq_i:
-                        a[mim1, k] = -1.0
-                    else:
-                        a[mim1, k] = 0.0
-
-                    k += 1
-
-                    if not s_eq_i:
-                        a[mim1, k] = -1.0
-                    else:
-                        a[mim1, k] = 0.0
-
-                elif s_eq_i:
-                    a[mim1, k] = drc
-                elif r_eq_i:
-                    a[mim1, k] = dsc
-                else:
-                    a[mim1, k] = -1.0
-
-                k += 1
-
-        a[m + i - 1, mm1] = -1.0
-
-    b = _np.zeros(m + size_m1, dtype=float)
-    x0 = _np.zeros(m, dtype=float)
-
-    constraints = (
-        {'type': 'eq', 'fun': lambda x: _np.sum(x) - 1.0},
-        {'type': 'ineq', 'fun': lambda x: b - _np.dot(a, x), 'jac': lambda x: -a}
-    )
+    x0 = _np.zeros(variables_count, dtype=float)
+    bounds = [(0.0, None)] * variables_count
+    constraints = ({'type': 'ineq', 'fun': lambda fx: 1.0 - _np.dot(a, fx), 'jac': lambda jx: -a},)
 
     # noinspection PyTypeChecker
     solution = _spo.minimize(
         _objective, x0,
-        args=(h, f),
+        args=(a, d, h, f),
         jac=_jacobian,
+        bounds=bounds,
         constraints=constraints,
         method='SLSQP',
-        options={'ftol': 1e-8, 'maxiter': 100, 'disp': False}
+        options={'ftol': 1e-12, 'maxiter': 1000, 'disp': False}
     )
 
     if not solution['success']:  # pragma: no cover
         raise ValueError('The closest reversible could not be computed.')
 
-    p = _np.zeros((size, size), dtype=float)
-    solution = solution['x']
+    x = solution['x']
+    row_sums = _np.dot(a, x)
 
-    for i in range(m):
-        p += solution[i] * basis_vectors[i]
-
-    if (not _np.all(_np.isfinite(p))) or (_np.min(p) < -_c.ETOL) or (not _np.allclose(_np.sum(p, axis=1), 1.0, rtol=0.0, atol=_c.ETOL)):  # pragma: no cover
+    if (not _np.all(_np.isfinite(x))) or (_np.min(x) < -_c.ETOL) or (_np.max(row_sums) > (1.0 + _c.ETOL)):  # pragma: no cover
         raise ValueError('The closest reversible could not be computed.')
 
-    _np.fill_diagonal(p, 0.0)
-    p[p < 0.0] = 0.0
-
-    maximum = _np.max(_np.sum(p, axis=1))
+    x = _np.maximum(x, 0.0)
+    maximum = _np.max(_np.dot(a, x))
 
     if maximum > 1.0:  # pragma: no cover
-        p /= maximum
+        x /= maximum
+
+    p = _np.zeros_like(p)
+    p[r, c] = coefficients * x[v]
 
     _np.fill_diagonal(p, _np.maximum(1.0 - _np.sum(p, axis=1), 0.0))
 
-    if not _is_reversible_with(p, initial_distribution, _c.ETOL):  # pragma: no cover
+    if not _is_reversible_with(p, initial_distribution):  # pragma: no cover
         raise ValueError('The closest reversible could not be computed.')
 
     return p
@@ -1972,7 +1933,7 @@ def mc_population_genetics_model(model: str, n: int, s: float, u: float, v: floa
 
     if model == 'moran':
 
-        r = 1.0 - s
+        r = 1.0 + s
 
         for i in range(1, n):
             nmi = n - i

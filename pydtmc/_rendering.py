@@ -1926,13 +1926,13 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
         evectors[:, i] *= _np.exp(-1.0j * phase)
 
     evectors_components = _np.real(evectors)
-    mu = _n.slem(mc.p) if mc.is_irreducible else None
+    slem = mc.slem
 
     theta = _np.linspace(0.0, 2.0 * _np.pi, 200)
     x_unit_circle = _np.cos(theta)
     y_unit_circle = _np.sin(theta)
-    spectral_gap = (mu is not None) and (not _np.isclose(mu, 1.0))
-    slem_circle = (mu is not None) and (not _np.isclose(mu, 0.0))
+    spectral_gap = (slem is not None) and (not _np.isclose(slem, 1.0))
+    slem_circle = (slem is not None) and (not _np.isclose(slem, 0.0))
 
     x_evalues, y_evalues = _np.real(evalues_final), _np.imag(evalues_final)
     ticks = _np.linspace(-1.0, 1.0, 9)
@@ -1950,15 +1950,15 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
         cs = _np.linspace(-1.1, 1.1, 201)
         x_spectral_gap, y_spectral_gap = _np.meshgrid(cs, cs)
         z_spectral_gap = x_spectral_gap ** 2.0 + y_spectral_gap ** 2.0
-        levels = [mu ** 2.0, 1.0]
+        levels = [slem ** 2.0, 1.0]
 
         ax_evalues.contourf(x_spectral_gap, y_spectral_gap, z_spectral_gap, levels=levels, colors=_DEFAULT_COLOR_REFERENCE, alpha=0.2)
         handles.append(_mplpc.Patch(facecolor=_DEFAULT_COLOR_REFERENCE, alpha=0.2))
         labels.append('Spectral Gap')
 
     if slem_circle:
-        x_slem_circle = mu * x_unit_circle
-        y_slem_circle = mu * y_unit_circle
+        x_slem_circle = slem * x_unit_circle
+        y_slem_circle = slem * y_unit_circle
         ax_evalues.plot(x_slem_circle, y_slem_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
 
     ax_evalues.plot(x_unit_circle, y_unit_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='-', linewidth=_LINE_WIDTH_EMPHASIZED)

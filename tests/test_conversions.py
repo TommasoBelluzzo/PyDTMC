@@ -14,6 +14,7 @@ import tempfile as _tf
 # Libraries
 
 import networkx as _nx
+import numpy as _np
 import numpy.random as _npr
 import numpy.testing as _npt
 import pytest as _pt
@@ -105,34 +106,6 @@ def test_dictionary(seed, runs, maximum_size):
             _assert_stochastic_matrix(obj_from_matrix)
 
 
-@_pt.mark.slow
-def test_graph(seed, runs, maximum_size):
-
-    objects = _generate_objects(seed, runs, maximum_size)
-
-    for obj, to_matrices in objects:
-
-        obj_matrices = to_matrices(obj)
-
-        graph = obj.to_graph()
-
-        obj_from = obj.from_graph(graph)
-        obj_from_matrices = to_matrices(obj_from)
-
-        for index, obj_matrix in enumerate(obj_matrices):
-            obj_from_matrix = obj_from_matrices[index]
-            _npt.assert_allclose(obj_from_matrix, obj_matrix, rtol=1e-5, atol=1e-8)
-
-        graph = _nx.MultiDiGraph(graph)
-
-        obj_from = obj.from_graph(graph)
-        obj_from_matrices = to_matrices(obj_from)
-
-        for index, obj_matrix in enumerate(obj_matrices):
-            obj_from_matrix = obj_from_matrices[index]
-            _npt.assert_allclose(obj_from_matrix, obj_matrix, rtol=1e-5, atol=1e-8)
-
-
 # noinspection PyBroadException
 @_pt.mark.slow
 def test_file(seed, runs, maximum_size, file_extension):
@@ -162,6 +135,122 @@ def test_file(seed, runs, maximum_size, file_extension):
 
         assert exception is False
 
+        if isinstance(obj, _HiddenMarkovModel):
+            assert obj.states == obj_from.states
+            assert obj.symbols == obj_from.symbols
+        else:
+            assert obj.states == obj_from.states
+
+        obj_from_matrices = to_matrices(obj_from)
+
+        for index, obj_matrix in enumerate(obj_matrices):
+            obj_from_matrix = obj_from_matrices[index]
+            _npt.assert_array_equal(obj_from_matrix, obj_matrix)
+            _assert_stochastic_matrix(obj_from_matrix)
+
+
+def test_file_txt_invalid():
+
+    lines = (
+        'S"1 S2 0.5',
+        '"S1 S2 0.5',
+        '"S1"S2 0.5',
+        r'"S\q1" S2 0.5',
+        '"S1" "S2" "0.5"',
+        '"S1" "S2" 0.5 extra'
+    )
+
+    with _tf.TemporaryDirectory() as directory:
+
+        file_path = _os.path.join(directory, 'invalid.txt')
+
+        for line in lines:
+
+            with open(file_path, mode='w', encoding='utf-8') as file:
+                file.write(f'{line}\n')
+
+            with _pt.raises(ValueError, match='The file contains invalid lines.'):
+                _MarkovChain.from_file(file_path)
+
+
+def test_file_roundtrip():
+
+    tiny = _np.finfo(float).tiny  # pylint: disable=no-member
+    subnormal = _np.nextafter(0.0, 1.0)
+
+    p = _np.array([
+        [1.0, tiny, subnormal],
+        [0.12345678901234567, 0.23456789012345678, 0.64197532086419755],
+        [-0.0, 0.0, 1.0]
+    ])
+
+    e = _np.array([
+        [1.0, tiny, subnormal, -0.0],
+        [0.1, 0.2, 0.3, 0.4],
+        [0.0, 0.0, 0.0, 1.0]
+    ])
+
+    states = [' 東京 ', 'S"2', 'S\\1']
+    symbols = ['E\n4', 'E\t2', 'E\r1', 'É,<&3>']
+
+    objects = [
+        _MarkovChain(p, states),
+        _HiddenMarkovModel(p, e, states, symbols)
+    ]
+
+    with _tf.TemporaryDirectory() as directory:
+
+        for extension in ('.csv', '.json', '.txt', '.xml'):
+
+            for index, obj in enumerate(objects):
+
+                file_path = _os.path.join(directory, f'model_{index}{extension}')
+
+                obj_from = obj
+
+                for _ in range(3):
+
+                    obj_from.to_file(file_path)
+                    obj_from = obj.from_file(file_path)
+
+                    assert obj.states == obj_from.states
+
+                    _npt.assert_array_equal(obj_from.p, obj.p)
+                    _assert_stochastic_matrix(obj_from.p)
+
+                    assert obj_from.p.tobytes() == obj.p.tobytes()
+
+                    if isinstance(obj, _HiddenMarkovModel):
+
+                        assert obj.symbols == obj_from.symbols
+
+                        _npt.assert_array_equal(obj_from.e, obj.e)
+                        _assert_stochastic_matrix(obj_from.e)
+
+                        assert obj_from.e.tobytes() == obj.e.tobytes()
+
+
+@_pt.mark.slow
+def test_graph(seed, runs, maximum_size):
+
+    objects = _generate_objects(seed, runs, maximum_size)
+
+    for obj, to_matrices in objects:
+
+        obj_matrices = to_matrices(obj)
+
+        graph = obj.to_graph()
+
+        obj_from = obj.from_graph(graph)
+        obj_from_matrices = to_matrices(obj_from)
+
+        for index, obj_matrix in enumerate(obj_matrices):
+            obj_from_matrix = obj_from_matrices[index]
+            _npt.assert_allclose(obj_from_matrix, obj_matrix, rtol=1e-5, atol=1e-8)
+
+        graph = _nx.MultiDiGraph(graph)
+
+        obj_from = obj.from_graph(graph)
         obj_from_matrices = to_matrices(obj_from)
 
         for index, obj_matrix in enumerate(obj_matrices):

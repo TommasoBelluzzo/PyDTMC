@@ -197,18 +197,6 @@ class MarkovChain(_bc.Model):
         return indices
 
     @_dc.cached_property
-    def __slem(self) -> _ct.ofloat:
-
-        if not self.is_irreducible:
-            slem = None
-        elif self.period > 1:
-            slem = 1.0
-        else:
-            slem = _n.slem(self.__p)
-
-        return slem
-
-    @_dc.cached_property
     def __states_indices(self) -> _ct.tlist_int:
 
         indices = list(range(self.__size))
@@ -246,7 +234,7 @@ class MarkovChain(_bc.Model):
         - The property can also be accessed through the alias **asg**.
         """
 
-        return _a.mc_absolute_spectral_gap(self.__slem)
+        return _a.mc_absolute_spectral_gap(self.slem)
 
     @_dc.cached_property
     def absorbing_states(self) -> _ct.tlist_str:
@@ -427,6 +415,21 @@ class MarkovChain(_bc.Model):
         """
 
         return _a.mc_doeblin_coefficient(self)
+
+    @_dc.cached_property
+    def eigenvalue_moduli(self) -> _ct.tarray:
+
+        r"""
+        | A property representing the moduli of the eigenvalues of the transition matrix of the Markov chain:
+        | :math:`|\lambda_i|` where :math:`\lambda_i` is an eigenvalue of the transition matrix.
+
+        | **Notes:**
+
+        - The eigenvalue moduli are sorted in ascending order.
+        - Eigenvalues are counted according to their algebraic multiplicity.
+        """
+
+        return _n.eigenvalues_sorted(self.__p)
 
     @_dc.cached_property
     def entropy_production_rate(self) -> _ct.tlist_float:
@@ -689,6 +692,7 @@ class MarkovChain(_bc.Model):
         | **Notes:**
 
         - For **reducible** chains, detailed balance is checked independently within each recurrent class.
+        - Detailed balance is verified through the Kolmogorov cycle criterion in logarithmic space using a relative numerical tolerance.
         """
 
         return _a.mc_is_reversible(self, self.__recurrent_classes_indices)
@@ -773,7 +777,7 @@ class MarkovChain(_bc.Model):
         - If the Markov chain is not **irreducible** or the **SLEM** cannot be computed, then :py:obj:`None` is returned.
         """
 
-        return _a.mc_mixing_rate(self.__slem)
+        return _a.mc_mixing_rate(self.slem)
 
     @property
     def n(self) -> int:
@@ -1041,6 +1045,33 @@ class MarkovChain(_bc.Model):
 
         return self.__size
 
+    @_dc.cached_property
+    def slem(self) -> _ct.ofloat:
+
+        r"""
+        | A property representing the second-largest eigenvalue modulus, **SLEM**, of the Markov chain:
+        | :math:`\lambda_* = |\lambda_{n-1}|` where the eigenvalues are ordered by increasing modulus.
+
+        | **Notes:**
+
+        - The **SLEM** is bounded between 0 and 1.
+        - If the Markov chain is **periodic** and **irreducible**, then 1 is returned.
+        - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
+        """
+
+        if not self.is_irreducible:
+            slem = None
+        elif self.period > 1:
+            slem = 1.0
+        else:
+
+            slem = min(1.0, float(self.eigenvalue_moduli[-2]))
+
+            if slem <= _c.FTOL:
+                slem = 0.0
+
+        return slem
+
     @property
     def states(self) -> _ct.tlist_str:
 
@@ -1248,6 +1279,7 @@ class MarkovChain(_bc.Model):
 
         - The weighted option uses the initial distribution to define the weighting.
         - The weighted Frobenius norm requires strictly positive entries in the initial distribution.
+        - The optimization uses a pairwise parameterization of the off-diagonal transition probabilities, ensuring detailed balance by construction.
         - The computation is based on `Computing the Nearest Reversible Markov Chain (Nielsen & Weber, 2015) <https://doi.org/10.1002/nla.1967>`_.
 
         :param initial_distribution: the distribution of the states (*if omitted, the states are assumed to be uniformly distributed*).
@@ -3004,7 +3036,7 @@ class MarkovChain(_bc.Model):
         return _a.mc_time_correlations(self, states1, states2, time_points)
 
     @_dc.object_mark(aliases=['tr'])
-    def time_relaxations(self, states: _ct.tseq, initial_distribution: _ct.ovec = None, time_points: _ct.ttimes_in = 1) -> _ct.otimes_out:
+    def time_relaxations(self, states: _ct.tseq, initial_distribution: _ct.ovec = None, time_points: _ct.ttimes_in = 1) -> _ct.ttimes_out:
 
         r"""
         | The method computes the time-dependent expected value of a state observable of the Markov chain:
@@ -3019,7 +3051,6 @@ class MarkovChain(_bc.Model):
         - The input sequence defines a count-valued state observable; its ordering does not affect the computed expectations.
         - The computation includes time 0 when requested.
         - A single time point produces a :py:class:`float`; multiple time points produce a list of floating-point values.
-        - If the Markov chain has multiple stationary distributions, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **tr**.
 
         :param states: the observed sequence of states.
@@ -3586,7 +3617,7 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True, random_output=True)
-    def dirichlet_process(size: int, diffusion_factor: int, states: _ct.olist_str = None, diagonal_bias_factor: _ct.ofloat = None, shift_concentration: bool = False, seed: _ct.oint = None) -> _ct.tmc:
+    def dirichlet_process(size: int, diffusion_factor: float, states: _ct.olist_str = None, diagonal_bias_factor: _ct.ofloat = None, shift_concentration: bool = False, seed: _ct.oint = None) -> _ct.tmc:
 
         """
         | The method generates a random Markov chain using a parametrized Dirichlet stick-breaking process.
@@ -3596,7 +3627,7 @@ class MarkovChain(_bc.Model):
         - Transition probabilities are generated independently for each row using a stick-breaking construction.
 
         :param size: the number of states of the Markov chain.
-        :param diffusion_factor: the concentration parameter of the stick-breaking process.
+        :param diffusion_factor: the strictly positive concentration parameter of the stick-breaking process.
         :param states: the state names (*if omitted, an increasing sequence of integers starting at 1 is generated*).
         :param diagonal_bias_factor: the parameter controlling the additional diagonal bias (*if omitted, no diagonal bias is applied*).
         :param shift_concentration: a boolean indicating whether to shift the probability concentration toward the rightmost states.
@@ -3608,7 +3639,7 @@ class MarkovChain(_bc.Model):
 
             rng = _u.create_rng(seed)
             size = _v.validate_integer(size, lower_limit=(2, False))
-            diffusion_factor = _v.validate_integer(diffusion_factor, lower_limit=(1, False), upper_limit=(size, False))
+            diffusion_factor = _v.validate_float(diffusion_factor, lower_limit=(0.0, True))
             diagonal_bias_factor = None if diagonal_bias_factor is None else _v.validate_float(diagonal_bias_factor, lower_limit=(0.0, True))
             shift_concentration = _v.validate_boolean(shift_concentration)
 
@@ -3618,7 +3649,7 @@ class MarkovChain(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        p_out, states_default = _g.mc_dirichlet_process(rng, size, float(diffusion_factor), diagonal_bias_factor, shift_concentration)
+        p_out, states_default = _g.mc_dirichlet_process(rng, size, diffusion_factor, diagonal_bias_factor, shift_concentration)
         states_out = states if states is not None else states_default
 
         mc = MarkovChain(p_out, states_out)
@@ -3900,6 +3931,7 @@ class MarkovChain(_bc.Model):
         |
         | In **txt** files, every line of the file must have the following format:
         | **<state_from> <state_to> <probability>**
+        | Labels containing whitespace or special characters may be enclosed in double quotes.
 
         | In **xml** files, the structure must be defined as follows:
 
@@ -4261,7 +4293,7 @@ class MarkovChain(_bc.Model):
         - The boundary states, corresponding to allele loss and fixation, are absorbing regardless of the mutation rates.
         - The Moran model permits changes of at most one allele count per transition.
         - The Wright-Fisher model uses binomially distributed allele counts in each generation.
-        - The selection intensity must be in the interval [-1, 1] for the Moran model, greater than or equal to -1 for the Wright-Fisher model.
+        - The mutant allele has relative fitness :math:`1+s` in both models: positive selection intensities favor the mutant allele, while negative selection intensities favor the wild-type allele.
 
         :param model:
          - **moran** for the Moran model;
@@ -4278,12 +4310,7 @@ class MarkovChain(_bc.Model):
 
             model = _v.validate_enumerator(model, ['moran', 'wright-fisher'])
             n = _v.validate_integer(n, lower_limit=(2, False), upper_limit=(500, False))
-
-            if model == 'moran':
-                s = _v.validate_float(s, lower_limit=(-1.0, False), upper_limit=(1.0, False))
-            else:
-                s = _v.validate_float(s, lower_limit=(-1.0, False))
-
+            s = _v.validate_float(s, lower_limit=(-1.0, False))
             u = _v.validate_float(u, lower_limit=(0.0, False), upper_limit=(1.0, False))
             v = _v.validate_float(v, lower_limit=(0.0, False), upper_limit=(1.0, False))
 

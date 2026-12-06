@@ -440,9 +440,7 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
     def _pearson_statistic(ps_n, ps_sequence):
 
         counts = _np.zeros((ps_n, ps_n, ps_n), dtype=int)
-
-        for k in range(len(ps_sequence) - 2):
-            counts[ps_sequence[k], ps_sequence[k + 1], ps_sequence[k + 2]] += 1
+        _np.add.at(counts, (ps_sequence[:-2], ps_sequence[1:-1], ps_sequence[2:]), 1)
 
         ps_statistic, ps_dof = 0.0, 0
 
@@ -492,21 +490,20 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
     else:
 
         transitions = _np.zeros((n, n), dtype=int)
-
-        for i in range(length - 1):
-            transitions[states[i], states[i + 1]] += 1
+        _np.add.at(transitions, (states[:-1], states[1:]), 1)
 
         total_transitions = _np.sum(transitions, axis=1)
 
-        observed_states = _np.unique(states)
-
-        if _np.any(total_transitions[observed_states] == 0):
+        if _np.any(total_transitions[_np.unique(states)] == 0):
             return None, float('nan'), {'statistic': statistic, 'dof': dof}
 
         probabilities = _np.zeros((n, n), dtype=float)
 
         active_transitions = total_transitions > 0
         probabilities[active_transitions, :] = transitions[active_transitions, :] / total_transitions[active_transitions, _np.newaxis]
+
+        probabilities_cs = _np.cumsum(probabilities, axis=1)
+        probabilities_cs[active_transitions, :] /= probabilities_cs[active_transitions, -1, _np.newaxis]
 
         exceedances = 0
 
@@ -515,8 +512,10 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
             simulated_sequence = _np.empty(length, dtype=int)
             simulated_sequence[0] = states[0]
 
-            for i in range(1, length):
-                simulated_sequence[i] = rng.choice(n, p=probabilities[simulated_sequence[i - 1], :])
+            draws = rng.random_sample(length - 1)
+
+            for i, draw in enumerate(draws, 1):
+                simulated_sequence[i] = _np.searchsorted(probabilities_cs[simulated_sequence[i - 1], :], draw, side='right')
 
             simulated_statistic, _ = _pearson_statistic(n, simulated_sequence)
 

@@ -1499,13 +1499,13 @@
         "states": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": null,
         "time_points": 0,
-        "value": null
+        "value": 6.0
       },
       {
         "states": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": [0.6, 0.1, 0.3],
         "time_points": [0, 1, 2],
-        "value": null
+        "value": [1.8, 1.8, 1.8]
       }
     ]
   },
@@ -4747,13 +4747,13 @@
         "states": [2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 45,
-        "value": null
+        "value": 13.0
       },
       {
         "states": [3, 3, 3, 3, 3, 3, 3],
         "initial_distribution": [0.2, 0.2, 0.4, 0.2],
         "time_points": [2, 20],
-        "value": null
+        "value": [3.15000000, 3.73333111]
       }
     ]
   },
@@ -6497,13 +6497,13 @@
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": [0, 1, 2, 3, 4],
-        "value": null
+        "value": [0.83333333, 1.33333333, 1.63333333, 1.93333333, 2.18533333]
       },
       {
         "states": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
         "initial_distribution": [0.25, 0.1, 0.25, 0.4, 0.0, 0.0],
         "time_points": 75,
-        "value": null
+        "value": 6.44170607
       }
     ]
   },
@@ -6979,13 +6979,13 @@
         "states": [4, 3, 4, 5, 4, 3, 4, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": null,
         "time_points": 30,
-        "value": null
+        "value": 6.34994094
       },
       {
         "states": [4, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 4, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": [0.0, 0.2, 0.2, 0.2, 0.2, 0.2],
         "time_points": 30,
-        "value": null
+        "value": 4.93211409
       }
     ]
   },
@@ -7487,13 +7487,13 @@
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 5,
-        "value": null
+        "value": 0.83333333
       },
       {
         "states": [3, 3, 3, 3, 3],
         "initial_distribution": [0.5, 0.2, 0.0, 0.0, 0.2, 0.1],
         "time_points": [0, 1, 2],
-        "value": null
+        "value": [0.000, 0.650, 0.475]
       }
     ]
   },
@@ -8101,13 +8101,13 @@
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 5,
-        "value": null
+        "value": 0.38461538
       },
       {
         "states": [6, 6, 6, 6, 6],
         "initial_distribution": [0.1, 0.1, 0.0, 0.1, 0.1, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1, 0.1, 0.1],
         "time_points": [0, 1, 2],
-        "value": null
+        "value": [0.0000, 0.3750, 0.3583]
       }
     ]
   }

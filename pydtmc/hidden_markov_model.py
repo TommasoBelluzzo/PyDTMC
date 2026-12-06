@@ -1527,6 +1527,7 @@ class HiddenMarkovModel(_bc.Model):
         |
         | In **txt** files, every line of the file must have the following format:
         | **<reference> <element_from> <element_to> <probability>**
+        | Labels containing whitespace or special characters may be enclosed in double quotes.
 
         | In **xml** files, the structure must be defined as follows:
 

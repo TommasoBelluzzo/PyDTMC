@@ -23,6 +23,7 @@ __all__ = [
 import csv as _csv
 import io as _io
 import json as _json
+import re as _re
 import xml.etree as _xmle
 import xml.etree.ElementTree as _xmle_ElementTree
 
@@ -43,6 +44,9 @@ from . import _custom_types as _ct
 #############
 # CONSTANTS #
 #############
+
+_TXT_LINE_PATTERN = _re.compile(r'\s*(?:"(?:[^"\\]|\\.)*"|[^\s"]+)(?:\s+(?:"(?:[^"\\]|\\.)*"|[^\s"]+))*\s*')
+_TXT_TOKEN_PATTERN = _re.compile(r'"(?:[^"\\]|\\.)*"|[^\s"]+')
 
 _VALID_PARAMS_HMM = {
     'reference': ('string', ('E', 'P')),
@@ -80,7 +84,6 @@ def read_csv(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
                     if not isinstance(label, str) or len(label) < 3:  # pragma: no cover
                         raise ValueError('The file header is invalid.')
 
-                    label = label.strip()
                     label_prefix = label[:2]
 
                     if label_prefix == 'E_':
@@ -167,7 +170,7 @@ def read_csv(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
 
         return result
 
-    with open(file_path, mode='r', newline='') as file:
+    with open(file_path, mode='r', encoding='utf-8', newline='') as file:
         file.seek(0)
         reader = _csv.reader(file)
         data = [row for _, row in enumerate(reader)]
@@ -180,7 +183,7 @@ def read_csv(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
 # noinspection PyTypeChecker
 def read_json(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
 
-    with open(file_path, mode='r') as file:
+    with open(file_path, mode='r', encoding='utf-8') as file:
         file.seek(0)
         data = _json.load(file)
 
@@ -228,12 +231,11 @@ def read_json(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
     return d
 
 
-# noinspection PyTypeChecker
 def read_txt(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
 
-    with open(file_path, mode='r') as file:
+    with open(file_path, mode='r', encoding='utf-8') as file:
         file.seek(0)
-        data = [line.strip().split() for line in file]
+        data = [line.strip() for line in file]
 
     valid_params = _VALID_PARAMS_MC if mc else _VALID_PARAMS_HMM
     valid_params_keys = tuple(valid_params.keys())
@@ -241,7 +243,12 @@ def read_txt(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
 
     d = {}
 
-    for row in data:
+    for line in data:
+
+        if not _TXT_LINE_PATTERN.fullmatch(line):  # pragma: no cover
+            raise ValueError('The file contains invalid lines.')
+
+        row = _TXT_TOKEN_PATTERN.findall(line)
 
         if len(row) != valid_params_length:  # pragma: no cover
             raise ValueError('The file contains invalid lines.')
@@ -253,8 +260,16 @@ def read_txt(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
             value = row[valid_params_keys.index(param_name)]
 
             if param_type == 'number':
+
                 try:
                     value = float(value)
+                except Exception as ex:  # pragma: no cover
+                    raise ValueError('The file contains invalid lines.') from ex
+
+            elif value.startswith('"'):
+
+                try:
+                    value = _json.loads(value)
                 except Exception as ex:  # pragma: no cover
                     raise ValueError('The file contains invalid lines.') from ex
 
@@ -305,7 +320,7 @@ def read_xml(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
         if sorted(attributes_keys) != valid_params_keys:  # pragma: no cover
             raise ValueError('The file contains invalid elements.')
 
-        attributes_values = [attribute[1].strip() for attribute in attributes]
+        attributes_values = [attribute[1] for attribute in attributes]
 
         if any(len(attributes_value) == 0 for attributes_value in attributes_values):  # pragma: no cover
             raise ValueError('The file contains invalid elements.')
@@ -375,7 +390,7 @@ def write_csv(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
 
     header_out, rows_out = _write_csv_mc(d) if mc else _write_csv_hmm(d)
 
-    with open(file_path, mode='w', newline='') as file:
+    with open(file_path, mode='w', encoding='utf-8', newline='') as file:
 
         writer = _csv.writer(file, delimiter=',', quoting=_csv.QUOTE_MINIMAL, quotechar='"')
 
@@ -408,13 +423,17 @@ def write_json(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
 
 def write_txt(d: _ct.tmdl_dict, file_path: _ct.tpath):
 
-    with open(file_path, mode='w') as file:
+    with open(file_path, mode='w', encoding='utf-8') as file:
 
         line = ''
 
         for key, value in d.items():
 
             for attribute in key:
+
+                if any(character.isspace() or character in ('"', '\\') for character in attribute):
+                    attribute = _json.dumps(attribute, ensure_ascii=False)
+
                 line += f'{attribute} '
 
             line += f'{value}\n'
@@ -450,5 +469,5 @@ def write_xml(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
     xml_content = xml_content.replace('<Item', '\t<Item')
     xml_content = xml_content.replace('" />', '"/>\n')
 
-    with open(file_path, mode='w') as file:
+    with open(file_path, mode='w', encoding='utf-8') as file:
         file.write(xml_content)

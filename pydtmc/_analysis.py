@@ -1793,12 +1793,9 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
     return tcs
 
 
-def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in) -> _ct.otimes_out:
+def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in) -> _ct.ttimes_out:
 
-    p, size, pi = mc.p, mc.size, mc.pi
-
-    if len(pi) > 1:
-        return None
+    p, size = mc.p, mc.size
 
     observations = _np.zeros(size, dtype=float)
 
@@ -2131,10 +2128,8 @@ def mc_implied_timescales(mc: _ct.tmc) -> _ct.oarray:
     if not mc.is_irreducible:
         return None
 
-    ev = _n.eigenvalues_sorted(mc.p)[::-1]
-
-    remaining = ev[1:]
-    timescales = _np.zeros(remaining.shape, dtype=float)
+    evalues = mc.eigenvalue_moduli[::-1]
+    remaining = evalues[1:]
 
     infinite_mask = remaining >= 1.0
     infinite_mask[:mc.period - 1] = True
@@ -2142,6 +2137,7 @@ def mc_implied_timescales(mc: _ct.tmc) -> _ct.oarray:
     zero_mask = (remaining <= _c.FTOL) & ~infinite_mask
     finite_mask = ~(infinite_mask | zero_mask)
 
+    timescales = _np.zeros(remaining.shape, dtype=float)
     timescales[infinite_mask] = _np.inf
     timescales[zero_mask] = 0.0
     timescales[finite_mask] = -1.0 / _np.log(remaining[finite_mask])
@@ -2170,22 +2166,47 @@ def mc_is_aperiodic(mc: _ct.tmc) -> bool:
 def mc_is_reversible(mc: _ct.tmc, recurrent_classes_indices: _ct.tlists_int) -> bool:
 
     p = mc.p
+    tolerance = _np.log1p(_c.ETOL)
 
     for indices in recurrent_classes_indices:
 
         pr = p[_np.ix_(indices, indices)]
+        size = pr.shape[0]
 
         support = pr > 0.0
 
         if not _np.array_equal(support, _np.transpose(support)):
             return False
 
-        pi = _n.gth_solve(pr)
+        with _np.errstate(divide='ignore'):
+            log_pr = _np.log(pr)
 
-        flow = pi[:, _np.newaxis] * pr
+        weights = _np.full(size, _np.nan, dtype=float)
+        weights[0] = 0.0
 
-        if _np.max(_np.abs(flow - _np.transpose(flow))) > _c.FTOL:
-            return False
+        worklist = [0]
+        position = 0
+
+        while position < len(worklist):
+
+            i = worklist[position]
+            position += 1
+
+            for j in _np.flatnonzero(support[i, :]):
+
+                if i == j:
+                    continue
+
+                weight = weights[i] + (log_pr[i, j] - log_pr[j, i])
+
+                if _np.isnan(weights[j]):
+
+                    weights[j] = weight
+                    worklist.append(j)
+
+                elif abs(weights[j] - weight) > tolerance:
+
+                    return False
 
     return True
 
@@ -2332,24 +2353,13 @@ def mc_quasi_stationary_distribution(mc: _ct.tmc) -> _ct.oarray:  # pylint: disa
 
 def mc_sensitivity(mc: _ct.tmc, state: int) -> _ct.oarray:
 
-    if not mc.is_irreducible:
+    fm = mc.fundamental_matrix
+
+    if fm is None:
         return None
 
-    p, size, pi = mc.p, mc.size, mc.pi[0]
-
-    lev = _np.ones(size, dtype=float)
-    rev = pi
-
-    a = _np.transpose(p) - _np.eye(size)
-    a = _np.transpose(_np.concatenate((a, [lev])))
-
-    b = _np.zeros(size, dtype=float)
-    b[state] = 1.0
-
-    phi = _npl.lstsq(a, b, rcond=-1)
-    phi = _np.delete(phi[0], -1)
-
-    s = -_np.outer(rev, phi) + (_np.dot(phi, rev) * _np.outer(rev, lev))
+    pi = mc.pi[0]
+    s = _np.outer(pi, fm[:, state] - pi[state])
 
     return s
 

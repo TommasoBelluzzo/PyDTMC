@@ -561,10 +561,6 @@ def test_time_relaxations(p, states, initial_distribution, time_points, value):
     mc = _MarkovChain(p)
 
     actual = _np.array(mc.time_relaxations(states, initial_distribution, time_points))
-    expected = value
+    expected = _np.array(value)
 
-    if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
-    else:
-        assert actual == expected
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
