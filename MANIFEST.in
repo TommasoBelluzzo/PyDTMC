@@ -13,7 +13,7 @@ prune docs/build
 prune examples
 prune images
 global-exclude .env .git* __pycache__ *.dll *.py[cdo] *.so *.yaml *~
-exclude CODE_OF_CONDUCT.md CONTRIBUTING.md context7.json llms.txt
+exclude CODE_OF_CONDUCT.md CONTRIBUTING.md context7.json llms.txt docs/source/mmt-*.dat
 
 # Empty Files
 global-include empty

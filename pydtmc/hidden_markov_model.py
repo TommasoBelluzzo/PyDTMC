@@ -1414,7 +1414,7 @@ class HiddenMarkovModel(_bc.Model):
         | **Notes:**
 
         - The first observed symbol of each sequence is associated with the initial hidden-state distribution, before any transition occurs.
-        - The **oem** approach is described in `Online EM Algorithm for Hidden Markov Models (CappÃ©, 2012) <https://doi.org/10.1198/jcgs.2011.09109>`_.
+        - The **oem** approach is described in `Online EM Algorithm for Hidden Markov Models (Cappé, 2012) <https://doi.org/10.1198/jcgs.2011.09109>`_.
 
         :param fitting_type:
          - **bw** for Baum-Welch fitting;
