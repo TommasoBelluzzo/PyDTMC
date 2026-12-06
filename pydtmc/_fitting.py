@@ -16,6 +16,7 @@ __all__ = [
 # Libraries
 
 import numpy as _np
+import scipy.special as _spc
 
 from scipy.sparse.csgraph import (
     connected_components as _connected_components
@@ -264,7 +265,7 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
     a = quadrature_interval[0]
     b = quadrature_interval[1]
 
-    if quadrature_type == 'gauss-chebyshev':
+    if quadrature_type == 'fejer':
 
         t1 = _np.arange(size) + 0.5
         t2 = _np.arange(0.0, size, 2.0)
@@ -273,43 +274,25 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
         nodes = ((b + a) / 2.0) - ((b - a) / 2.0) * _np.cos((_np.pi / size) * t1)
         weights = ((b - a) / size) * _np.cos((_np.pi / size) * _np.outer(t1, t2)) @ t3
 
-    elif quadrature_type == 'gauss-legendre':
+    elif quadrature_type == 'gauss-chebyshev':
 
-        nodes = _np.zeros(size, dtype=float)
-        weights = _np.zeros(size, dtype=float)
-
-        i = _np.arange(int(_np.trunc((size + 1.0) / 2.0)))
-        z = _np.cos(_np.pi * ((i + 1.0) - 0.25) / (size + 0.5))
-
-        for _ in range(100):
-
-            p1 = _np.ones_like(z, dtype=float)
-            p2 = _np.zeros_like(z, dtype=float)
-
-            for j in range(1, size + 1):
-                p3 = p2
-                p2 = p1
-                p1 = ((((2.0 * j) - 1.0) * z * p2) - ((j - 1) * p3)) / j
-
-            pp = size * (((z * p1) - p2) / (z**2.0 - 1.0))
-
-            z1 = _np.copy(z)
-            z = z1 - (p1 / pp)
-
-            if _np.max(_np.abs(z - z1)) < 1e-14:
-                break
-
-        else:  # pragma: no cover
-            raise ValueError('The Gauss-Legendre quadrature failed to converge.')
+        nodes, weights = _spc.roots_chebyt(size)
 
         xl = 0.5 * (b - a)
         xm = 0.5 * (b + a)
 
-        nodes[i] = xm - (xl * z)
-        nodes[-i - 1] = xm + (xl * z)
+        weights *= xl * _np.sqrt(1.0 - nodes**2.0)
+        nodes = xm + (xl * nodes)
 
-        weights[i] = (2.0 * xl) / ((1.0 - z**2.0) * pp**2.0)
-        weights[-i - 1] = weights[i]
+    elif quadrature_type == 'gauss-legendre':
+
+        nodes, weights = _spc.roots_legendre(size)
+
+        xl = 0.5 * (b - a)
+        xm = 0.5 * (b + a)
+
+        nodes = xm + (xl * nodes)
+        weights *= xl
 
     elif quadrature_type == 'niederreiter':
 

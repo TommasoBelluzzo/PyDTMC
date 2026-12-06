@@ -3758,6 +3758,7 @@ class MarkovChain(_bc.Model):
         - The Simpson quadrature uses the 1/3 rule for odd state counts, the combined 1/3 and 3/8 rules for even state counts greater than 2, and falls back to the trapezoidal rule for 2 states.
 
         :param quadrature_type:
+         - **fejer** for the Fejér quadrature;
          - **gauss-chebyshev** for the Gauss-Chebyshev quadrature;
          - **gauss-legendre** for the Gauss-Legendre quadrature;
          - **niederreiter** for the Niederreiter equidistributed sequence;
@@ -3768,12 +3769,12 @@ class MarkovChain(_bc.Model):
         :param f: the transition function of the process.
         :param quadrature_interval: the quadrature interval used to compute the nodes and weights (*if omitted, the interval [0, 1] is used*).
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the transition function returns an invalid value, if the quadrature produces invalid nodes or weights, if any transition weight is invalid or if the Gauss-Legendre quadrature fails to converge.
+        :raises ValueError: if the transition function returns an invalid value, if the quadrature produces invalid nodes or weights, or if any transition weight is invalid.
         """
 
         try:
 
-            quadrature_type = _v.validate_enumerator(quadrature_type, ['gauss-chebyshev', 'gauss-legendre', 'niederreiter', 'newton-cotes', 'simpson-rule', 'trapezoid-rule'])
+            quadrature_type = _v.validate_enumerator(quadrature_type, ['fejer', 'gauss-chebyshev', 'gauss-legendre', 'niederreiter', 'newton-cotes', 'simpson-rule', 'trapezoid-rule'])
             f = _v.validate_transition_function(f)
             possible_states = _v.validate_labels_input(possible_states)
             quadrature_interval = (0.0, 1.0) if quadrature_interval is None else _v.validate_interval(quadrature_interval)
