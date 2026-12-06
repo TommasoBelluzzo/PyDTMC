@@ -1,8 +1,9 @@
 # Inclusions
+graft LICENSES
 graft data
 graft docs
 graft tests
-include LICENSE.md README.md requirements.txt setup.cfg setup.py
+include LICENSE.md README.md REUSE.toml pyproject.toml requirements.txt setup.cfg setup.py
 
 # Exclusions
 prune .git
@@ -12,8 +13,8 @@ prune dist
 prune docs/build
 prune examples
 prune images
-global-exclude .env .git* __pycache__ *.dll *.py[cdo] *.so *.yaml *~
-exclude CODE_OF_CONDUCT.md CONTRIBUTING.md context7.json llms.txt docs/source/mmt-*.dat
+global-exclude .env .git* __pycache__ *.dll *.py[cdo] *.so *.yaml mmt-*.dat *~
+exclude CODE_OF_CONDUCT.md CONTRIBUTING.md context7.json llms.txt
 
 # Empty Files
 global-include empty
