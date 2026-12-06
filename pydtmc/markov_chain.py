@@ -1064,11 +1064,7 @@ class MarkovChain(_bc.Model):
         elif self.period > 1:
             slem = 1.0
         else:
-
-            slem = min(1.0, float(self.eigenvalue_moduli[-2]))
-
-            if slem <= _c.FTOL:
-                slem = 0.0
+            slem = _n.slem(self.eigenvalue_moduli)
 
         return slem
 

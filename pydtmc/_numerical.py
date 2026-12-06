@@ -431,10 +431,9 @@ def eigenvalues_sorted(m: _ct.tarray) -> _ct.tarray:
     return evalues
 
 
-def slem(m: _ct.tarray) -> _ct.ofloat:
+def slem(evalues: _ct.tarray) -> _ct.ofloat:
 
-    ev = eigenvalues_sorted(m)
-    value = min(1.0, float(ev[-2]))
+    value = min(1.0, float(evalues[-2]))
 
     if value <= _c.FTOL:
         value = 0.0
