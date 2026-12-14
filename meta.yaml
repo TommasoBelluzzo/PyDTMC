@@ -2,7 +2,7 @@
 {% set name = data['name'] %}
 {% set version = data['version'] %}
 {% set summary = data['description'] %}
-{% set description = data['long_description'][:data['long_description'].index('<table>')].strip() %}
+{% set description = data['long_description'][:data['long_description'].index('<table>')].replace('\n\n### Scope\n\n', '\n\n').strip() %}
 
 package:
   name: {{ name.lower() }}
@@ -47,7 +47,8 @@ about:
   license: {{ data['license'] }}
   license_file: {{ data['license_files'][0] }}
   summary: {{ summary }}
-  description: {{ description }}
+  description: |-
+{{ description | indent(4, true) }}
   doc_url: https://{{ name.lower() }}.readthedocs.io/
   doc_source_url: {{ data['url'] }}/blob/master/docs/source/index.rst
   dev_url: {{ data['url'] }}

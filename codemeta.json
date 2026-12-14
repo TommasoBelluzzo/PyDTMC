@@ -1,0 +1,39 @@
+{
+  "@context": "https://w3id.org/codemeta/3.1",
+  "@type": "SoftwareSourceCode",
+  "isAccessibleForFree": true,
+  "developmentStatus": "active",
+  "name": "PyDTMC",
+  "description": "PyDTMC is a lightweight Python library focused on discrete-time Markov chains and hidden Markov models. It provides a comprehensive set of classes and functions for creating, manipulating, analyzing, simulating, and visualizing Markovian stochastic processes.",
+  "identifier": "https://doi.org/10.5281/zenodo.23423407",
+  "url": "https://github.com/TommasoBelluzzo/PyDTMC",
+  "codeRepository": "https://github.com/TommasoBelluzzo/PyDTMC",
+  "issueTracker": "https://github.com/TommasoBelluzzo/PyDTMC/issues",
+  "author": [
+    {
+      "@type": "Person",
+      "@id": "https://orcid.org/0009-0007-8514-5522",
+      "givenName": "Tommaso",
+      "familyName": "Belluzzo"
+    }
+  ],
+  "license": "https://spdx.org/licenses/MIT",
+  "programmingLanguage": "Python",
+  "runtimePlatform": "Python >=3.12",
+  "keywords": [
+    "markov-chains",
+    "hidden-markov-models",
+    "markov-models",
+    "markov-state-models",
+    "stochastic-processes",
+    "simulations",
+    "scientific-computing",
+    "mathematics",
+    "statistics",
+    "probability"
+  ],
+  "softwareHelp": {
+    "@type": "CreativeWork",
+    "url": "https://pydtmc.readthedocs.io/"
+  }
+}

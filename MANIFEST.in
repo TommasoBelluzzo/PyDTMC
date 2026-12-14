@@ -3,7 +3,7 @@ graft LICENSES
 graft data
 graft docs
 graft tests
-include LICENSE.md README.md REUSE.toml pyproject.toml requirements.txt setup.cfg setup.py
+include CITATION.cff LICENSE.md README.md REUSE.toml pyproject.toml requirements.txt setup.cfg setup.py
 
 # Exclusions
 prune .git
