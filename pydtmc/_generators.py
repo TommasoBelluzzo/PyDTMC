@@ -1355,7 +1355,7 @@ def mc_approximation(size: int, approximation_type: str, sigma: float, rho: floa
     elif approximation_type == 'tauchen-hussey':
 
         nodes, weights = _spc.roots_hermite(size)
-        nodes *= 2.0
+        nodes *= _np.sqrt(2.0)
 
         if (not _np.all(_np.isfinite(nodes))) or (not _np.all(_np.isfinite(weights))) or _np.any(weights <= 0.0):  # pragma: no cover
             raise ValueError('The gaussian quadrature produced invalid nodes or weights.')

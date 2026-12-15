@@ -1321,6 +1321,7 @@ class MarkovChain(_bc.Model):
         - The forward committor is 0 on the first subset and 1 on the second, while the backward committor has the opposite boundary values.
         - If the Markov chain is not **irreducible**, then for backward committor probabilities :py:obj:`None` is returned.
         - The method can also be accessed through the alias **cmp**.
+        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
         :param committor_type:
          - **backward** for the backward committor;
@@ -2216,6 +2217,9 @@ class MarkovChain(_bc.Model):
         | **Notes:**
 
         - PCCA+ uses fuzzy memberships, whereas standard PCCA uses a hard partition.
+        - The PCCA approach is based on `Identification of Almost Invariant Aggregates in Reversible Nearly Uncoupled Markov Chains (Deuflhard et al., 2000) <https://doi.org/10.1016/S0024-3795(00)00095-1>`_.
+        - The PCCA+ approach is based on `Robust Perron Cluster Analysis in Conformation Dynamics (Deuflhard & Weber, 2005) <https://doi.org/10.1016/j.laa.2004.10.026>`_.
+        - The PCCA+ approach and its applications are further discussed in `Fuzzy Spectral Clustering by PCCA+: Application to Markov State Models and Data Classification (Röblitz & Weber, 2013) <https://doi.org/10.1007/s11634-013-0134-6>`_.
 
         :param s: the number of states of the reduced Markov chain.
         :param robust: a boolean indicating whether to use PCCA+ instead of standard PCCA.
@@ -2446,6 +2450,7 @@ class MarkovChain(_bc.Model):
         - The reaction rate represents the expected number of reactive departures from the first subset toward the second per time step in stationarity.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rr**.
+        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
@@ -2484,6 +2489,7 @@ class MarkovChain(_bc.Model):
         - The reactive density is 0 for states belonging to either subset.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rd**.
+        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
@@ -2521,6 +2527,7 @@ class MarkovChain(_bc.Model):
         - The reactive flux represents the stationary probability flow along reactive trajectories from the first subset to the second.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rf**.
+        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
         :param net: whether to compute the net reactive flux.
         :param states1: the first subset of the state space.
@@ -2561,6 +2568,7 @@ class MarkovChain(_bc.Model):
         - The returned flux contributions are not probabilities of individual trajectories.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rp**.
+        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
@@ -3394,6 +3402,11 @@ class MarkovChain(_bc.Model):
         - The transition probabilities are invariant under translations of the underlying autoregressive process.
         - For the Adda-Cooper, Rouwenhorst and Tauchen approximations, the boundary values of the autoregressive coefficient produce the corresponding limiting transition matrices.
         - The Tauchen-Hussey approximation requires an explicit quadrature standard deviation when the autoregressive coefficient is equal to -1 or 1.
+        - The Adda-Cooper approach is based on `Dynamic Economics: Quantitative Methods and Applications (Adda & Cooper, 2003) <https://mitpress.mit.edu/9780262012010/dynamic-economics/>`_.
+        - The Rouwenhorst approach is based on `Asset Pricing Implications of Equilibrium Business Cycle Models (Rouwenhorst, 1995) <https://doi.org/10.1515/9780691218052-014>`_.
+        - The Tauchen approach is based on `Finite State Markov-Chain Approximations to Univariate and Vector Autoregressions (Tauchen, 1986) <https://doi.org/10.1016/0165-1765(86)90168-0>`_.
+        - The Tauchen-Hussey approach is based on `Quadrature-Based Methods for Obtaining Approximate Solutions to Nonlinear Asset Pricing Models (Tauchen & Hussey, 1991) <https://doi.org/10.2307/2938261>`_.
+        - The default quadrature standard deviation for the Tauchen-Hussey approach follows `A Note on the Accuracy of Markov-Chain Approximations to Highly Persistent AR(1) Processes (Flodén, 2008) <https://doi.org/10.1016/j.econlet.2007.09.040>`_.
 
         :param size: the number of states of the approximating Markov chain.
         :param approximation_type:
@@ -4073,6 +4086,8 @@ class MarkovChain(_bc.Model):
         - At most one variable changes its value at each transition.
         - The resulting chain is **irreducible**, **aperiodic** and **reversible** with respect to :math:`\pi^t`.
         - The state space grows multiplicatively with the dimensions of the random variables; constructing large chains may require substantial amounts of memory and computation time.
+        - The methodology is based on `Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images (Geman & Geman, 1984) <https://doi.org/10.1109/TPAMI.1984.4767596>`_.
+        - The random-scan approach is further discussed in `Covariance Structure and Convergence Rate of the Gibbs Sampler with Various Scans (Liu et al., 1995) <https://doi.org/10.1111/j.2517-6161.1995.tb02021.x>`_.
 
         :param dimensions: the number of possible values for each discrete random variable.
         :param target_pi: the target stationary distribution, with strictly positive entries, ordered lexicographically by configuration.
@@ -4150,8 +4165,10 @@ class MarkovChain(_bc.Model):
         - At each step, a spin is selected uniformly and may be flipped according to the specified dynamics.
         - Positive coupling favors aligned neighboring spins, while negative coupling favors opposing neighboring spins.
         - Both models are **reversible** with respect to the Gibbs distribution :math:`\pi(x) \propto e^{-\beta H(x)}`.
-        - Glauber dynamics produces an **aperiodic** chain, while Metropolis dynamics do not necessarily guarantee aperiodicity.
+        - Glauber dynamics produces an **aperiodic** chain, while Metropolis dynamics does not necessarily guarantee aperiodicity.
         - The state space grows exponentially with the number of spins; constructing large chains may require substantial amounts of memory and computation time.
+        - The Glauber dynamics is based on `Time-Dependent Statistics of the Ising Model (Glauber, 1963) <https://doi.org/10.1063/1.1703954>`_.
+        - The Metropolis dynamics is based on `Equation of State Calculations by Fast Computing Machines (Metropolis et al., 1953) <https://doi.org/10.1063/1.1699114>`_.
 
         :param model:
          - **glauber** for the Glauber dynamics;
@@ -4202,6 +4219,8 @@ class MarkovChain(_bc.Model):
         - If the proposal matrix is omitted, transitions are proposed uniformly among all other states.
         - Rejected proposals result in remaining at the current state.
         - The resulting chain satisfies the detailed balance condition :math:`\pi^t_i P_{ij} = \pi^t_j P_{ji}` and is therefore **reversible**, but not necessarily **irreducible** or **aperiodic**.
+        - The methodology originates from `Equation of State Calculations by Fast Computing Machines (Metropolis et al., 1953) <https://doi.org/10.1063/1.1699114>`_.
+        - The generalized approach is described in `Monte Carlo Sampling Methods Using Markov Chains and Their Applications (Hastings, 1970) <https://doi.org/10.1093/biomet/57.1.97>`_.
 
         :param size: the number of states of the Markov chain.
         :param target_pi: the target stationary distribution, with strictly positive entries.
