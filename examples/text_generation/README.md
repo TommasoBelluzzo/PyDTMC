@@ -7,15 +7,15 @@ With PyDTMC installed, open a terminal in the example directory:
 
 ```bash
 # Run the example with default settings.
-python examples/text_generation/main.py
+python main.py
 
 # Generate 120 words using a fixed random seed.
-python examples/text_generation/main.py --words 120 --seed 7
+python main.py --tokens 120 --seed 7
 ```
 
 Each non-empty line in `corpus.txt` represents one sentence. The code:
 1. lowercases and tokenizes its words;
-2. inserts sentence-boundary marker*
+2. inserts sentence-boundary markers;
 3. transforms every consecutive pair `(word[t-1], word[t])` into a state of an ordinary first-order `MarkovChain`.
 
 Thus, the generated next word is conditioned on the preceding **two** words.\

@@ -73,6 +73,7 @@ pip install git+https://github.com/TommasoBelluzzo/PyDTMC.git
 For additional functionality, mathematical definitions, and usage examples, refer to the [documentation](https://pydtmc.readthedocs.io/).
 
 If you use PyDTMC in your work, please cite the software using its [Zenodo DOI](https://doi.org/10.5281/zenodo.23423407).\
+For reproducibility, cite the version-specific DOI corresponding to the PyDTMC release used in your research, as available on Zenodo.\
 Citation metadata is also available in the [CITATION.cff](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/CITATION.cff) file.
 
 ## Quick Start

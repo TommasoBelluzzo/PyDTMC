@@ -28,7 +28,7 @@ The `ReliabilityModel` class:
 4. Calculates stationary availability and failure-state occupancy.
 5. Calculates mean recurrence times and finite-horizon availability through `recurrence_times('mean')` and `expected_rewards()`.
 
-owing metrics are calculated and reported:
+The following metrics are calculated and reported:
 * **Long-run availability:** the stationary probability of being `operational` or `degraded`.
 * **Long-run failed fraction:** the stationary probability of being `failed`.
 * **Mean failure-state recurrence:** expected hours between successive visits to the `failed` state.

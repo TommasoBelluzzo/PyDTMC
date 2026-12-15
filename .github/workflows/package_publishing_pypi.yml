@@ -85,6 +85,18 @@ jobs:
           echo "PYPI VERSION CHECK FAILED (HTTP $STATUS)"
           exit 1
         fi
+    - name: Git Tag Check
+      env:
+        VERSION: ${{ steps.bump.outputs.version }}
+      run: |
+        if ! TAG=$(git ls-remote --tags origin "refs/tags/v${VERSION}"); then
+          echo "GIT TAG CHECK FAILED ($VERSION)"
+          exit 1
+        fi
+        if [[ -n "$TAG" ]]; then
+          echo "GIT TAG ALREADY EXISTS (v${VERSION})"
+          exit 1
+        fi
     - name: Python Setup
       uses: actions/setup-python@v7
       with:
@@ -123,4 +135,5 @@ jobs:
         git config --local user.email "${{ secrets.BOT_EMAIL }}"
         git add pydtmc/__init__.py
         git commit -m "Release $VERSION"
-        git push origin HEAD:master
+        git tag -a "v$VERSION" -m "PyDTMC $VERSION"
+        git push --atomic origin HEAD:master "refs/tags/v$VERSION"

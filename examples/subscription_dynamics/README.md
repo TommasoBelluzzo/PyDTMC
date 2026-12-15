@@ -12,7 +12,7 @@ With PyDTMC installed, open a terminal in the example directory:
 python main.py
 
 # Analyze a custom dataset over an eighteen-month horizon and with a 0.02 discount rate.
-python main.py --customers path/to/customers.csv --months 18 --discount 0.02
+python main.py --customers path/to/customers.csv --months 18 --discount_rate 0.02
 ```
 
 The synthetic `customers.csv` contains monthly histories for 200 customers, with three columns:
@@ -22,7 +22,7 @@ The synthetic `customers.csv` contains monthly histories for 200 customers, with
 
 Each history starts in `active` and ends in `churned`. The file includes the terminal churn observation. All months are equal-length modelling steps, not calendar months.
 
-The `RetentionModel` class:
+The `SubscriptionModel` class:
 1. Reads and validates complete customer histories.
 2. Counts transitions within each customer history, never between customers.
 3. Estimates transition probabilities and makes `churned` absorbing.

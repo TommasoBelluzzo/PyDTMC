@@ -84,8 +84,8 @@ jobs:
       run: |
         conda clean --all --yes
         source "$(conda info --base)/etc/profile.d/conda.sh"
-        conda create --quiet --yes --name conda-build-env python=3.12 conda-build anaconda-client
         conda activate conda-build-env
+        conda install --quiet --yes conda-build anaconda-client
         if ! anaconda --token "$ANACONDA_API_TOKEN" whoami; then
           echo "CONDA AUTHENTICATION FAILED"
           exit 1

@@ -36,4 +36,5 @@ The following metrics are calculated:
 * **Expected steps to outcome:** the expected number of transitions before reaching either terminal state.
 * **Conversion probability by page:** the eventual purchase probability when starting from each non-terminal page.
 
-The observed conversion rate and model conversion probability need not agree, since they describe different quantities.
+When all observed sessions begin at the same state and terminate at an absorbing state, the conversion probability estimated from empirical transition frequencies equals the observed conversion rate.\
+Differences may arise when evaluating independent datasets or using alternative estimation procedures.
