@@ -933,6 +933,7 @@ class MarkovChain(_bc.Model):
         - For an **irreducible** Markov chain, the stationary distribution is unique.
         - For a **reducible** Markov chain, one stationary distribution is returned for each recurrent class.
         - The property can also be accessed through the aliases **stationary_distributions** and **steady_states**.
+        - The computation is based on the Grassmann-Taksar-Heyman (GTH) algorithm, described in `Regenerative Analysis and Steady State Distributions for Markov Chains (Grassmann et al., 1985) <https://doi.org/10.1287/opre.33.5.1107>`_.
         """
 
         return _a.mc_stationary_distributions(self, self.__recurrent_classes_indices)
@@ -2902,8 +2903,8 @@ class MarkovChain(_bc.Model):
 
         - The method uses random mappings and backward coupling to sample from the stationary distribution without requiring a burn-in period.
         - If coalescence is not achieved within the maximum backward simulation horizon, :py:obj:`None` is returned.
-        - The methodology is described in `Exact sampling with coupled Markov chains and applications to statistical mechanics (Propp and Wilson, 1996) <https://doi.org/10.1002/(SICI)1098-2418(199608/09)9:1/2%3C223::AID-RSA14%3E3.0.CO;2-O>`_.
         - The method can also be accessed through the alias **cftp**.
+        - The methodology is described in `Exact sampling with coupled Markov chains and applications to statistical mechanics (Propp and Wilson, 1996) <https://doi.org/10.1002/(SICI)1098-2418(199608/09)9:1/2%3C223::AID-RSA14%3E3.0.CO;2-O>`_.
 
         :param maximum_doublings: the maximum number of horizon doublings :math:`md`, corresponding to a backward simulation limit of :math:`2^{md}` steps.
         :param output_index: a boolean indicating whether to return the state index instead of the state label.
