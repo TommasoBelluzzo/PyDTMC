@@ -799,10 +799,6 @@ class MarkovChain(_bc.Model):
 
         - A **SLEM** equal to 0 yields a mixing rate of 0, while a **SLEM** equal to 1 yields infinity.
         - If the Markov chain is not **irreducible** or the **SLEM** cannot be computed, then :py:obj:`None` is returned.
-
-        | **References:**
-
-        - The theoretical foundations are described in `Markov Models of Molecular Kinetics: Generation and Validation (Prinz et al., 2011) <https://doi.org/10.1063/1.3565032>`_.
         """
 
         return _a.mc_mixing_rate(self.slem)
@@ -1548,6 +1544,10 @@ class MarkovChain(_bc.Model):
         - The returned array contains all cumulants up to the specified order, starting with the first.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
 
+        | **References:**
+
+        - The theoretical foundations are described in `The Large Deviation Approach to Statistical Mechanics (Touchette, 2009) <https://doi.org/10.1016/j.physrep.2009.05.002>`_.
+
         :param order: the maximum cumulant order, as a positive integer.
         :param observable:
          - **entropy_production** to analyze fluctuations in entropy production;
@@ -1851,6 +1851,10 @@ class MarkovChain(_bc.Model):
         - If any recurrent class contains a transition without a positive reverse transition, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **fcp**.
 
+        | **References:**
+
+        - The theoretical foundations are described in `Network Theory of Microscopic and Macroscopic Behavior of Master Equation Systems (Schnakenberg, 1976) <https://doi.org/10.1103/RevModPhys.48.571>`_.
+
         :param output_indices: a boolean indicating whether to return zero-based state indices instead of state labels.
         :raises ValidationError: if any input argument is not compliant.
         """
@@ -2112,6 +2116,10 @@ class MarkovChain(_bc.Model):
         - A time-additive observable assigns a numerical contribution to each transition of the Markov chain.
         - The large-deviation rate is non-negative; it equals 0 at the typical average, and can be infinite for unattainable averages.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
+
+        | **References:**
+
+        - The theoretical foundations are described in `The Large Deviation Approach to Statistical Mechanics (Touchette, 2009) <https://doi.org/10.1016/j.physrep.2009.05.002>`_.
 
         :param target_average: the target average at which the large-deviation rate is evaluated.
         :param observable:
@@ -2620,7 +2628,7 @@ class MarkovChain(_bc.Model):
 
         | **References:**
 
-        - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
+        - The pathway decomposition methodology is based on `Transition Path Theory for Markov Jump Processes (Metzner et al., 2009) <https://doi.org/10.1137/070699500>`_.
 
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
@@ -2787,6 +2795,10 @@ class MarkovChain(_bc.Model):
         - The returned matrix has one row and one column per state, corresponding to the origin and destination states of each transition.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
 
+        | **References:**
+
+        - The theoretical foundations are described in `Perturbation Theory and Finite Markov Chains (Schweitzer, 1968) <https://doi.org/10.2307/3212261>`_.
+
         :param state: the target state.
         :raises ValidationError: if any input argument is not compliant.
         """
@@ -2946,7 +2958,7 @@ class MarkovChain(_bc.Model):
         | **References:**
 
         - The formulation is based on `Perturbation of the Stationary Distribution Measured by Ergodicity Coefficients (Seneta, 1988) <https://doi.org/10.2307/1427277>`_.
-        - Alternative perturbation bounds are discussed in `Comparison of Perturbation Bounds for the Stationary Distribution of a Markov Chain (Cho & Meyer, 2001) <https://doi.org/10.1016/S0024-3795(01)00320-2>`_.
+        - Perturbation bounds are further discussed in `Comparison of Perturbation Bounds for the Stationary Distribution of a Markov Chain (Cho & Meyer, 2001) <https://doi.org/10.1016/S0024-3795(01)00320-2>`_.
 
         :param epsilon: the perturbation tolerance, in the interval [0, 1].
         :raises ValidationError: if any input argument is not compliant.
@@ -3621,6 +3633,11 @@ class MarkovChain(_bc.Model):
         - The adjacent transpositions model is **periodic** with period 2, while the other models are **aperiodic**.
         - The state space grows factorially with the number of cards; constructing large chains may require substantial amounts of memory and computation time.
 
+        | **References:**
+
+        - The random-transpositions model is discussed in `Generating a Random Permutation with Random Transpositions (Diaconis & Shahshahani, 1981) <https://doi.org/10.1007/BF00535487>`_.
+        - The riffle model is described in `Trailing the Dovetail Shuffle to Its Lair (Bayer & Diaconis, 1992) <https://doi.org/10.1214/aoap/1177005705>`_.
+
         :param model:
          - **adjacent-transpositions** for exchanging two uniformly selected neighboring cards;
          - **random-transpositions** for exchanging two independently and uniformly selected cards;
@@ -3749,6 +3766,10 @@ class MarkovChain(_bc.Model):
         - States without infected individuals are absorbing.
         - The state space grows linearly with the population size for the SI and SIS models and quadratically for the SIR model; constructing large chains may require substantial amounts of memory and computation time.
 
+        | **References:**
+
+        - Stochastic discrete-time epidemic models are discussed in `Comparison of Deterministic and Stochastic SIS and SIR Models in Discrete Time (Allen & Burgin, 2000) <https://doi.org/10.1016/S0025-5564(99)00047-4>`_.
+
         :param model:
          - **si** for the Susceptible-Infected model, without recovery;
          - **sir** for the Susceptible-Infected-Recovered model, with permanent immunity;
@@ -3801,6 +3822,10 @@ class MarkovChain(_bc.Model):
         - All models have the uniform distribution over all configurations as their unique stationary distribution.
         - The SSEP model is **reversible**, while the ASEP and TASEP models are **non-reversible**.
         - The state space grows combinatorially with the number of sites and particles; constructing large chains may require substantial amounts of memory and computation time.
+
+        | **References:**
+
+        - The theoretical foundations are described in `Interaction of Markov Processes (Spitzer, 1970) <https://doi.org/10.1016/0001-8708(70)90034-4>`_.
 
         :param model:
          - **asep** for the Asymmetric Simple Exclusion Process;
@@ -3909,6 +3934,11 @@ class MarkovChain(_bc.Model):
         - For the **mle** approach, states with no observed outgoing transitions are assigned a uniform transition distribution.
         - The **mle** approach optionally supports additive smoothing.
         - The **rmle** approach enforces detailed balance during estimation and requires at least one observed outgoing transition from every state.
+
+        | **References:**
+
+        - The **rmle** approach is based on `Markov Models of Molecular Kinetics: Generation and Validation (Prinz et al., 2011) <https://doi.org/10.1063/1.3565032>`_.
+        - The **rmle** approach is further discussed in `Estimation and Uncertainty of Reversible Markov Models (Trendelkamp-Schroer et al., 2015) <https://doi.org/10.1063/1.4934536>`_.
 
         :param fitting_type:
          - **map** for maximum a posteriori estimation;
@@ -4344,6 +4374,10 @@ class MarkovChain(_bc.Model):
         - The first state represents an empty match, while the last state represents a complete match.
         - The last state is absorbing and its hitting time represents the waiting time until the first occurrence of the pattern.
 
+        | **References:**
+
+        - The theoretical foundations are described in `Distribution Theory of Runs and Patterns and Its Applications: A Finite Markov Chain Imbedding Approach (Fu & Lou, 2003) <https://doi.org/10.1142/4669>`_.
+
         :param pattern: the pattern to match, expressed as a non-empty string.
         :param probabilities: the probability distribution over the symbols, expressed as a dictionary mapping individual characters to probabilities.
         :param states: the state names (*if omitted, the matching prefixes of the pattern are used, with âˆ… representing the empty prefix*).
@@ -4385,6 +4419,11 @@ class MarkovChain(_bc.Model):
         - The Moran model permits changes of at most one allele count per transition.
         - The Wright-Fisher model uses binomially distributed allele counts in each generation.
         - The mutant allele has relative fitness :math:`1+s` in both models: positive selection intensities favor the mutant allele, while negative selection intensities favor the wild-type allele.
+
+        | **References:**
+
+        - The Moran model is based on `Random Processes in Genetics (Moran, 1958) <https://doi.org/10.1017/S0305004100033193>`_.
+        - The Wright-Fisher model is based on `Evolution in Mendelian Populations (Wright, 1931) <https://doi.org/10.1093/genetics/16.2.97>`_.
 
         :param model:
          - **moran** for the Moran model;
@@ -4563,6 +4602,10 @@ class MarkovChain(_bc.Model):
 
         - The query and key matrices must have the same shape :math:`(m, d)`, where :math:`m` is the number of states (at least 2) and :math:`d` is the number of features (at least 1).
         - Matrix entries may be negative, but must be finite real numbers.
+
+        | **References:**
+
+        - The formulation is based on `Attention Is All You Need (Vaswani et al., 2017) <https://doi.org/10.48550/arXiv.1706.03762>`_.
 
         :param q: the query matrix.
         :param k: the key matrix.

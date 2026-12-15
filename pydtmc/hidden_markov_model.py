@@ -1307,6 +1307,10 @@ class HiddenMarkovModel(_bc.Model):
         - At each step, the next region is selected first, followed by the next nucleotide according to the destination region's transition matrix.
         - The model captures dinucleotide dependencies rather than assuming independent nucleotide emissions.
 
+        | **References:**
+
+        - The model is based on `Biological Sequence Analysis: Probabilistic Models of Proteins and Nucleic Acids (Durbin et al., 1998) <https://doi.org/10.1017/CBO9780511790492>`_.
+
         :param p_enter: the probability of transitioning from a background region to a CpG island.
         :param p_exit: the probability of transitioning from a CpG island to a background region.
         :param island_transitions: the nucleotide transition matrix within CpG islands, with rows and columns ordered A, C, G, T.
@@ -1678,6 +1682,11 @@ class HiddenMarkovModel(_bc.Model):
         - The model has 2 hidden states, representing good and bad channel conditions, and 2 emitted symbols, representing successful and erroneous transmissions.
         - The good regime has a lower or equal error probability than the bad regime.
         - Extreme probability values are allowed; these may produce deterministic transitions, deterministic emissions, or **reducible** hidden-state chains.
+
+        | **References:**
+
+        - The model originates from `Capacity of a Burst-Noise Channel (Gilbert, 1960) <https://doi.org/10.1002/j.1538-7305.1960.tb03959.x>`_.
+        - The model is further developed in `Estimates of Error Rates for Codes on Burst-Noise Channels (Elliott, 1963) <https://doi.org/10.1002/j.1538-7305.1963.tb00955.x>`_.
 
         :param p_good_bad: the probability of transitioning from the good regime to the bad regime.
         :param p_bad_good: the probability of transitioning from the bad regime to the good regime.
