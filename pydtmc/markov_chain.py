@@ -451,6 +451,10 @@ class MarkovChain(_bc.Model):
         - A rate is 0 for a reversible stationary flow and infinite if a positive stationary flux has no reverse counterpart.
         - Terms with 0 flux in both directions contribute 0.
         - One value is returned for each stationary distribution.
+
+        | **References:**
+
+        - The formulation is described in `Time-Reversed Dynamical Entropy and Irreversibility in Markovian Random Processes (Gaspard, 2004) <https://doi.org/10.1007/s10955-004-3455-1>`_.
         """
 
         return _a.mc_entropy_production_rate(self)
@@ -506,6 +510,10 @@ class MarkovChain(_bc.Model):
         - The expected Fisher information is computed using the stationary distribution and the first :math:`n-1` transition probabilities of each row as free parameters.
         - The returned matrix has dimensions :math:`n(n-1) \times n(n-1)`, where :math:`n` is the number of states.
         - If the Markov chain is not **irreducible** or contains zero transition probabilities, then :py:obj:`None` is returned.
+
+        | **References:**
+
+        - The statistical foundations are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
         """
 
         return _a.mc_fisher_information(self)

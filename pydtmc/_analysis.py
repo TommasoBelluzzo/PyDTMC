@@ -1192,15 +1192,20 @@ def hmm_mutual_information(hmm: _ct.thmm, process1: str, process2: str, steps: i
 
     for index, pi_current in enumerate(pi):
 
-        joint = pi_current[:, _np.newaxis] * transition
+        if (steps == 0) and (process1 == 'symbols') and (process2 == 'symbols'):
+            joint = _np.diag(_np.dot(pi_current, e))
+            mi[index] = _mutual_information(joint)
+        else:
 
-        if process1 == 'symbols':
-            joint = _np.dot(_np.transpose(e), joint)
+            joint = pi_current[:, _np.newaxis] * transition
 
-        if process2 == 'symbols':
-            joint = _np.dot(joint, e)
+            if process1 == 'symbols':
+                joint = _np.dot(_np.transpose(e), joint)
 
-        mi[index] = _mutual_information(joint)
+            if process2 == 'symbols':
+                joint = _np.dot(joint, e)
+
+            mi[index] = _mutual_information(joint)
 
     return mi
 

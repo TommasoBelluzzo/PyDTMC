@@ -549,6 +549,10 @@ class HiddenMarkovModel(_bc.Model):
         - The estimates are obtained through Monte Carlo sampling and depend on the sampling parameters, whereas the bounds are computed analytically.
         - If the entropy rate cannot be estimated due to numerical inconsistencies, :py:obj:`None` is returned.
 
+        | **References:**
+
+        - The estimation methodology is based on `Simulation-Based Computation of Information Rates for Channels with Memory (Arnold et al., 2006) <https://doi.org/10.1109/TIT.2006.878110>`_.
+
         :param normalized: a boolean indicating whether to normalize the entropy rate.
         :param steps: the number of emitted symbols sampled per estimate.
         :param samples: the number of independent sampled sequences per stationary distribution.
@@ -591,6 +595,10 @@ class HiddenMarkovModel(_bc.Model):
         - At length 0, the excess entropy is 0.
         - The computation has exponential time complexity in the number of observations.
         - The method can also be accessed through the alias **he**.
+
+        | **References:**
+
+        - The theoretical foundations are described in `Regularities Unseen, Randomness Observed: Levels of Entropy Convergence (Crutchfield & Feldman, 2003) <https://doi.org/10.1063/1.1530990>`_.
 
         :param length: the number of observations in each block.
         :raises ValidationError: if any input argument is not compliant.
@@ -1082,6 +1090,10 @@ class HiddenMarkovModel(_bc.Model):
         - The computation has exponential time complexity in the number of observations.
         - The method can also be accessed through the alias **hs**.
 
+        | **References:**
+
+        - The theoretical foundations are described in `Synchronization and Control in Intrinsic and Designed Computation: An Information-Theoretic Analysis of Competing Models of Stochastic Computation (Crutchfield et al., 2010) <https://doi.org/10.1063/1.3489888>`_.
+
         :param length: the number of consecutive observations.
         :raises ValidationError: if any input argument is not compliant.
         """
@@ -1114,6 +1126,11 @@ class HiddenMarkovModel(_bc.Model):
         - The result is infinite if the sum of the synchronization entropies diverges.
         - The result is *NaN* if convergence or divergence cannot be established numerically.
         - The method can also be accessed through the alias **si**.
+
+        | **References:**
+
+        - The theoretical foundations are described in `Synchronization and Control in Intrinsic and Designed Computation: An Information-Theoretic Analysis of Competing Models of Stochastic Computation (Crutchfield et al., 2010) <https://doi.org/10.1063/1.3489888>`_.
+        - Asymptotic synchronization is further discussed in `Asymptotic Synchronization for Finite-State Sources (Travers & Crutchfield, 2011) <https://doi.org/10.1007/s10955-011-0349-x>`_.
 
         :param extended: a boolean indicating whether to allow a larger computational budget for the calculation.
         :raises ValidationError: if any input argument is not compliant.
