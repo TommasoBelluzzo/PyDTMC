@@ -2,9 +2,11 @@
 *                       text=auto
 
 # Excluded Files
+.github                 export-ignore
 .gitattributes          export-ignore
 .gitignore              export-ignore
 .gitkeep                export-ignore
+.idea                   export-ignore
 mmt-*.dat               binary export-ignore
 
 # Archives
