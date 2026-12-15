@@ -564,7 +564,7 @@ def assess_order(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_order
 
     | **References:**
 
-    - The use of information criteria for Markov order selection is described in `On Some Criteria for Estimating the Order of a Markov Chain (Katz, 1981) <https://doi.org/10.1080/00401706.1981.10486293>`_.
+    - The use of information criteria for Markov order selection is described in `On Some Criteria for Estimating the Order of a Markov Chain (Katz, 1981) <https://doi.org/10.2307/1267787>`_.
 
     :param possible_states: the possible states of the process.
     :param states: the observed sequence of states.
