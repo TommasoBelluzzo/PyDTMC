@@ -14,4 +14,5 @@ Current Version: |version|
    getting_started/index
    advanced_topics/index
    api_reference/index
+   bibliography
    genindex
