@@ -286,6 +286,9 @@ class HiddenMarkovModel(_bc.Model):
         - If the underlying Markov chain is **irreducible**, its stationary distribution is unique.
         - If the underlying Markov chain is **reducible**, one stationary distribution is returned for each recurrent class.
         - The property can also be accessed through the aliases **stationary_distributions** and **steady_states**.
+
+        | **References:**
+
         - The computation is based on the Grassmann-Taksar-Heyman (GTH) algorithm, described in `Regenerative Analysis and Steady State Distributions for Markov Chains (Grassmann et al., 1985) <https://doi.org/10.1287/opre.33.5.1107>`_.
         """
 
@@ -419,6 +422,9 @@ class HiddenMarkovModel(_bc.Model):
         - The posterior transition probabilities have shape :math:`(n,n,T-1)`.
         - If **use_scaling** is :py:obj:`False`, the scaling factors are returned as :py:obj:`None`, otherwise they have shape :math:`(T,)`.
         - If the observed sequence has zero probability under the model, :py:obj:`None` is returned.
+
+        | **References:**
+
         - The forward-backward algorithm is described in `A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition (Rabiner, 1989) <https://doi.org/10.1109/5.18626>`_.
 
         :param symbols: the observed sequence of emitted symbols.
@@ -780,6 +786,9 @@ class HiddenMarkovModel(_bc.Model):
         - The maximum a posteriori prediction selects the most probable hidden state at each time step given the complete observed sequence.
         - The maximum likelihood path prediction selects the most probable complete hidden-state path given the observed sequence.
         - If the requested prediction cannot be computed, :py:obj:`None` is returned.
+
+        | **References:**
+
         - Both prediction approaches are described in `A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition (Rabiner, 1989) <https://doi.org/10.1109/5.18626>`_.
 
         :param prediction_type:
@@ -1417,6 +1426,9 @@ class HiddenMarkovModel(_bc.Model):
         | **Notes:**
 
         - The first observed symbol of each sequence is associated with the initial hidden-state distribution, before any transition occurs.
+
+        | **References:**
+
         - The **bw** approach is described in `A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains (Baum et al., 1970) <https://doi.org/10.1214/aoms/1177697196>`_.
         - The **oem** approach is described in `Online EM Algorithm for Hidden Markov Models (Cappé, 2011) <https://doi.org/10.1198/jcgs.2011.09109>`_.
 

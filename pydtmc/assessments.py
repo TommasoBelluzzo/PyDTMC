@@ -60,6 +60,9 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
     - The change point identifies the first transition of the second regime, using zero-based indexing, and is returned only when the null hypothesis is rejected.
     - The returned tuple contains the detected change-point index, the p-value, and the likelihood-ratio test statistic.
     - If an observed state has no outgoing transitions, then :py:obj:`None` and *NaN* are returned for the change-point index and p-value, respectively.
+
+    | **References:**
+
     - The methodology is described in `Detecting change-points in Markov chains (Polansky, 2007) <https://doi.org/10.1016/j.csda.2006.11.040>`_.
 
     :param possible_states: the possible states of the process.
@@ -180,6 +183,9 @@ def assess_hidden_states(possible_symbols: _ct.tlist_str, symbols: _ct.tseq, max
     - The lowest information criterion score across the successful fitting attempts is retained for each candidate.
     - The number of hidden states with the lowest score is selected; ties are resolved in favor of fewer hidden states.
     - The returned tuple contains the selected number of hidden states and a dictionary mapping each candidate to its information criterion score.
+
+    | **References:**
+
     - The use of information criteria for hidden-state number selection is discussed in `Selecting the Number of States in Hidden Markov Models: Pragmatic Solutions Illustrated Using Animal Movement (Pohle et al., 2017) <https://doi.org/10.1007/s13253-017-0283-8>`_.
 
     :param possible_symbols: the possible emitted symbols of the process.
@@ -250,6 +256,9 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
     - The assessment uses a likelihood-ratio (G) test, comparing transition frequencies across the sequences.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
+
+    | **References:**
+
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param possible_states: the possible states of the processes.
@@ -335,6 +344,9 @@ def assess_independence(possible_states: _ct.tlist_str, states: _ct.tseq, method
     - The simulation method estimates the p-value by permuting the observations after the initial state, preserving their frequencies under the independence hypothesis.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
+
+    | **References:**
+
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param possible_states: the possible states of the process.
@@ -428,6 +440,9 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
     - The simulation method also returns an undefined result if an observed state has no outgoing transitions.
+
+    | **References:**
+
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param possible_states: the possible states of the process.
@@ -546,6 +561,9 @@ def assess_order(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_order
     - The number of free parameters for order :math:`m` is :math:`n^m(n-1)`, where :math:`n` is the number of possible states.
     - The order with the lowest score is selected; ties are resolved in favor of the lower order.
     - The returned tuple contains the selected order and a dictionary mapping each candidate order to its information criterion score.
+
+    | **References:**
+
     - The use of information criteria for Markov order selection is described in `On Some Criteria for Estimating the Order of a Markov Chain (Katz, 1981) <https://doi.org/10.1080/00401706.1981.10486293>`_.
 
     :param possible_states: the possible states of the process.
@@ -627,6 +645,9 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
     - Exact multinomial enumeration is limited to 100,000 configurations; the asymptotic approximation requires every positive expected count to be at least 10.
     - The assessment requires a unique stationary distribution and independent sequences.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
+
+    | **References:**
+
     - Exact multinomial goodness-of-fit tests are discussed in `A Simple Algorithm for Exact Multinomial Tests (Resin, 2023) <https://doi.org/10.1080/10618600.2022.2102026>`_.
 
     :param mc: the theoretical Markov chain.
@@ -745,6 +766,9 @@ def assess_theoretical_compatibility(mc: _ct.tmc, states: _ct.tseq, significance
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - An observed transition with theoretical probability equal to 0 results in rejection with a p-value of 0.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
+
+    | **References:**
+
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param mc: the Markov chain representing the theoretical process.
@@ -813,6 +837,9 @@ def assess_time_homogeneity(possible_states: _ct.tlist_str, states: _ct.tseq, bl
     - Time-homogeneity concerns transition probabilities and does not imply a stationary state distribution.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
+
+    | **References:**
+
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param possible_states: the possible states of the process.
@@ -885,6 +912,9 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
     - Singular covariance matrices are handled by discarding eigenvalues below a numerical tolerance.
     - If **center** is :py:obj:`True`, the empirical means are subtracted independently from the initial and lagged features.
     - The **vamp1** score returns the sum of the singular values; the **vamp2** score returns the sum of their squares.
+
+    | **References:**
+
     - The methodology is described in `Variational Approach for Learning Markov Processes from Time Series Data (Wu & Noé, 2020) <https://doi.org/10.1007/s00332-019-09567-y>`_.
 
     :param method: the scoring method.
