@@ -34,6 +34,7 @@ import scipy.stats as _sps
 
 # Internal
 
+from . import _constants as _c
 from . import _custom_types as _ct
 from . import _fitting as _ft
 from . import _utilities as _u
@@ -930,7 +931,7 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
 
         evalues, evectors = _npl.eigh(is_matrix)
 
-        tolerance = _np.finfo(_np.float64).eps * len(evalues) * max(1.0, _np.max(evalues))  # pylint: disable=no-member
+        tolerance = _c.EPS * len(evalues) * max(1.0, _np.max(evalues))  # pylint: disable=no-member
         positive = evalues > tolerance
 
         if not _np.any(positive):

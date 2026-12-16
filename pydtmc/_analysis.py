@@ -5,7 +5,6 @@ from __future__ import annotations
 __all__ = [
     'hmm_block_entropy',
     'hmm_conditional_probabilities',
-    'hmm_decode',
     'hmm_entropy',
     'hmm_entropy_rate',
     'hmm_entropy_rate_normalized',
@@ -100,6 +99,7 @@ import scipy.optimize as _spo
 
 from . import _constants as _c
 from . import _custom_types as _ct
+from . import _inference as _i
 from . import _numerical as _n
 
 
@@ -138,16 +138,9 @@ def _build_observable_matrix(p: _ct.tarray, observable: _ct.tobsv, observable_pa
     return g
 
 
-def _clean_variance(variance: _ct.tarray) -> _ct.tarray:
-
-    variance = _np.where(variance < -_c.FTOL, _np.nan, _np.maximum(variance, 0.0))
-
-    return variance
-
-
 def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
 
-    a = _np.eye(states.size) - p[_np.ix_(states, states)]
+    a = _n.build_restricted_system(p, states)
     b = _np.ones(states.size, dtype=float)
 
     lu, piv = _spl.lu_factor(a)
@@ -155,23 +148,113 @@ def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
     mean = _spl.lu_solve((lu, piv), b)
     second_moment = _spl.lu_solve((lu, piv), (2.0 * mean) - b)
 
-    variance = _clean_variance(second_moment - mean**2.0)
+    variance = _n.clean_variance(second_moment - mean**2.0)
 
     return mean, variance
 
 
-def _mutual_information(joint: _ct.tarray) -> float:
+def _stable_fundamental_matrix(mc: _ct.tmc) -> _ct.tarray:
 
-    marginal_rows = _np.sum(joint, axis=1)
-    marginal_columns = _np.sum(joint, axis=0)
-    independent = _np.outer(marginal_rows, marginal_columns)
+    p, size, pi = mc.p, mc.size, mc.pi[0]
 
-    positive = joint > 0.0
-    values = joint[positive] * (_np.log(joint[positive]) - _np.log(independent[positive]))
+    reference = int(_np.argmax(pi))
 
-    mi = float(_np.sum(values))
+    states = _np.delete(_np.arange(size), reference)
+    count = states.size
 
-    return mi
+    b = _n.solve_restricted_system(p, _np.eye(count, dtype=float), reference)
+
+    g = _np.zeros((size, size), dtype=float)
+    g[_np.ix_(states, states)] = b
+
+    centering = _np.eye(size)
+    centering -= pi[_np.newaxis, :]
+
+    fm = _np.dot(_np.dot(centering, g), centering)
+    fm += pi[_np.newaxis, :]
+
+    return fm
+
+
+def _stable_spectral_gaps(mc: _ct.tmc) -> _ct.tarray:
+
+    p = mc.p
+
+    if mc.is_reversible and _np.all(_np.diag(p) >= 0.5):
+
+        gaps = _n.reversible_laplacian_eigenvalues(p, mc.pi[0])
+        gaps = _np.clip(gaps, 0.0, 1.0)
+        gaps[gaps >= 1.0 - _c.FTOL] = 1.0
+
+        return gaps
+
+    diagonal = 1.0 - _np.diag(p)
+    scale = float(_np.max(diagonal))
+
+    use_laplacian = scale < 0.5
+
+    if use_laplacian:
+
+        matrix = _n.build_restricted_system(p, _np.arange(mc.size))
+        scale = float(_np.max(_np.abs(matrix)))
+        matrix /= scale
+
+        evalues = _npl.eigvals(matrix)
+        stationary = int(_np.argmin(_np.abs(evalues)))
+        evalues = 1.0 - (evalues * scale)
+
+    else:
+
+        matrix = p
+
+        evalues = _npl.eigvals(matrix)
+        stationary = int(_np.argmin(_np.abs(evalues - 1.0)))
+
+    moduli = _np.minimum(1.0, _np.abs(evalues))
+    gaps = 1.0 - moduli
+
+    threshold = _c.EPS / 1e-8
+
+    unstable = gaps <= threshold
+    unstable[stationary] = False
+
+    if _np.any(unstable):
+
+        evalues, evectors = _npl.eig(matrix)
+
+        if use_laplacian:
+            stationary = int(_np.argmin(_np.abs(evalues)))
+            evalues = 1.0 - (evalues * scale)
+        else:
+            stationary = int(_np.argmin(_np.abs(evalues - 1.0)))
+
+        moduli = _np.minimum(1.0, _np.abs(evalues))
+        gaps = 1.0 - moduli
+
+        unstable = gaps <= threshold
+        unstable[stationary] = False
+
+        pi = mc.pi[0]
+        weights = pi[:, _np.newaxis] * p
+
+        for i in _np.flatnonzero(unstable):
+
+            evector = evectors[:, i]
+
+            prediction = _np.dot(p, evector)
+            differences = evector[_np.newaxis, :] - prediction[:, _np.newaxis]
+
+            numerator = _np.sum(weights * (_np.abs(differences) ** 2.0))
+            denominator = _np.sum(pi * (_np.abs(evector) ** 2.0))
+
+            gaps[i] = numerator / (denominator * (1.0 + moduli[i]))
+
+    gaps[moduli <= _c.FTOL] = 1.0
+    gaps = _np.delete(gaps, stationary)
+    gaps = _np.sort(_np.clip(gaps, 0.0, 1.0))
+    gaps[:mc.period - 1] = 0.0
+
+    return gaps
 
 
 def _synchronization_entropies_iterator(p: _ct.tarray, e: _ct.tarray, pi: _ct.tarray):
@@ -283,7 +366,7 @@ def mc_absorption_times(mc: _ct.tmc, statistic: str) -> _ct.oarray:
         return mean
 
     second_moment = _np.dot((2.0 * om) - _np.eye(om.shape[0]), mean)
-    variance = _clean_variance(second_moment - mean**2.0)
+    variance = _n.clean_variance(second_moment - mean**2.0)
 
     return variance
 
@@ -322,7 +405,7 @@ def mc_committor_probabilities(mc: _ct.tmc, committor_type: str, states1: _ct.tl
         s = sorted(reachable.difference(scp_states1).difference(scp_states2))
 
         if len(s) > 0:
-            a = _np.eye(len(s)) - scp_p[_np.ix_(s, s)]
+            a = _n.build_restricted_system(scp_p, s)
             b = _np.sum(scp_p[_np.ix_(s, scp_states2)], axis=1)
             output[s] = _npl.solve(a, b)
 
@@ -374,9 +457,8 @@ def mc_commute_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tlist_int
 
     if non_target.size > 0:
 
-        q = p[_np.ix_(non_target, non_target)]
         r = p[_np.ix_(non_target, target)]
-        a = _np.eye(non_target.size) - q
+        a = _n.build_restricted_system(p, non_target)
 
         mean[non_target] = _npl.solve(a, _np.dot(r, mean[target]) + 1.0)
 
@@ -390,7 +472,7 @@ def mc_commute_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tlist_int
         return mean_between
 
     second_moment_between = _np.dot(mu, second_moment[origins])
-    variance_between = float(_clean_variance(second_moment_between - mean_between**2.0))
+    variance_between = float(_n.clean_variance(second_moment_between - mean_between**2.0))
 
     return variance_between
 
@@ -422,9 +504,8 @@ def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> 
 
     if non_target.size > 0:
 
-        q = p[_np.ix_(non_target, non_target)]
         r = p[_np.ix_(non_target, target)]
-        a = _np.eye(non_target.size) - q
+        a = _n.build_restricted_system(p, non_target)
 
         mean[non_target, :] = _npl.solve(a, 1.0 + _np.dot(r, mean[target, :]))
 
@@ -437,7 +518,7 @@ def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> 
         return mean_to
 
     second_moment_to = _np.diag(second_moment)
-    variance_to = _clean_variance(second_moment_to - mean_to**2.0)
+    variance_to = _n.clean_variance(second_moment_to - mean_to**2.0)
 
     return variance_to
 
@@ -539,7 +620,7 @@ def mc_first_passage_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tli
     mean_between = _np.dot(mu, mean_origins)
 
     second_moment_between = _np.dot(mu, variance_origins + mean_origins**2.0)
-    variance = float(_clean_variance(second_moment_between - mean_between**2.0))
+    variance = float(_n.clean_variance(second_moment_between - mean_between**2.0))
 
     return variance
 
@@ -552,18 +633,30 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
     if targets is not None:
         return mc_hitting_times(mc, statistic, targets)
 
-    p, size, pi = mc.p, mc.size, mc.pi[0]
+    size, pi = mc.size, mc.pi[0]
 
     if statistic == 'mean':
 
-        a = _np.tile(pi, (size, 1))
-        i = _np.eye(size)
-        z = _npl.solve(i - p + a, i)
+        fm = mc.fundamental_matrix
 
-        e = _np.ones((size, size), dtype=float)
-        k = _np.dot(e, _np.diag(_np.diag(z)))
+        diagonal = _np.diag(fm)[_np.newaxis, :]
+        differences = diagonal - fm
 
-        mean = _np.dot(i - z + k, _np.diag(1.0 / _np.diag(a)))
+        mean = differences / pi[_np.newaxis, :]
+
+        threshold = (_c.EPS / 1e-8) * (_np.abs(diagonal) + _np.abs(fm))
+        unstable = _np.abs(differences) <= threshold
+        _np.fill_diagonal(unstable, False)
+
+        targets_unstable = _np.flatnonzero(_np.any(unstable, axis=0))
+
+        for target in targets_unstable:
+
+            states = _np.delete(_np.arange(size), target)
+            b = _np.ones((states.size, 1), dtype=float)
+
+            mean[states, target] = _n.solve_restricted_system(mc.p, b, target)[:, 0]
+
         _np.fill_diagonal(mean, 0.0)
 
         return mean
@@ -593,7 +686,7 @@ def mc_hitting_probabilities(mc: _ct.tmc, targets: _ct.tlist_int) -> _ct.tarray:
     solve = non_target[reachable[non_target]]
 
     if solve.size > 0:
-        a = _np.eye(solve.size) - p[_np.ix_(solve, solve)]
+        a = _n.build_restricted_system(p, solve)
         b = _np.sum(p[_np.ix_(solve, target)], axis=1)
         hp[solve] = _npl.solve(a, b)
 
@@ -669,10 +762,10 @@ def mc_occupation_matrix(mc: _ct.tmc, transient_states_indices: _ct.tlist_int) -
 
     indices = transient_states_indices
 
-    q = mc.p[_np.ix_(indices, indices)]
+    a = _n.build_restricted_system(mc.p, indices)
     i = _np.eye(len(indices))
 
-    om = _npl.solve(i - q, i)
+    om = _npl.solve(a, i)
 
     return om
 
@@ -813,34 +906,36 @@ def mc_doeblin_coefficient(mc: _ct.tmc) -> float:
 
 def hmm_residuals(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _ct.tarray, rng: _ct.trand) -> _ct.tarray:
 
-    p, e = hmm.p, hmm.e
+    with _np.errstate(divide='ignore'):
+        p_log = _np.log(hmm.p)
+        e_log = _np.log(hmm.e)
+        initial_distribution_log = _np.log(initial_distribution)
 
     size = len(symbols)
-    probabilities = _np.zeros((size, hmm.k), dtype=float)
-
-    distribution = _np.copy(initial_distribution)
+    probabilities_log = _np.zeros((size, hmm.k), dtype=float)
 
     for i, symbol in enumerate(symbols):
 
-        probabilities[i, :] = distribution @ e
+        probabilities_log[i, :] = _n.logsumexp(initial_distribution_log[:, _np.newaxis] + e_log, axis=0)
+        probability_log = probabilities_log[i, symbol]
 
-        probability = probabilities[i, symbol]
-
-        if probability <= 0.0:
+        if _np.isneginf(probability_log):
             raise ValueError(f'The observed symbol at index {i:d} has zero predictive probability.')
 
-        distribution = (distribution * e[:, symbol]) / probability
-        distribution = distribution @ p
+        initial_distribution_log += e_log[:, symbol] - probability_log
+        initial_distribution_log = _n.logsumexp(initial_distribution_log[:, _np.newaxis] + p_log, axis=0)
 
-    residuals = _n.randomized_quantile_residuals(probabilities, symbols, rng)
+    residuals = _n.randomized_quantile_residuals(probabilities_log, symbols, rng)
 
     return residuals
 
 
 def mc_residuals(mc: _ct.tmc, states: _ct.tlist_int, rng: _ct.trand) -> _ct.tarray:
 
-    probabilities = mc.p[states[:-1], :]
-    residuals = _n.randomized_quantile_residuals(probabilities, states[1:], rng)
+    with _np.errstate(divide='ignore'):
+        probabilities_log = _np.log(mc.p[states[:-1], :])
+
+    residuals = _n.randomized_quantile_residuals(probabilities_log, states[1:], rng)
 
     return residuals
 
@@ -870,29 +965,12 @@ def hmm_conditional_probabilities(hmm: _ct.thmm, symbol: int) -> _ct.tlist_array
 
 def hmm_information_criterion(hmm: _ct.thmm, criterion: str, symbols: _ct.tlist_int, initial_distribution: _ct.tarray) -> float:
 
-    p, e, parameters = hmm.p, hmm.e, hmm.parameters
+    log_probability = _i.hmm_log_likelihood(hmm.p, hmm.e, initial_distribution, symbols)
 
-    forward = initial_distribution * e[:, symbols[0]]
-    scaling_factor = float(_np.sum(forward))
-
-    if scaling_factor == 0.0:  # pragma: no cover
+    if log_probability is None:  # pragma: no cover
         return float('inf')
 
-    log_probability = _mt.log(scaling_factor)
-    forward /= scaling_factor
-
-    for symbol in symbols[1:]:
-
-        forward = e[:, symbol] * _np.dot(forward, p)
-        scaling_factor = float(_np.sum(forward))
-
-        if scaling_factor == 0.0:  # pragma: no cover
-            return float('inf')
-
-        log_probability += _mt.log(scaling_factor)
-        forward /= scaling_factor
-
-    log_probability = float(log_probability)
+    parameters = hmm.parameters
     observations = len(symbols)
 
     ic = _n.information_criterion(criterion, log_probability, parameters, observations)
@@ -914,81 +992,6 @@ def mc_information_criterion(mc: _ct.tmc, criterion: str, states: _ct.tlist_int)
     ic = _n.information_criterion(criterion, log_probability, parameters, observations)
 
     return ic
-
-
-# INFERENCE
-
-def hmm_decode(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int, use_scaling: bool, compute_transitions: bool) -> _ct.ohmm_dec:
-
-    n, f = p.shape[1], len(symbols)
-
-    scaling_factors = _np.zeros(f)
-
-    forward = _np.zeros((n, f), dtype=float)
-    forward[:, 0] = initial_distribution * e[:, symbols[0]]
-
-    scaling_factor = _np.sum(forward[:, 0])
-
-    if scaling_factor == 0.0:  # pragma: no cover
-        return None
-
-    scaling_factors[0] = scaling_factor
-    forward[:, 0] /= scaling_factor
-
-    for i in range(1, f):
-
-        symbol = symbols[i]
-        forward_i = forward[:, i - 1]
-
-        forward[:, i] = e[:, symbol] * _np.dot(forward_i, p)
-
-        scaling_factor = _np.sum(forward[:, i])
-
-        if scaling_factor == 0.0:  # pragma: no cover
-            return None
-
-        scaling_factors[i] = scaling_factor
-        forward[:, i] /= scaling_factor
-
-    backward = _np.ones((n, f), dtype=float)
-
-    for i in reversed(range(f - 1)):
-
-        symbol = symbols[i + 1]
-        e_i = e[:, symbol]
-        scaling_factor = scaling_factors[i + 1]
-        backward_i = backward[:, i + 1]
-
-        backward[:, i] = _np.dot(p, backward_i * e_i) / scaling_factor
-
-    if not compute_transitions:
-        posterior_transitions = None
-    else:
-
-        posterior_transitions = _np.zeros((n, n, f - 1), dtype=float)
-
-        for i in range(1, f):
-
-            source = forward[:, i - 1, _np.newaxis]
-            destination = (e[:, symbols[i]] * backward[:, i])[_np.newaxis, :]
-
-            posterior_transitions[:, :, i - 1] = (source * p * destination) / scaling_factors[i]
-
-    posterior = _np.multiply(backward, forward)
-
-    log_prob = float(_np.sum(_np.log(scaling_factors)))
-
-    if not use_scaling:
-
-        backward_scale = _np.fliplr(_np.hstack((_np.ones((1, 1), dtype=float), _np.cumprod(scaling_factors[_np.newaxis, :0:-1], axis=1))))
-        backward = _np.multiply(backward, _np.tile(backward_scale, (n, 1)))
-
-        forward_scale = _np.cumprod(scaling_factors[_np.newaxis, :], axis=1)
-        forward = _np.multiply(forward, _np.tile(forward_scale, (n, 1)))
-
-        scaling_factors = None
-
-    return log_prob, posterior, posterior_transitions, backward, forward, scaling_factors
 
 
 # INFORMATION THEORY
@@ -1194,7 +1197,7 @@ def hmm_mutual_information(hmm: _ct.thmm, process1: str, process2: str, steps: i
 
         if (steps == 0) and (process1 == 'symbols') and (process2 == 'symbols'):
             joint = _np.diag(_np.dot(pi_current, e))
-            mi[index] = _mutual_information(joint)
+            mi[index] = _n.mutual_information(joint)
         else:
 
             joint = pi_current[:, _np.newaxis] * transition
@@ -1205,7 +1208,7 @@ def hmm_mutual_information(hmm: _ct.thmm, process1: str, process2: str, steps: i
             if process2 == 'symbols':
                 joint = _np.dot(joint, e)
 
-            mi[index] = _mutual_information(joint)
+            mi[index] = _n.mutual_information(joint)
 
     return mi
 
@@ -1345,8 +1348,11 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
     for _ in range(order):
         matrices.append(matrices[-1] * g)
 
-    system = _np.eye(size) - p + _np.outer(_np.ones(size), pi)
-    lu, piv = _spl.lu_factor(system)
+    system = _n.build_restricted_system(p, _np.arange(size))
+    projection = _np.outer(_np.ones(size), pi)
+    scale = float(_np.max(_np.abs(system)))
+
+    lu, piv = _spl.lu_factor((system / scale) + projection)
 
     evalues = [1.0]
     evectors = [_np.ones(size, dtype=float)]
@@ -1366,7 +1372,11 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
         for k in range(1, n + 1):
             rhs -= _mt.comb(n, k) * evalues[k] * evectors[n - k]
 
-        eigenvector = _spl.lu_solve((lu, piv), rhs)
+        rhs -= _np.dot(pi, rhs)
+
+        eigenvector = _spl.lu_solve((lu, piv), rhs) / scale
+        eigenvector -= _np.dot(pi, eigenvector)
+
         evectors.append(eigenvector)
 
         cumulant = evalue
@@ -1472,7 +1482,7 @@ def mc_fisher_information(mc: _ct.tmc) -> _ct.oarray:
     return fi
 
 
-def mc_large_deviation_rate(mc: _ct.tmc, target_average: float, observable: _ct.tobsv, observable_param: _ct.tany) -> float:
+def mc_large_deviation_rate(mc: _ct.tmc, target_average: float, observable: _ct.tobsv, observable_param: _ct.tany) -> float:  # pylint: disable=too-many-return-statements
 
     def _evaluate_tilt(et_tilt, et_bound, et_increments):
 
@@ -1526,6 +1536,27 @@ def mc_large_deviation_rate(mc: _ct.tmc, target_average: float, observable: _ct.
     values = g[origins, targets]
     count = values.size
     probabilities = p[origins, targets]
+
+    scale = float(_np.max(_np.abs(values)))
+
+    if scale == 0.0:
+        return 0.0 if target_average == 0.0 else float('inf')
+
+    values = values / scale
+    target_average = target_average / scale
+
+    offset = float(_np.min(values))
+
+    values -= offset
+    target_average -= offset
+
+    scale = float(_np.max(values))
+
+    if scale == 0.0:
+        return 0.0 if target_average == 0.0 else float('inf')
+
+    values /= scale
+    target_average /= scale
 
     constraints = _np.zeros((size + 1, count), dtype=float)
     constraints[origins, _np.arange(count)] += 1.0
@@ -1634,16 +1665,18 @@ def mc_topological_entropy(mc: _ct.tmc) -> float:
 
 # MIXING & TEMPORAL ANALYSIS
 
-def mc_mixing_rate(slem: _ct.ofloat) -> _ct.ofloat:
+def mc_mixing_rate(mc: _ct.tmc) -> _ct.ofloat:
 
-    if slem is None:
+    asg = mc.absolute_spectral_gap
+
+    if asg is None:
         mr = None
-    elif slem == 0.0:
+    elif asg >= 1.0:
         mr = 0.0
-    elif slem >= 1.0:
+    elif asg <= 0.0:
         mr = _np.inf
     else:
-        mr = -1.0 / _np.log(slem)
+        mr = -1.0 / _np.log1p(-asg)
 
     return mr
 
@@ -1922,9 +1955,9 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
 
     if len(transient_indices) > 0:
 
-        q = p[_np.ix_(transient_indices, transient_indices)]
+        a = _n.build_restricted_system(p, transient_indices)
         i = _np.eye(len(transient_indices), dtype=float)
-        n = _npl.solve(i - q, i) - i
+        n = _npl.solve(a, i) - i
 
         ev[_np.ix_(transient_indices, transient_indices)] = n
 
@@ -1967,7 +2000,7 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
 
             probabilities = p[target, other]
 
-            a = _np.eye(len(other)) - p[_np.ix_(other, other)]
+            a = _n.build_restricted_system(p, other)
             b = _np.ones(len(other), dtype=float)
             mean = _npl.solve(a, b)
 
@@ -1976,23 +2009,22 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
             mean_return = 1.0 + _np.dot(probabilities, mean)
             second_moment_return = 1.0 + (2.0 * _np.dot(probabilities, mean)) + _np.dot(probabilities, second_moment)
 
-            variance[target] = _clean_variance(second_moment_return - mean_return**2.0)
+            variance[target] = _n.clean_variance(second_moment_return - mean_return**2.0)
 
     return variance
 
 
 # STATIONARY & ASYMPTOTIC ANALYSIS
 
-def mc_absolute_spectral_gap(slem: _ct.ofloat) -> _ct.ofloat:
+def mc_absolute_spectral_gap(mc: _ct.tmc) -> _ct.ofloat:
 
-    if slem is None:
+    if not mc.is_irreducible:
         asg = None
+    elif mc.period > 1:
+        asg = 0.0
     else:
-
-        asg = 1.0 - slem
-
-        if -_c.FTOL < asg < 0.0:  # pragma: no cover
-            asg = 0.0
+        gaps = _stable_spectral_gaps(mc)
+        asg = float(gaps[0])
 
     return asg
 
@@ -2119,11 +2151,33 @@ def mc_fundamental_matrix(mc: _ct.tmc) -> _ct.oarray:
     if not mc.is_irreducible:
         return None
 
-    i = _np.eye(mc.size)
-    a = i - mc.p
-    a += mc.pi[0]
+    size, pi = mc.size, mc.pi[0]
 
-    fm = _npl.solve(a, i)
+    system = _n.build_restricted_system(mc.p, _np.arange(size))
+    scale = float(_np.max(_np.abs(system)))
+
+    system /= scale
+    system += pi[_np.newaxis, :]
+
+    norm = float(_npl.norm(system, ord=1))
+
+    getrf, gecon = _spl.get_lapack_funcs(('getrf', 'gecon'), (system,))
+    lu, pivots, info = getrf(system, overwrite_a=True)
+
+    if info != 0:
+        return _stable_fundamental_matrix(mc)
+
+    rcond, info = gecon(lu, norm, norm='1')
+
+    if (info != 0) or (not _np.isfinite(rcond)) or (rcond < (_c.EPS / 1e-8)):
+        return _stable_fundamental_matrix(mc)
+
+    fm = _np.eye(size)
+    fm -= pi[_np.newaxis, :]
+
+    fm = _spl.lu_solve((lu, pivots), fm, overwrite_b=True, check_finite=False)
+    fm /= scale
+    fm += pi[_np.newaxis, :]
 
     return fm
 
@@ -2133,19 +2187,16 @@ def mc_implied_timescales(mc: _ct.tmc) -> _ct.oarray:
     if not mc.is_irreducible:
         return None
 
-    evalues = mc.eigenvalue_moduli[::-1]
-    remaining = evalues[1:]
+    gaps = _stable_spectral_gaps(mc)
 
-    infinite_mask = remaining >= 1.0
-    infinite_mask[:mc.period - 1] = True
-
-    zero_mask = (remaining <= _c.FTOL) & ~infinite_mask
+    infinite_mask = gaps <= 0.0
+    zero_mask = gaps >= 1.0
     finite_mask = ~(infinite_mask | zero_mask)
 
-    timescales = _np.zeros(remaining.shape, dtype=float)
+    timescales = _np.zeros(gaps.shape, dtype=float)
     timescales[infinite_mask] = _np.inf
     timescales[zero_mask] = 0.0
-    timescales[finite_mask] = -1.0 / _np.log(remaining[finite_mask])
+    timescales[finite_mask] = -1.0 / _np.log1p(-gaps[finite_mask])
 
     it = _np.append(_np.inf, timescales)
 
@@ -2235,14 +2286,8 @@ def mc_ordinary_spectral_gap(mc: _ct.tmc) -> _ct.obndval:
     if (not mc.is_irreducible) or (not mc.is_reversible):
         return None
 
-    pi = mc.pi[0]
-    w = _np.sqrt(pi)
-
-    pw = (w[:, _np.newaxis] * mc.p) / w[_np.newaxis, :]
-    pw = 0.5 * (pw + _np.transpose(pw))
-
-    evalues = _npl.eigvalsh(pw)
-    osg = 1.0 - float(evalues[-2])
+    evalues = _n.reversible_laplacian_eigenvalues(mc.p, mc.pi[0])
+    osg = float(evalues[0])
 
     if -_c.FTOL < osg < 0.0:  # pragma: no cover
         osg = 0.0
@@ -2408,21 +2453,18 @@ def mc_stationary_perturbation_bound(mc: _ct.tmc, epsilon: float) -> _ct.ofloat:
     if not mc.is_irreducible:
         return None
 
-    p, size, pi = mc.p, mc.size, mc.pi[0]
+    p, fm = mc.p, mc.fundamental_matrix
 
-    a = (_np.eye(size) - p) + _np.outer(_np.ones(size, dtype=float), pi)
-    z = _npl.solve(a, _np.eye(size))
-
-    differences = z[:, _np.newaxis, :] - z[_np.newaxis, :, :]
+    differences = fm[:, _np.newaxis, :] - fm[_np.newaxis, :, :]
     coefficient = 0.5 * _np.max(_np.sum(_np.abs(differences), axis=2))
 
     spb = epsilon * coefficient
 
-    differences = p[:, _np.newaxis, :] - p[_np.newaxis, :, :]
-    contraction = 0.5 * _np.max(_np.sum(_np.abs(differences), axis=2))
+    overlaps = _np.minimum(p[:, _np.newaxis, :], p[_np.newaxis, :, :])
+    contraction_complement = float(_np.min(_np.sum(overlaps, axis=2)))
 
-    if contraction < 1.0:
-        spb = min(spb, epsilon / (1.0 - contraction))
+    if contraction_complement > 0.0:
+        spb = min(spb, epsilon / contraction_complement)
 
     spb = min(1.0, float(spb))
 

@@ -180,6 +180,28 @@ def test_fit_baum_welch_monotonicity():
         _assert_stochastic_matrix(e)
 
 
+def test_fit_baum_welch_small_initial_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        p = [[0.5, 0.5], [0.5, 0.5]]
+        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+
+        hmm = _HiddenMarkovModel.fit(
+            'bw', ['S1', 'S2'], ['E1', 'E2'],
+            p, e, ['E2', 'E1'],
+            initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
+        )
+
+        assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
+        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
+
+        _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+        _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        assert hmm.e[0, 1] == 0.0
+
+
 def test_fit_extreme_regularization():
 
     possible_states = ['A', 'B']
@@ -209,7 +231,7 @@ def test_fit_extreme_regularization_support():
     possible_states = ['A', 'B']
     possible_symbols = ['X', 'Y']
 
-    p_guess = _np.eye(2)
+    p_guess = _np.eye(2, dtype=float)
     e_guess = _np.full((2, 2), 0.5, dtype=float)
 
     symbols = ['X', 'Y', 'X', 'Y']
@@ -226,3 +248,67 @@ def test_fit_extreme_regularization_support():
 
         _assert_stochastic_matrix(hmm.p)
         _assert_stochastic_matrix(hmm.e)
+
+
+def test_fit_oem_small_transition_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
+        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+
+        hmm = _HiddenMarkovModel.fit(
+            'oem', ['S1', 'S2'], ['E1', 'E2'],
+            p, e, ['E1', 'E2', 'E1'],
+            initial_status=[1.0, 0.0], regularization=epsilon
+        )
+
+        _assert_stochastic_matrix(hmm.p)
+        assert hmm.p[1, 0] == 0.0
+
+        _assert_stochastic_matrix(hmm.e)
+        assert hmm.e[0, 1] == 0.0
+
+
+def test_fit_oem_multiple_sequences_small_initial_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        p = [[0.5, 0.5], [0.5, 0.5]]
+        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+
+        hmm = _HiddenMarkovModel.fit(
+            'oem', ['S1', 'S2'], ['E1', 'E2'],
+            p, e, [['E2', 'E1'], ['E1', 'E2'], ['E1', 'E1']],
+            initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
+        )
+
+        assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
+        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
+
+        _assert_stochastic_matrix(hmm.p)
+        _assert_stochastic_matrix(hmm.e)
+
+        assert hmm.e[0, 1] == 0.0
+
+
+def test_fit_oem_small_initial_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        p = [[0.5, 0.5], [0.5, 0.5]]
+        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+
+        hmm = _HiddenMarkovModel.fit(
+            'oem', ['S1', 'S2'], ['E1', 'E2'],
+            p, e, ['E2', 'E1'],
+            initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
+        )
+
+        assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
+
+        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
+        assert hmm.e[0, 1] == 0.0
+
+        _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+        _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')

@@ -31,6 +31,7 @@ from . import _dynamics as _d
 from . import _files_io as _io
 from . import _fitting as _ft
 from . import _generators as _g
+from . import _inference as _i
 from . import _numerical as _n
 from . import _utilities as _u
 from . import _validation as _v
@@ -442,7 +443,7 @@ class HiddenMarkovModel(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        return _a.hmm_decode(self.__p, self.__e, initial_status, symbols, use_scaling, True)
+        return _i.hmm_decode(self.__p, self.__e, initial_status, symbols, use_scaling, True)
 
     @_dc.object_mark(aliases=['eps'])
     def emission_probabilities(self, state: _ct.tstate) -> _ct.tarray:
@@ -773,7 +774,7 @@ class HiddenMarkovModel(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        decoding = _a.hmm_decode(self.__p, self.__e, initial_status, symbols, True, False)
+        decoding = _i.hmm_decode(self.__p, self.__e, initial_status, symbols, True, False)
 
         if decoding is None:
             return float('inf')
@@ -984,7 +985,7 @@ class HiddenMarkovModel(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        decoding = _a.hmm_decode(self.__p, self.__e, initial_status, symbols, True, False)
+        decoding = _i.hmm_decode(self.__p, self.__e, initial_status, symbols, True, False)
 
         if decoding is None:
             return 0.0

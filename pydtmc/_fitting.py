@@ -24,10 +24,11 @@ from scipy.sparse.csgraph import (
 
 # Internal
 
-from . import _analysis as _a
+from . import _constants as _c
 from . import _custom_types as _ct
 from . import _dynamics as _d
 from . import _generators as _g
+from . import _inference as _i
 from . import _numerical as _n
 from . import _utilities as _u
 
@@ -40,24 +41,29 @@ from . import _utilities as _u
 
 def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlists_int, regularization: float, fitting_param: _ct.tany) -> _ct.thmm_gen:
 
-    def _common_iterator(ci_fitting_func, ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols, ci_regularization, ci_fitting_param):  # pylint: disable=too-many-return-statements
+    def _common_iterator(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols, ci_regularization, ci_fitting_param):
 
-        ci_n, ci_k = ci_p_guess.shape[1], ci_e_guess.shape[1]
         ci_p_support, ci_e_support = ci_p_guess > 0.0, ci_e_guess > 0.0
         ci_p, ci_e = _np.zeros_like(ci_p_guess, dtype=float), _np.zeros_like(ci_e_guess, dtype=float)
 
-        ci_ll, ci_iterations = None, 0
+        ci_ll = None
 
-        while ci_iterations < ci_fitting_param:
+        for _ in range(ci_fitting_param):
 
-            ci_p_guess_previous, ci_e_guess_previous = _np.copy(ci_p_guess), _np.copy(ci_e_guess)
+            ci_p_guess_previous, ci_e_guess_previous = ci_p_guess, ci_e_guess
 
             ci_ll_previous = ci_ll
             ci_ll = 0.0
 
+            ci_p.fill(0.0)
+            ci_e.fill(0.0)
+
             for ci_symbols_current in ci_symbols:
 
-                ci_result = ci_fitting_func(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current)
+                if ci_fitting_type == 'bw':
+                    ci_result = _i.hmm_expected_counts(ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current)
+                else:
+                    ci_result = _fit_prediction(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current)
 
                 if ci_result is None:  # pragma: no cover
                     raise ValueError('The fitting algorithm encountered an observation sequence with zero probability.')
@@ -74,69 +80,27 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
             if not _np.isfinite(ci_ll):  # pragma: no cover
                 raise ValueError('The fitting algorithm produced a non-finite log likelihood.')
 
-            if not _np.all(_np.isfinite(ci_p)) or not _np.all(_np.isfinite(ci_e)):  # pragma: no cover
-                raise ValueError('The fitting algorithm produced non-finite expected counts.')
-
             ci_p_guess = _normalize_counts(ci_p, ci_p_support, ci_regularization, 'transition')
             ci_e_guess = _normalize_counts(ci_e, ci_e_support, ci_regularization, 'emission')
 
-            if not _np.all(_np.isfinite(ci_p_guess)) or not _np.all(_np.isfinite(ci_e_guess)):  # pragma: no cover
-                raise ValueError('The fitting algorithm produced non-finite parameter estimates.')
-
-            converged = False
-
             if ci_ll_previous is not None:
+
                 ci_ll_delta = abs(ci_ll - ci_ll_previous) / (1.0 + abs(ci_ll_previous))
                 ci_p_delta = _np.max(_np.abs(ci_p_guess - ci_p_guess_previous))
                 ci_e_delta = _np.max(_np.abs(ci_e_guess - ci_e_guess_previous))
-                converged = (ci_ll_delta < 1e-6) and (ci_p_delta < 1e-6) and (ci_e_delta < 1e-6)
 
-            if converged:
-                ci_p, ci_e = _np.copy(ci_p_guess), _np.copy(ci_e_guess)
-                return ci_p, ci_e
-
-            ci_p = _np.zeros((ci_n, ci_n), dtype=float)
-            ci_e = _np.zeros((ci_n, ci_k), dtype=float)
-
-            ci_iterations += 1
+                if (ci_ll_delta < 1e-6) and (ci_p_delta < 1e-6) and (ci_e_delta < 1e-6):
+                    return ci_p_guess, ci_e_guess
 
         raise ValueError('The fitting algorithm failed to converge.')  # pragma: no cover
 
-    # noinspection PyUnusedLocal
-    def _fit_baum_welch(fbw_fitting_type, fwb_p_guess, fwb_e_guess, fwb_initial_distribution, fbw_symbols):  # pylint: disable=unused-argument
-
-        fwb_decoding = _a.hmm_decode(fwb_p_guess, fwb_e_guess, fwb_initial_distribution, fbw_symbols, True, False)
-
-        if fwb_decoding is None:  # pragma: no cover
-            return None
-
-        fwb_log_prob, fwb_posterior, _, fwb_backward, fwb_forward, s = fwb_decoding
-
-        fwb_pc = _np.zeros_like(fwb_p_guess)
-        fwb_ec = _np.zeros_like(fwb_e_guess)
-
-        for fwb_w in range(1, len(fbw_symbols)):
-
-            fwb_symbol = fbw_symbols[fwb_w]
-
-            fwb_source = fwb_forward[:, fwb_w - 1, _np.newaxis]
-            fwb_destination = (fwb_e_guess[:, fwb_symbol] * fwb_backward[:, fwb_w])[_np.newaxis, :]
-
-            fwb_pc += (fwb_source * fwb_p_guess * fwb_destination) / s[fwb_w]
-
-        fwb_symbols_array = _np.asarray(fbw_symbols, dtype=int)
-
-        _np.add.at(_np.transpose(fwb_ec), fwb_symbols_array, _np.transpose(fwb_posterior))
-
-        return fwb_log_prob, fwb_pc, fwb_ec
-
-    def _fit_online_em(oem_p_guess, oem_e_guess, oem_initial_distribution, oem_symbols, oem_regularization, oem_alpha):  # pylint: disable=too-many-return-statements
+    def _fit_online_em(oem_p_guess, oem_e_guess, oem_initial_distribution, oem_symbols, oem_regularization, oem_alpha):
 
         oem_n, oem_k = oem_e_guess.shape
-        oem_p_support = oem_p_guess > 0.0
-        oem_e_support = oem_e_guess > 0.0
+        oem_p_support, oem_e_support = oem_p_guess > 0.0, oem_e_guess > 0.0
 
         oem_indices = _np.arange(oem_n)
+        oem_threshold = _c.TINY ** 0.25
         oem_step = 0
 
         for oem_symbols_current in oem_symbols:
@@ -144,60 +108,92 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
             oem_transition_statistics = _np.broadcast_to(oem_p_guess, (oem_n, oem_n, oem_n)).copy()
             oem_emission_statistics = _np.broadcast_to(oem_e_guess, (oem_n, oem_n, oem_k)).copy()
 
+            oem_use_logarithms = False
+            oem_filter_log, oem_filter = None, oem_initial_distribution.copy()
+
             for oem_position, oem_symbol in enumerate(oem_symbols_current):
 
+                oem_backward = None
                 oem_gamma = (oem_step + 2.0) ** -oem_alpha
+                oem_emission = oem_e_guess[:, oem_symbol]
 
-                if oem_position == 0:
+                if not oem_use_logarithms:
 
-                    oem_probabilities = oem_initial_distribution * oem_e_guess[:, oem_symbol]
-                    oem_total = _np.sum(oem_probabilities)
+                    oem_use_logarithms = _np.any((oem_filter > 0.0) & (oem_filter < oem_threshold))
+                    oem_use_logarithms = oem_use_logarithms or _np.any((oem_emission > 0.0) & (oem_emission < oem_threshold))
+                    oem_use_logarithms = oem_use_logarithms or ((oem_position > 0) and _np.any((oem_p_guess > 0.0) & (oem_p_guess < oem_threshold)))
 
-                    if (not _np.isfinite(oem_total)) or (oem_total <= 0.0):  # pragma: no cover
+                    if oem_use_logarithms:
+                        with _np.errstate(divide='ignore'):
+                            oem_filter_log = _np.log(oem_filter)
+
+                if oem_use_logarithms:
+
+                    with _np.errstate(divide='ignore'):
+                        oem_e_log = _np.log(oem_emission)
+
+                    if oem_position == 0:
+                        oem_joint_log = None
+                        oem_prediction_log = oem_filter_log
+                    else:
+
+                        with _np.errstate(divide='ignore'):
+                            oem_p_log = _np.log(oem_p_guess)
+
+                        oem_joint_log = oem_filter_log[:, _np.newaxis] + oem_p_log
+                        oem_prediction_log = _n.logsumexp(oem_joint_log, axis=0)
+
+                    oem_probabilities_log = oem_prediction_log + oem_e_log
+                    oem_total_log = _n.logsumexp(oem_probabilities_log)
+
+                    if not _np.isfinite(oem_total_log):  # pragma: no cover
                         raise ValueError('The fitting algorithm encountered an observation sequence with zero probability.')
 
-                    oem_filter = oem_probabilities / oem_total
+                    if oem_joint_log is not None:
+                        oem_backward = _np.zeros((oem_n, oem_n), dtype=float)
+                        oem_valid = _np.isfinite(oem_prediction_log)
+                        oem_backward[:, oem_valid] = _np.exp(oem_joint_log[:, oem_valid] - oem_prediction_log[oem_valid][_np.newaxis, :])
 
-                    oem_emission_statistics *= 1.0 - oem_gamma
-                    oem_emission_statistics[oem_indices, oem_indices, oem_symbol] += oem_gamma
+                    oem_filter_log = oem_probabilities_log - oem_total_log
+                    oem_filter = _np.exp(oem_filter_log)
 
                 else:
 
-                    # noinspection PyUnboundLocalVariable
-                    oem_prediction = _np.dot(oem_filter, oem_p_guess)
-                    oem_probabilities = oem_prediction * oem_e_guess[:, oem_symbol]
+                    oem_prediction = oem_filter if oem_position == 0 else _np.dot(oem_filter, oem_p_guess)
+                    oem_probabilities = oem_prediction * oem_emission
                     oem_total = _np.sum(oem_probabilities)
 
                     if (not _np.isfinite(oem_total)) or (oem_total <= 0.0):  # pragma: no cover
                         raise ValueError('The fitting algorithm encountered an observation sequence with zero probability.')
 
-                    oem_backward = _np.divide(
-                        oem_filter[:, _np.newaxis] * oem_p_guess,
-                        oem_prediction[_np.newaxis, :],
-                        out=_np.zeros((oem_n, oem_n), dtype=float),
-                        where=oem_prediction[_np.newaxis, :] > 0.0
-                    )
+                    if oem_position > 0:
+
+                        oem_backward = _np.divide(
+                            oem_filter[:, _np.newaxis] * oem_p_guess,
+                            oem_prediction[_np.newaxis, :],
+                            out=_np.zeros((oem_n, oem_n), dtype=float),
+                            where=oem_prediction[_np.newaxis, :] > 0.0
+                        )
 
                     oem_filter = oem_probabilities / oem_total
+
+                if oem_backward is None:
+                    oem_emission_statistics *= 1.0 - oem_gamma
+                else:
+
                     oem_transition_statistics = (1.0 - oem_gamma) * _np.tensordot(_np.transpose(oem_backward), oem_transition_statistics, axes=(1, 0))
                     oem_emission_statistics = (1.0 - oem_gamma) * _np.tensordot(_np.transpose(oem_backward), oem_emission_statistics, axes=(1, 0))
 
                     for oem_j in range(oem_n):
                         oem_transition_statistics[oem_j, :, oem_j] += oem_gamma * oem_backward[:, oem_j]
 
-                    oem_emission_statistics[oem_indices, oem_indices, oem_symbol] += oem_gamma
+                oem_emission_statistics[oem_indices, oem_indices, oem_symbol] += oem_gamma
 
                 oem_p = _np.tensordot(oem_filter, oem_transition_statistics, axes=(0, 0))
                 oem_e = _np.tensordot(oem_filter, oem_emission_statistics, axes=(0, 0))
 
-                if (not _np.all(_np.isfinite(oem_p))) or (not _np.all(_np.isfinite(oem_e))):  # pragma: no cover
-                    raise ValueError('The fitting algorithm produced non-finite expected counts.')
-
                 oem_p_guess = _normalize_counts(oem_p, oem_p_support, oem_regularization, 'transition')
                 oem_e_guess = _normalize_counts(oem_e, oem_e_support, oem_regularization, 'emission')
-
-                if (not _np.all(_np.isfinite(oem_p_guess))) or (not _np.all(_np.isfinite(oem_e_guess))):  # pragma: no cover
-                    raise ValueError('The fitting algorithm produced non-finite parameter estimates.')
 
                 oem_step += 1
 
@@ -245,12 +241,10 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
         return nc_weights
 
-    if fitting_type == 'bw':
-        result = _common_iterator(_fit_baum_welch, fitting_type, p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
-    elif fitting_type == 'oem':
+    if fitting_type == 'oem':
         result = _fit_online_em(p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
     else:
-        result = _common_iterator(_fit_prediction, fitting_type, p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
+        result = _common_iterator(fitting_type, p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
 
     return result
 
@@ -274,25 +268,19 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
         nodes = ((b + a) / 2.0) - ((b - a) / 2.0) * _np.cos((_np.pi / size) * t1)
         weights = ((b - a) / size) * _np.cos((_np.pi / size) * _np.outer(t1, t2)) @ t3
 
-    elif quadrature_type == 'gauss-chebyshev':
-
-        nodes, weights = _spc.roots_chebyt(size)
+    elif quadrature_type in ['gauss-chebyshev', 'gauss-legendre']:
 
         xl = 0.5 * (b - a)
         xm = 0.5 * (b + a)
 
-        weights *= xl * _np.sqrt(1.0 - nodes**2.0)
-        nodes = xm + (xl * nodes)
-
-    elif quadrature_type == 'gauss-legendre':
-
-        nodes, weights = _spc.roots_legendre(size)
-
-        xl = 0.5 * (b - a)
-        xm = 0.5 * (b + a)
+        if quadrature_type == 'gauss-chebyshev':
+            nodes, weights = _spc.roots_chebyt(size)
+            weights *= xl * _np.sqrt(1.0 - nodes**2.0)
+        else:
+            nodes, weights = _spc.roots_legendre(size)
+            weights *= xl
 
         nodes = xm + (xl * nodes)
-        weights *= xl
 
     elif quadrature_type == 'niederreiter':
 
@@ -378,15 +366,14 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
     return p
 
 
-def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, states: _ct.tlist_int) -> _ct.tmc_gen:  # pylint: disable=too-many-return-statements
+def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, states: _ct.tlist_int) -> _ct.tmc_gen:
 
     size = len(possible_states)
-    p = _np.zeros((size, size), dtype=float)
+
+    counts = _np.zeros((size, size), dtype=float)
+    _np.add.at(counts, (states[:-1], states[1:]), 1.0)
 
     if fitting_type == 'rmle':
-
-        counts = _np.zeros((size, size), dtype=float)
-        _np.add.at(counts, (states[:-1], states[1:]), 1.0)
 
         row_counts = _np.sum(counts, axis=1)
 
@@ -442,18 +429,12 @@ def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states:
 
     else:
 
+        p = counts
+
         if fitting_type == 'map':
-
-            f = _np.zeros((size, size), dtype=int)
-            _np.add.at(f, (states[:-1], states[1:]), 1)
-            p = f + (fitting_param - 1.0)
-
-        else:
-
-            _np.add.at(p, (states[:-1], states[1:]), 1.0)
-
-            if fitting_param:
-                p += 0.001
+            p += fitting_param - 1.0
+        elif fitting_param:
+            p += 0.001
 
         p = _n.normalize_matrix(p, 'uniform')
 

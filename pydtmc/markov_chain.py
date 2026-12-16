@@ -234,7 +234,7 @@ class MarkovChain(_bc.Model):
         - The property can also be accessed through the alias **asg**.
         """
 
-        return _a.mc_absolute_spectral_gap(self.slem)
+        return _a.mc_absolute_spectral_gap(self)
 
     @_dc.cached_property
     def absorbing_states(self) -> _ct.tlist_str:
@@ -801,7 +801,7 @@ class MarkovChain(_bc.Model):
         - If the Markov chain is not **irreducible** or the **SLEM** cannot be computed, then :py:obj:`None` is returned.
         """
 
-        return _a.mc_mixing_rate(self.slem)
+        return _a.mc_mixing_rate(self)
 
     @property
     def n(self) -> int:

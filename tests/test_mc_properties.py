@@ -28,24 +28,54 @@ from pydtmc import (
 # TESTS #
 #########
 
-def test_hash_equality_matrix_preservation():
+def test_absolute_spectral_gap_complex_eigenvalues():
 
-    mc = _MarkovChain([[1.00, -0.00], [0.25, 0.75]])
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-    expected = mc.p.tobytes()
-    actual = mc.p.tobytes()
+        mc = _MarkovChain([[1.0 - epsilon, epsilon, 0.0], [0.0, 1.0 - epsilon, epsilon], [epsilon, 0.0, 1.0 - epsilon]])
 
-    assert actual == expected
+        actual = mc.absolute_spectral_gap
+        expected = (3.0 * epsilon * (1.0 - epsilon)) / (1.0 + _np.sqrt(1.0 - (3.0 * epsilon * (1.0 - epsilon))))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
-def test_hash_equality_signed_zeros():
+def test_absolute_spectral_gap_heterogeneous_transition_probabilities():
 
-    mc1 = _MarkovChain([[1.00, 0.00], [0.25, 0.75]])
-    mc2 = _MarkovChain([[1.00, -0.00], [0.25, 0.75]])
+    a = 0.25
 
-    assert mc1 == mc2
-    assert hash(mc1) == hash(mc2)
-    assert len({mc1, mc2}) == 1
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]])
+
+        actual = mc.absolute_spectral_gap
+        expected = (3.0 * a * epsilon) / (a + epsilon + _np.sqrt(a**2.0 - (a * epsilon) + epsilon**2.0))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_absolute_spectral_gap_nearly_periodic():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[epsilon, 1.0 - epsilon], [1.0 - epsilon, epsilon]])
+
+        actual = mc.absolute_spectral_gap
+        expected = 2.0 * epsilon
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_absolute_spectral_gap_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.absolute_spectral_gap
+        expected = 2.0 * epsilon
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergodic, is_reversible, is_stochastically_monotone, is_symmetric):
@@ -193,6 +223,18 @@ def test_contraction_coefficients(p, dobrushin_coefficient, doeblin_coefficient)
     assert r1 or r2
 
 
+def test_deviation_matrix_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.deviation_matrix
+        expected = _np.array([[1.0, -1.0], [-1.0, 1.0]]) / (4.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_eigenvalue_moduli():
 
     mc = _MarkovChain([[0.0, 1.0], [1.0, 0.0]])
@@ -288,6 +330,35 @@ def test_fundamental_matrix(p, fundamental_matrix, deviation_matrix, kemeny_cons
         assert actual == expected
 
 
+def test_fundamental_matrix_heterogeneous_transition_probabilities():
+
+    a = 0.25
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]])
+
+        actual = _np.trace(mc.fundamental_matrix)
+        expected = 1.0 + ((2.0 * (a + epsilon)) / (3.0 * a * epsilon))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_fundamental_matrix_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.fundamental_matrix
+
+        diagonal = 0.5 + (1.0 / (4.0 * epsilon))
+        off_diagonal = 0.5 - (1.0 / (4.0 * epsilon))
+        expected = _np.array([[diagonal, off_diagonal], [off_diagonal, diagonal]])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_global_conductance_metastability(p, global_conductance, global_metastability):
 
     mc = _MarkovChain(p)
@@ -327,6 +398,56 @@ def test_global_conductance_metastability(p, global_conductance, global_metastab
         expected = global_metastability
 
         assert actual == expected
+
+
+def test_hash_equality_matrix_preservation():
+
+    mc = _MarkovChain([[1.00, -0.00], [0.25, 0.75]])
+
+    expected = mc.p.tobytes()
+    actual = mc.p.tobytes()
+
+    assert actual == expected
+
+
+def test_hash_equality_signed_zeros():
+
+    mc1 = _MarkovChain([[1.00, 0.00], [0.25, 0.75]])
+    mc2 = _MarkovChain([[1.00, -0.00], [0.25, 0.75]])
+
+    assert mc1 == mc2
+    assert hash(mc1) == hash(mc2)
+    assert len({mc1, mc2}) == 1
+
+
+def test_implied_timescales_heterogeneous_transition_probabilities():
+
+    a = 0.25
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]])
+
+        root = _np.sqrt(a**2.0 - (a * epsilon) + epsilon**2.0)
+        gap1 = (3.0 * a * epsilon) / (a + epsilon + root)
+        gap2 = a + epsilon + root
+
+        actual = mc.implied_timescales
+        expected = _np.array([_np.inf, -1.0 / _np.log1p(-gap1), -1.0 / _np.log1p(-gap2)])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_implied_timescales_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.implied_timescales
+        expected = _np.array([_np.inf, -1.0 / _np.log1p(-2.0 * epsilon)])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_irreducibility(p):
@@ -418,6 +539,18 @@ def test_is_reversible_tolerance():
         assert not mc.is_reversible
 
 
+def test_kemeny_constant_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.kemeny_constant
+        expected = 1.0 / (2.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_lumping_partitions(p, lumping_partitions):
 
     mc = _MarkovChain(p)
@@ -441,6 +574,18 @@ def test_matrix(p, determinant, rank):
     expected = rank
 
     assert actual == expected
+
+
+def test_mixing_rate_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.mixing_rate
+        expected = -1.0 / _np.log1p(-2.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_nu(p, quasi_stationary_distribution):
@@ -498,6 +643,44 @@ def test_occupation_matrix(p, occupation_matrix, occupation_trace):
         assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
+
+
+def test_occupation_matrix_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
+
+        actual = mc.occupation_matrix
+        expected = _np.array([[1.0 / epsilon]])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_ordinary_spectral_gap_heterogeneous_transition_probabilities():
+
+    a = 0.25
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]])
+
+        actual = mc.ordinary_spectral_gap[0]
+        expected = (3.0 * a * epsilon) / (a + epsilon + _np.sqrt(a**2.0 - (a * epsilon) + epsilon**2.0))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_ordinary_spectral_gap_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.ordinary_spectral_gap[0]
+        expected = 2.0 * epsilon
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_periodicity(p, period):
@@ -581,6 +764,18 @@ def test_pi_subnormal_flux():
 
     _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
     _npt.assert_allclose(_np.dot(actual, mc.p), actual, rtol=1e-10, atol=0.0)
+
+
+def test_relaxation_rate_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+
+        actual = mc.relaxation_rate
+        expected = 1.0 / (2.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_slem():

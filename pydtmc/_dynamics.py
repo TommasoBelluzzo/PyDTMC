@@ -30,8 +30,8 @@ import numpy as _np
 
 # Internal
 
-from . import _analysis as _a
 from . import _custom_types as _ct
+from . import _inference as _i
 
 
 #############
@@ -44,7 +44,7 @@ def hmm_predict(prediction_type: str, p: _ct.tarray, e: _ct.tarray, initial_dist
 
     def _predict_map(pv_p, pv_e, pv_initial_distribution, pv_symbols):
 
-        result = _a.hmm_decode(pv_p, pv_e, pv_initial_distribution, pv_symbols, True, False)
+        result = _i.hmm_decode(pv_p, pv_e, pv_initial_distribution, pv_symbols, True, False)
 
         if result is None:
             return None

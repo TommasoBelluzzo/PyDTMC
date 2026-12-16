@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 
 __all__ = [
+    'EPS',
+    'TINY',
     'ETOL',
     'FTOL'
 ]
@@ -19,7 +21,10 @@ import numpy as _np
 # VARIABLES #
 #############
 
-_EPS = _np.finfo(_np.float64).eps  # pylint: disable=no-member
+_FINFO = _np.finfo(_np.float64)
 
-ETOL = float(_np.sqrt(_EPS))
-FTOL = 100.0 * float(_EPS)
+EPS = _FINFO.eps  # pylint: disable=no-member
+TINY = _FINFO.tiny  # pylint: disable=no-member
+
+ETOL = float(_np.sqrt(EPS))
+FTOL = 100.0 * float(EPS)

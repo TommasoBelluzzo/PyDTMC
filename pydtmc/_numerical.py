@@ -4,8 +4,10 @@ from __future__ import annotations
 
 __all__ = [
     'accessibility_matrix',
+    'build_restricted_system',
     'calculate_magnitude',
     'calculate_periods',
+    'clean_variance',
     'communication_matrix',
     'density',
     'eigenvalues_sorted',
@@ -17,10 +19,14 @@ __all__ = [
     'information_criterion',
     'is_stochastically_monotone',
     'kullback_leibler_divergence',
+    'logsumexp',
     'matrix_geometric_sum',
+    'mutual_information',
     'normalize_matrix',
     'randomized_quantile_residuals',
+    'reversible_laplacian_eigenvalues',
     'slem',
+    'solve_restricted_system',
     'verify_reachability'
 ]
 
@@ -371,24 +377,31 @@ def is_stochastically_monotone(m: _ct.tarray) -> bool:
     return result
 
 
-def randomized_quantile_residuals(probabilities: _ct.tarray, observations: _ct.tlist_int, rng: _ct.trand) -> _ct.tarray:
+def randomized_quantile_residuals(probabilities_log: _ct.tarray, observations: _ct.tlist_int, rng: _ct.trand) -> _ct.tarray:
 
     size = len(observations)
-    indices = _np.arange(size)
+    residuals = _np.zeros(size, dtype=float)
 
-    cumulative = _np.cumsum(probabilities, axis=1)
-    observed = probabilities[indices, observations]
-
-    if _np.any(observed <= 0.0):
-        raise ValueError('The observed sequence contains observations with zero predictive probability.')
-
-    upper = cumulative[indices, observations]
-    lower = upper - observed
-
-    values = lower + (observed * rng.random_sample(size))
+    values = rng.random_sample(size)
     values = _np.clip(values, _np.nextafter(0.0, 1.0), _np.nextafter(1.0, 0.0))
 
-    residuals = _spc.ndtri(values)  # pylint: disable=no-member
+    for i, observation in enumerate(observations):
+
+        observed_log = probabilities_log[i, observation]
+
+        if _np.isneginf(observed_log):
+            raise ValueError('The observed sequence contains observations with zero predictive probability.')
+
+        lower_log = _spc.logsumexp(probabilities_log[i, :observation])
+        upper_log = _spc.logsumexp(probabilities_log[i, observation + 1:])
+
+        value_log = _np.logaddexp(lower_log, observed_log + _np.log(values[i]))
+        complement_log = _np.logaddexp(upper_log, observed_log + _np.log1p(-values[i]))
+
+        if value_log <= complement_log:
+            residuals[i] = _spc.ndtri_exp(value_log)  # pylint: disable=no-member
+        else:
+            residuals[i] = -_spc.ndtri_exp(complement_log)  # pylint: disable=no-member
 
     return residuals
 
@@ -421,27 +434,59 @@ def verify_reachability(p: _ct.tarray, targets: _ct.tarray) -> _ct.tarray:
     return reachable
 
 
-# SPECTRAL ALGORITHMS
+# INFORMATION THEORY
 
-def eigenvalues_sorted(m: _ct.tarray) -> _ct.tarray:
+def kullback_leibler_divergence(p: _ct.tarray, pi: _ct.tarray, phi: _ct.tarray, q: _ct.tarray) -> float:
 
-    evalues = _npl.eigvals(m)
-    evalues = _np.sort(_np.abs(evalues))
+    positive = pi > 0.0
 
-    return evalues
+    super_q = _np.dot(_np.dot(phi, q), _np.transpose(phi))
+    super_pi = _np.dot(_np.dot(pi, phi), _np.transpose(phi))
+
+    theta = _np.sum(_spc.rel_entr(p[positive, :], super_q[positive, :]), axis=1)  # pylint: disable=no-member
+    t = _np.dot(pi[positive], theta)
+    u = _np.sum(_spc.rel_entr(pi[positive], super_pi[positive]))  # pylint: disable=no-member
+
+    kld = float((t - u) / _np.log(2.0))
+
+    return kld
 
 
-def slem(evalues: _ct.tarray) -> _ct.ofloat:
+def mutual_information(joint: _ct.tarray) -> float:
 
-    value = min(1.0, float(evalues[-2]))
+    marginal_rows = _np.sum(joint, axis=1)
+    marginal_columns = _np.sum(joint, axis=0)
+    independent = _np.outer(marginal_rows, marginal_columns)
 
-    if value <= _c.FTOL:
-        value = 0.0
+    positive = joint > 0.0
+    values = joint[positive] * (_np.log(joint[positive]) - _np.log(independent[positive]))
 
-    return value
+    mi = float(_np.sum(values))
+
+    return mi
 
 
 # LINEAR ALGEBRA
+
+def build_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int) -> _ct.tarray:
+
+    states = _np.asarray(states, dtype=int)
+
+    rs = -p[_np.ix_(states, states)]
+
+    off_diagonal = p[states, :].copy()
+    off_diagonal[_np.arange(states.size), states] = 0.0
+    _np.fill_diagonal(rs, _np.sum(off_diagonal, axis=1))
+
+    return rs
+
+
+def clean_variance(variance: _ct.tarray) -> _ct.tarray:
+
+    variance = _np.where(variance < -_c.FTOL, _np.nan, _np.maximum(variance, 0.0))
+
+    return variance
+
 
 def gth_solve(p: _ct.tarray) -> _ct.tarray:
 
@@ -524,6 +569,16 @@ def gth_solve(p: _ct.tarray) -> _ct.tarray:
     return x
 
 
+def logsumexp(values: _ct.tarray, axis: int | None = None) -> _ct.tarray:
+
+    if values.size <= 2500:
+        lse = _np.logaddexp.reduce(values, axis=axis)
+    else:
+        lse = _spc.logsumexp(values, axis=axis)
+
+    return lse
+
+
 def matrix_geometric_sum(m: _ct.tarray, terms: int) -> _ct.tarray:
 
     m = _np.asarray(m, dtype=float)
@@ -582,19 +637,91 @@ def normalize_matrix(m: _ct.tarray, zero_policy: str = 'raise') -> _ct.tarray:
     return m
 
 
-# INFORMATION THEORY
+def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, reference: int) -> _ct.tarray:
 
-def kullback_leibler_divergence(p: _ct.tarray, pi: _ct.tarray, phi: _ct.tarray, q: _ct.tarray) -> float:
+    b = _np.copy(b)
 
-    positive = pi > 0.0
+    states = _np.delete(_np.arange(p.shape[0]), reference)
+    count = states.size
 
-    super_q = _np.dot(_np.dot(phi, q), _np.transpose(phi))
-    super_pi = _np.dot(_np.dot(pi, phi), _np.transpose(phi))
+    q = p[_np.ix_(states, states)].copy()
+    _np.fill_diagonal(q, 0.0)
 
-    theta = _np.sum(_spc.rel_entr(p[positive, :], super_q[positive, :]), axis=1)  # pylint: disable=no-member
-    t = _np.dot(pi[positive], theta)
-    u = _np.sum(_spc.rel_entr(pi[positive], super_pi[positive]))  # pylint: disable=no-member
+    exits = p[states, reference].copy()
+    pivots = _np.zeros(count, dtype=float)
 
-    kld = float((t - u) / _np.log(2.0))
+    for k in range(count):
 
-    return kld
+        pivots[k] = _np.sum(q[k, k + 1:]) + exits[k]
+
+        factors = q[k + 1:, k] / pivots[k]
+
+        q[k + 1:, k + 1:] += factors[:, _np.newaxis] * q[k, k + 1:]
+        _np.fill_diagonal(q[k + 1:, k + 1:], 0.0)
+
+        exits[k + 1:] += factors * exits[k]
+        b[k + 1:, :] += factors[:, _np.newaxis] * b[k, :]
+
+    for k in reversed(range(count)):
+        b[k, :] = (b[k, :] + _np.dot(q[k, k + 1:], b[k + 1:, :])) / pivots[k]
+
+    return b
+
+
+# SPECTRAL ALGORITHMS
+
+def eigenvalues_sorted(m: _ct.tarray) -> _ct.tarray:
+
+    evalues = _npl.eigvals(m)
+    evalues = _np.sort(_np.abs(evalues))
+
+    return evalues
+
+
+def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarray:
+
+    size = p.shape[0]
+
+    a = -p.copy()
+    _np.fill_diagonal(a, 0.0)
+    _np.fill_diagonal(a, -_np.sum(a, axis=1))
+
+    w = _np.sqrt(pi)
+    a *= w[:, _np.newaxis]
+    a /= w[_np.newaxis, :]
+
+    a = 0.5 * (a + _np.transpose(a))
+    scale = float(_np.max(_np.abs(a)))
+    a /= scale
+
+    evalues = _npl.eigvalsh(a)[1:] * scale
+    threshold = (_c.EPS * scale) / 1e-8
+
+    if evalues[0] <= threshold:
+
+        support = p > 0.0
+
+        if _np.array_equal(support, _np.transpose(support)):
+
+            rows, columns = _np.where(_np.triu(support, k=1))
+            indices = _np.arange(rows.size)
+
+            b = _np.zeros((rows.size, size), dtype=float)
+
+            b[indices, rows] = _np.sqrt(p[rows, columns])
+            b[indices, columns] = -_np.sqrt(p[columns, rows])
+
+            svalues = _npl.svd(b, compute_uv=False)
+            evalues = _np.sort(svalues[:size - 1] ** 2.0)
+
+    return evalues
+
+
+def slem(evalues: _ct.tarray) -> _ct.ofloat:
+
+    value = min(1.0, float(evalues[-2]))
+
+    if value <= _c.FTOL:
+        value = 0.0
+
+    return value

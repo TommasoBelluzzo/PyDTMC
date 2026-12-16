@@ -21,6 +21,11 @@ import pytest as _pt
 
 # Internal
 
+# noinspection PyProtectedMember
+from pydtmc._constants import (
+    TINY as _TINY
+)
+
 from pydtmc import (
     HiddenMarkovModel as _HiddenMarkovModel,
     MarkovChain as _MarkovChain
@@ -175,17 +180,16 @@ def test_file_txt_invalid():
 
 def test_file_roundtrip():
 
-    tiny = _np.finfo(float).tiny  # pylint: disable=no-member
     subnormal = _np.nextafter(0.0, 1.0)
 
     p = _np.array([
-        [1.0, tiny, subnormal],
+        [1.0, _TINY, subnormal],
         [0.12345678901234567, 0.23456789012345678, 0.64197532086419755],
         [-0.0, 0.0, 1.0]
     ])
 
     e = _np.array([
-        [1.0, tiny, subnormal, -0.0],
+        [1.0, _TINY, subnormal, -0.0],
         [0.1, 0.2, 0.3, 0.4],
         [0.0, 0.0, 0.0, 1.0]
     ])

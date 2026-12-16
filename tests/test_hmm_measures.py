@@ -8,8 +8,10 @@
 # Libraries
 
 import numpy as _np
+import numpy.random as _npr
 import numpy.testing as _npt
 import pytest as _pt
+import scipy.special as _spc
 
 # Internal
 
@@ -116,6 +118,40 @@ def test_information_criterion(p, e, criterion, symbols, initial_status, value):
     assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_information_criterion_intermediate_underflow():
+
+    symbols = [0, 0, 1]
+    initial_distribution = [0.5, 0.5]
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        log_probability = _np.log(0.5) + (2.0 * _np.log(epsilon)) + _np.log1p(-epsilon)
+
+        hmm = _HiddenMarkovModel([[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0], [epsilon, 1.0 - epsilon]])
+
+        actual = hmm.information_criterion('aic', symbols, initial_status=initial_distribution)
+        expected = (2.0 * hmm.parameters) - (2.0 * log_probability)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        actual = hmm.information_criterion('bic', symbols, initial_status=initial_distribution)
+        expected = (hmm.parameters * _np.log(len(symbols))) - (2.0 * log_probability)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_information_criterion_small_transition_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        hmm = _HiddenMarkovModel([[1.0 - epsilon, epsilon], [0.0, 1.0]], [[1.0, 0.0], [1.0 - epsilon, epsilon]])
+
+        actual = hmm.information_criterion('aic', [0, 1], initial_status=[1.0, 0.0])
+        expected = (2.0 * hmm.parameters) - (4.0 * _np.log(epsilon))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_mutual_information(p, e, process1, process2, steps, value):
 
     hmm = _HiddenMarkovModel(p, e)
@@ -136,6 +172,18 @@ def test_perplexity(p, e, symbols, initial_status, value):
     assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_perplexity_small_transition_emission_probability():
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        hmm = _HiddenMarkovModel([[1.0 - epsilon, epsilon], [0.0, 1.0]], [[1.0, 0.0], [1.0 - epsilon, epsilon]])
+
+        actual = hmm.perplexity([0, 1], initial_status=[1.0, 0.0])
+        expected = 1.0 / epsilon
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_residuals(p, e, symbols, initial_status, seed, value):
 
     hmm = _HiddenMarkovModel(p, e)
@@ -152,6 +200,22 @@ def test_residuals(p, e, symbols, initial_status, seed, value):
 
         assert actual.shape == (len(symbols),)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_residuals_small_transition_emission_probability():
+
+    rs = _npr.RandomState(42).random_sample(2)  # pylint: disable=no-member
+
+    for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
+
+        hmm = _HiddenMarkovModel([[1.0 - epsilon, epsilon], [0.0, 1.0]], [[1.0, 0.0], [1.0 - epsilon, epsilon]])
+
+        actual = hmm.residuals([0, 1], initial_status=[1.0, 0.0], seed=42)
+        assert actual.shape == (2,)
+        assert _np.all(_np.isfinite(actual)), f'Epsilon: {epsilon}'
+
+        expected = _np.array([_spc.ndtri(rs[0]), -_spc.ndtri_exp((2.0 * _np.log(epsilon)) + _np.log1p(-rs[1]))])  # pylint: disable=no-member
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_synchronization_entropy(p, e, length, value):
