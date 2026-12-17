@@ -9,10 +9,15 @@
 
 import math as _mt
 
+# Libraries
+
+import numpy as _np
+
 # Internal
 
 from pydtmc.assessments import (
     assess_change_point as _assess_change_point,
+    assess_chapman_kolmogorov as _assess_chapman_kolmogorov,
     assess_hidden_states as _assess_hidden_states,
     assess_homogeneity as _assess_homogeneity,
     assess_independence as _assess_independence,
@@ -87,6 +92,53 @@ def test_assess_change_point(possible_states, states, significance, value):
     actual, expected = _extract_data_change_point(result, value)
 
     assert actual == expected
+
+
+def test_assess_chapman_kolmogorov(possible_states, states, maximum_lag, overlapping, significance, value):
+
+    result = _assess_chapman_kolmogorov(possible_states, states, maximum_lag, overlapping, significance, simulations=100, seed=7331)
+
+    for lag, (rejection, p_value, stats) in result.items():
+
+        actual = (rejection, p_value, stats['statistic'], stats['p_value_raw'])
+        expected = value[str(lag)]
+
+        assert actual[0] is expected[0]
+
+        for actual_i, expected_i in zip(actual[1:], expected[1:]):
+            assert (_mt.isnan(actual_i) if _mt.isnan(expected_i) else round(actual_i, 8) == expected_i)
+
+
+def test_assess_chapman_kolmogorov_invariants():
+
+    possible_states = ['A', 'B']
+    states = [0, 0, 1, 1] * 12
+    maximum_lag, overlapping = 5, False
+    significance = 0.05
+    simulations, seed = 100, 42
+
+    result = _assess_chapman_kolmogorov(possible_states, states, maximum_lag, overlapping, significance, simulations, seed)
+    assert list(result.keys()) == list(range(2, maximum_lag + 1))
+
+    result_repeated = _assess_chapman_kolmogorov(possible_states, states, maximum_lag, overlapping, significance, simulations, seed)
+    assert result == result_repeated
+
+    result_variation = _assess_chapman_kolmogorov(['A', 'B', 'C'], states, maximum_lag, overlapping, significance, simulations, seed)
+    assert result == result_variation
+
+    counts = _np.zeros((2, 2))
+    _np.add.at(counts, (states[:-1], states[1:]), 1)
+
+    p = counts / counts.sum(axis=1, keepdims=True)
+
+    for lag, (rejection, p_value, statistics) in result.items():
+
+        mc = _MarkovChain(_np.linalg.matrix_power(p, lag), possible_states)
+        _, _, compatibility = _assess_theoretical_compatibility(mc, states[::lag])
+
+        assert _np.isclose(statistics['statistic'], compatibility['statistic'])
+        assert 0.0 < statistics['p_value_raw'] <= p_value <= 1.0
+        assert rejection == (p_value < significance)
 
 
 def test_assess_hidden_states(possible_symbols, symbols, maximum_hidden_states, criterion, restarts, seed, value):

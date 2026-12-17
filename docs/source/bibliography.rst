@@ -49,6 +49,7 @@ The following publications are cited in the API documentation for specific algor
 - `Regenerative Analysis and Steady State Distributions for Markov Chains (Grassmann et al., 1985) <https://doi.org/10.1287/opre.33.5.1107>`_.
 - `Monte Carlo Sampling Methods Using Markov Chains and Their Applications (Hastings, 1970) <https://doi.org/10.1093/biomet/57.1.97>`_.
 - `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
+- `A Simple Sequentially Rejective Multiple Test Procedure (Holm, 1979) <https://doi.org/10.2307/4615733>`_.
 - `On Some Criteria for Estimating the Order of a Markov Chain (Katz, 1981) <https://doi.org/10.2307/1267787>`_.
 - `Covariance Structure and Convergence Rate of the Gibbs Sampler with Various Scans (Liu et al., 1995) <https://doi.org/10.1111/j.2517-6161.1995.tb02021.x>`_.
 - `Doeblin Coefficients and Related Measures (Makur & Singh, 2024) <https://doi.org/10.1109/TIT.2024.3367856>`_.

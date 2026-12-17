@@ -4,6 +4,7 @@ Assessment Functions
 .. currentmodule:: pydtmc
 
 .. autofunction:: assess_change_point
+.. autofunction:: assess_chapman_kolmogorov
 .. autofunction:: assess_hidden_states
 .. autofunction:: assess_homogeneity
 .. autofunction:: assess_independence
