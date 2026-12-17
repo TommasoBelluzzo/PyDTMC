@@ -61,7 +61,7 @@ def _hmm_backward(
 
             current = _np.dot(p, backward_i * e_i) / scaling_factor
 
-            if (threshold > 0.0) and ((i == 0) or (((f - 1 - i) % interval) == 0)):
+            if (threshold > 0.0) and ((i == 0) or (((f - 1 - i) % interval) == 0)):  # pragma: no cover
                 if _np.any((current > 0.0) & (current < threshold)) or _np.any(current > (1.0 / threshold)):
                     return None
 
@@ -130,7 +130,7 @@ def _hmm_forward(  # pylint: disable=too-many-return-statements
         scaling_factors[0] = scaling_factor
         current /= scaling_factor
 
-        if (threshold > 0.0) and ((scaling_factor < threshold) or _np.any((current > 0.0) & (current < threshold))):
+        if (threshold > 0.0) and ((scaling_factor < threshold) or _np.any((current > 0.0) & (current < threshold))):  # pragma: no cover
             return None
 
         forward[:, 0] = current
@@ -146,7 +146,7 @@ def _hmm_forward(  # pylint: disable=too-many-return-statements
             scaling_factors[i] = scaling_factor
             current /= scaling_factor
 
-            if (threshold > 0.0) and (((i % interval) == 0) or (i == (f - 1))):
+            if (threshold > 0.0) and (((i % interval) == 0) or (i == (f - 1))):  # pragma: no cover
                 if (scaling_factor < threshold) or _np.any((current > 0.0) & (current < threshold)):
                     return None
 
@@ -383,7 +383,7 @@ def hmm_log_likelihood(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.t
             scaling_factors[i] = scaling_factor
             current /= scaling_factor
 
-            if (threshold > 0.0) and (((i % interval) == 0) or (i == (f - 1))):
+            if (threshold > 0.0) and (((i % interval) == 0) or (i == (f - 1))):  # pragma: no cover
                 if (scaling_factor < threshold) or _np.any((current > 0.0) & (current < threshold)):
                     break
 

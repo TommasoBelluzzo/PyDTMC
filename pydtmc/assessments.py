@@ -4,11 +4,11 @@ from __future__ import annotations
 
 __all__ = [
     'assess_change_point',
-    'assess_chapman_kolmogorov',
     'assess_hidden_states',
     'assess_homogeneity',
     'assess_independence',
     'assess_markov_property',
+    'assess_multistep_consistency',
     'assess_order',
     'assess_stationarity',
     'assess_theoretical_compatibility',
@@ -171,196 +171,6 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
     change_point = change_point if p_value < significance else None
 
     return change_point, p_value, statistic
-
-
-def assess_chapman_kolmogorov(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_lag: int = 5, overlapping: bool = True, significance: float = 0.05, simulations: int = 1000, seed: _ct.oint = None) -> _ct.tass_ck:
-
-    r"""
-    | The function assesses whether the multistep transition probabilities of the given sequence are consistent with the Chapman-Kolmogorov equation:
-    | :math:`H_0: P(k) = P(1)^k` for each lag :math:`k = 2, \ldots, \text{maximum_lag}`.
-
-    | **Notes:**
-
-    - The assessment uses a likelihood-ratio (G) statistic, with p-values estimated through Monte Carlo simulation under a fitted first-order Markov model and the transition matrix re-estimated from each simulated sequence.
-    - The p-values are adjusted for multiple testing using the Holm-Bonferroni method.
-    - The returned dictionary maps each lag to a tuple containing the null-hypothesis rejection decision, the adjusted p-value, and a dictionary containing the test statistic and unadjusted p-value under the keys **statistic** and **p_value_raw**, respectively.
-    - If the predicted transitions at a given lag are deterministic for all observed origin states, then :py:obj:`None` and *NaN* are returned for the rejection decision and both p-values, respectively.
-    - If an observed state has no outgoing transitions, all assessments return undefined results.
-    - If a finite test statistic cannot be computed for the observed sequence or any simulated sequence at a given lag, the corresponding assessment returns an undefined result.
-    - Non-rejection of the null hypothesis does not imply that the process satisfies the first-order Markov property.
-
-    | **References:**
-
-    - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
-    - The Holm-Bonferroni multiple-testing correction is described in `A Simple Sequentially Rejective Multiple Test Procedure (Holm, 1979) <https://doi.org/10.2307/4615733>`_.
-
-    :param possible_states: the possible states of the process.
-    :param states: the observed sequence of states.
-    :param maximum_lag: the maximum investigated lag, inclusively (at least 2 and less than the sequence length).
-    :param overlapping: a boolean indicating whether to count overlapping lagged observations.
-    :param significance: the significance level used to determine whether to reject the null hypotheses.
-    :param simulations: the number of Monte Carlo simulations.
-    :param seed: a seed to be used as RNG initializer for reproducibility purposes.
-    :raises ValidationError: if any input argument is not compliant.
-    """
-
-    def _calculate_statistics(cs_sequence, cs_p, cs_observed):
-
-        cs_statistics = _np.zeros(maximum_lag - 1)
-        cs_informative = _np.ones(maximum_lag - 1, dtype=bool)
-
-        if _np.all(_np.count_nonzero(cs_p, axis=1) == 1):
-            cs_informative.fill(False)
-            return cs_statistics, cs_informative
-
-        cs_power = cs_p
-        cs_log_min = _np.log(_np.min(cs_p[cs_p > 0])) if cs_observed else 0.0
-
-        with _np.errstate(divide='ignore'):
-            cs_log_p = _np.log(cs_p)
-
-        for cs_lag in range(2, maximum_lag + 1):
-
-            cs_power = _n.normalize_matrix(cs_power @ cs_p)
-            cs_counts = _count_transitions(cs_sequence, cs_lag)
-
-            cs_totals = _np.sum(cs_counts, axis=1, keepdims=True)
-            cs_expected = cs_totals * cs_power
-            cs_small = (cs_counts > 0) & (cs_power < _c.TINY)
-
-            if not _np.any(cs_small):
-                cs_statistic = _np.sum(_spc.kl_div(cs_counts, cs_expected))  # pylint: disable=no-member
-            else:
-
-                cs_regular = ~cs_small
-                cs_statistic = _np.sum(_spc.kl_div(cs_counts[cs_regular], cs_expected[cs_regular]))  # pylint: disable=no-member
-
-                for cs_i in _np.flatnonzero(_np.any(cs_small, axis=1)):
-
-                    cs_distribution = _np.copy(cs_log_p[cs_i, :])
-
-                    for _ in range(1, cs_lag):
-                        cs_distribution = _spc.logsumexp(cs_distribution[:, _np.newaxis] + cs_log_p, axis=0)
-
-                    cs_mask = cs_small[cs_i, :]
-                    cs_c = cs_counts[cs_i, cs_mask]
-                    cs_log_e = _np.log(cs_totals[cs_i, 0]) + cs_distribution[cs_mask]
-
-                    cs_statistic += _np.sum(cs_c * (_np.log(cs_c) - cs_log_e) - cs_c + _np.exp(cs_log_e))
-
-            cs_statistic *= 2.0
-
-            if not _np.isfinite(cs_statistic):  # pragma: no cover
-                cs_statistics[cs_lag - 2] = _np.nan
-                cs_informative[cs_lag - 2] = False
-                continue
-
-            cs_statistics[cs_lag - 2] = max(0.0, cs_statistic)
-
-            if cs_observed:
-
-                cs_active = cs_totals[:, 0] > 0
-                cs_informative[cs_lag - 2] = _np.any(_np.count_nonzero(cs_power[cs_active, :], axis=1) > 1)
-
-                if (not cs_informative[cs_lag - 2]) and ((cs_lag * cs_log_min) < _np.log(_c.TINY)):
-
-                    cs_support = cs_p > 0
-                    cs_reachable = cs_support[cs_active, :]
-
-                    for _ in range(1, cs_lag):
-                        cs_reachable = cs_reachable @ cs_support
-
-                    cs_informative[cs_lag - 2] = _np.any(_np.count_nonzero(cs_reachable, axis=1) > 1)
-
-        return cs_statistics, cs_informative
-
-    def _count_transitions(ct_sequence, ct_lag):
-
-        ct_step = 1 if overlapping else ct_lag
-        ct_origins = ct_sequence[:-ct_lag:ct_step]
-        ct_destinations = ct_sequence[ct_lag::ct_step]
-
-        return _np.bincount(ct_origins * n + ct_destinations, minlength=n * n).reshape(n, n)
-
-    try:
-
-        rng = _u.create_rng(seed)
-        possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
-        maximum_lag = _v.validate_integer(maximum_lag, lower_limit=(2, False), upper_limit=(len(states), True))
-        overlapping = _v.validate_boolean(overlapping)
-        significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
-        simulations = _v.validate_integer(simulations, lower_limit=(10, False))
-
-    except Exception as ex:  # pragma: no cover
-        raise _u.create_validation_error(ex, _ins.trace()) from None
-
-    observed_states, sequence = _np.unique(states, return_inverse=True)
-    n, length = len(observed_states), len(sequence)
-    lags = range(2, maximum_lag + 1)
-
-    transitions = _count_transitions(sequence, 1)
-
-    if _np.any(_np.sum(transitions, axis=1) == 0):
-        return {lag: (None, float('nan'), {'statistic': float('nan'), 'p_value_raw': float('nan')}) for lag in lags}
-
-    probabilities = _n.normalize_matrix(transitions.astype(float))
-    statistics, informative = _calculate_statistics(sequence, probabilities, True)
-
-    raw = _np.ones(maximum_lag - 1, dtype=float)
-
-    if _np.any(informative):
-
-        batch_size = max(1, min(64, (2**20) // max(length, n)))
-
-        probabilities_cs = _np.cumsum(probabilities, axis=1)
-        probabilities_cs /= probabilities_cs[:, -1, _np.newaxis]
-
-        exceedances = _np.zeros(maximum_lag - 1, dtype=int)
-
-        for start in range(0, simulations, batch_size):
-
-            size = min(batch_size, simulations - start)
-            draws = rng.random_sample((size, length - 1))
-
-            simulated_sequences = _np.empty((size, length), dtype=int)
-            simulated_sequences[:, 0] = sequence[0]
-
-            if size == 1:
-                for i, draw in enumerate(draws[0, :], 1):
-                    simulated_sequences[0, i] = _np.searchsorted(probabilities_cs[simulated_sequences[0, i - 1], :], draw, side='right')
-            else:
-                for i in range(1, length):
-                    simulated_sequences[:, i] = _np.sum(draws[:, i - 1, _np.newaxis] >= probabilities_cs[simulated_sequences[:, i - 1], :], axis=1)
-
-            for simulated_sequence in simulated_sequences:
-
-                simulated_p = _n.normalize_matrix(_count_transitions(simulated_sequence, 1).astype(float), 'uniform')
-                simulated_statistics, _ = _calculate_statistics(simulated_sequence, simulated_p, False)
-
-                informative &= _np.isfinite(simulated_statistics)
-
-                exceedances += (simulated_statistics >= statistics) | _np.isclose(simulated_statistics, statistics, rtol=1e-12, atol=1e-12)
-
-        raw[informative] = (exceedances[informative] + 1) / (simulations + 1)
-
-    order = _np.argsort(raw)
-    adjusted = _np.empty_like(raw)
-    adjusted[order] = _np.minimum(1.0, _np.maximum.accumulate(raw[order] * _np.arange(maximum_lag - 1, 0, -1)))
-
-    results = {}
-
-    for i, lag in enumerate(lags):
-
-        statistic = float(statistics[i])
-
-        if informative[i]:
-            p_value = float(adjusted[i])
-            results[lag] = (p_value < significance, p_value, {'statistic': statistic, 'p_value_raw': float(raw[i])})
-        else:
-            results[lag] = (None, float('nan'), {'statistic': statistic, 'p_value_raw': float('nan')})
-
-    return results
 
 
 # noinspection PyBroadException
@@ -741,6 +551,196 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
     rejection = p_value < significance
 
     return rejection, p_value, {'statistic': statistic, 'dof': dof}
+
+
+def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_lag: int = 5, overlapping: bool = True, significance: float = 0.05, simulations: int = 1000, seed: _ct.oint = None) -> _ct.tass_msc:
+
+    r"""
+    | The function assesses whether the multistep transition probabilities of the given sequence are consistent with the Chapman-Kolmogorov equation:
+    | :math:`H_0: P(k) = P(1)^k` for each lag :math:`k = 2, \ldots, \text{maximum_lag}`.
+
+    | **Notes:**
+
+    - The assessment uses a likelihood-ratio (G) statistic, with p-values estimated through Monte Carlo simulation under a fitted first-order Markov model and the transition matrix re-estimated from each simulated sequence.
+    - The p-values are adjusted for multiple testing using the Holm-Bonferroni method.
+    - The returned dictionary maps each lag to a tuple containing the null-hypothesis rejection decision, the adjusted p-value, and a dictionary containing the test statistic and unadjusted p-value under the keys **statistic** and **p_value_raw**, respectively.
+    - If the predicted transitions at a given lag are deterministic for all observed origin states, then :py:obj:`None` and *NaN* are returned for the rejection decision and both p-values, respectively.
+    - If an observed state has no outgoing transitions, all assessments return undefined results.
+    - If a finite test statistic cannot be computed for the observed sequence or any simulated sequence at a given lag, the corresponding assessment returns an undefined result.
+    - Non-rejection of the null hypothesis does not imply that the process satisfies the first-order Markov property.
+
+    | **References:**
+
+    - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
+    - The Holm-Bonferroni multiple-testing correction is described in `A Simple Sequentially Rejective Multiple Test Procedure (Holm, 1979) <https://doi.org/10.2307/4615733>`_.
+
+    :param possible_states: the possible states of the process.
+    :param states: the observed sequence of states.
+    :param maximum_lag: the maximum investigated lag, inclusively (at least 2 and less than the sequence length).
+    :param overlapping: a boolean indicating whether to count overlapping lagged observations.
+    :param significance: the significance level used to determine whether to reject the null hypotheses.
+    :param simulations: the number of Monte Carlo simulations.
+    :param seed: a seed to be used as RNG initializer for reproducibility purposes.
+    :raises ValidationError: if any input argument is not compliant.
+    """
+
+    def _calculate_statistics(cs_sequence, cs_p, cs_observed):
+
+        cs_statistics = _np.zeros(maximum_lag - 1)
+        cs_informative = _np.ones(maximum_lag - 1, dtype=bool)
+
+        if _np.all(_np.count_nonzero(cs_p, axis=1) == 1):
+            cs_informative.fill(False)
+            return cs_statistics, cs_informative
+
+        cs_power = cs_p
+        cs_log_min = _np.log(_np.min(cs_p[cs_p > 0])) if cs_observed else 0.0
+
+        with _np.errstate(divide='ignore'):
+            cs_log_p = _np.log(cs_p)
+
+        for cs_lag in range(2, maximum_lag + 1):
+
+            cs_power = _n.normalize_matrix(cs_power @ cs_p)
+            cs_counts = _count_transitions(cs_sequence, cs_lag)
+
+            cs_totals = _np.sum(cs_counts, axis=1, keepdims=True)
+            cs_expected = cs_totals * cs_power
+            cs_small = (cs_counts > 0) & (cs_power < _c.TINY)
+
+            if not _np.any(cs_small):
+                cs_statistic = _np.sum(_spc.kl_div(cs_counts, cs_expected))  # pylint: disable=no-member
+            else:
+
+                cs_regular = ~cs_small
+                cs_statistic = _np.sum(_spc.kl_div(cs_counts[cs_regular], cs_expected[cs_regular]))  # pylint: disable=no-member
+
+                for cs_i in _np.flatnonzero(_np.any(cs_small, axis=1)):
+
+                    cs_distribution = _np.copy(cs_log_p[cs_i, :])
+
+                    for _ in range(1, cs_lag):
+                        cs_distribution = _spc.logsumexp(cs_distribution[:, _np.newaxis] + cs_log_p, axis=0)
+
+                    cs_mask = cs_small[cs_i, :]
+                    cs_c = cs_counts[cs_i, cs_mask]
+                    cs_log_e = _np.log(cs_totals[cs_i, 0]) + cs_distribution[cs_mask]
+
+                    cs_statistic += _np.sum(cs_c * (_np.log(cs_c) - cs_log_e) - cs_c + _np.exp(cs_log_e))
+
+            cs_statistic *= 2.0
+
+            if not _np.isfinite(cs_statistic):  # pragma: no cover
+                cs_statistics[cs_lag - 2] = _np.nan
+                cs_informative[cs_lag - 2] = False
+                continue
+
+            cs_statistics[cs_lag - 2] = max(0.0, cs_statistic)
+
+            if cs_observed:
+
+                cs_active = cs_totals[:, 0] > 0
+                cs_informative[cs_lag - 2] = _np.any(_np.count_nonzero(cs_power[cs_active, :], axis=1) > 1)
+
+                if (not cs_informative[cs_lag - 2]) and ((cs_lag * cs_log_min) < _np.log(_c.TINY)):
+
+                    cs_support = cs_p > 0
+                    cs_reachable = cs_support[cs_active, :]
+
+                    for _ in range(1, cs_lag):
+                        cs_reachable = cs_reachable @ cs_support
+
+                    cs_informative[cs_lag - 2] = _np.any(_np.count_nonzero(cs_reachable, axis=1) > 1)
+
+        return cs_statistics, cs_informative
+
+    def _count_transitions(ct_sequence, ct_lag):
+
+        ct_step = 1 if overlapping else ct_lag
+        ct_origins = ct_sequence[:-ct_lag:ct_step]
+        ct_destinations = ct_sequence[ct_lag::ct_step]
+
+        return _np.bincount(ct_origins * n + ct_destinations, minlength=n * n).reshape(n, n)
+
+    try:
+
+        rng = _u.create_rng(seed)
+        possible_states = _v.validate_labels_input(possible_states)
+        states = _v.validate_sequence(states, possible_states)
+        maximum_lag = _v.validate_integer(maximum_lag, lower_limit=(2, False), upper_limit=(len(states), True))
+        overlapping = _v.validate_boolean(overlapping)
+        significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
+        simulations = _v.validate_integer(simulations, lower_limit=(10, False))
+
+    except Exception as ex:  # pragma: no cover
+        raise _u.create_validation_error(ex, _ins.trace()) from None
+
+    observed_states, sequence = _np.unique(states, return_inverse=True)
+    n, length = len(observed_states), len(sequence)
+    lags = range(2, maximum_lag + 1)
+
+    transitions = _count_transitions(sequence, 1)
+
+    if _np.any(_np.sum(transitions, axis=1) == 0):
+        return {lag: (None, float('nan'), {'statistic': float('nan'), 'p_value_raw': float('nan')}) for lag in lags}
+
+    probabilities = _n.normalize_matrix(transitions.astype(float))
+    statistics, informative = _calculate_statistics(sequence, probabilities, True)
+
+    raw = _np.ones(maximum_lag - 1, dtype=float)
+
+    if _np.any(informative):
+
+        batch_size = max(1, min(64, (2**20) // max(length, n)))
+
+        probabilities_cs = _np.cumsum(probabilities, axis=1)
+        probabilities_cs /= probabilities_cs[:, -1, _np.newaxis]
+
+        exceedances = _np.zeros(maximum_lag - 1, dtype=int)
+
+        for start in range(0, simulations, batch_size):
+
+            size = min(batch_size, simulations - start)
+            draws = rng.random_sample((size, length - 1))
+
+            simulated_sequences = _np.empty((size, length), dtype=int)
+            simulated_sequences[:, 0] = sequence[0]
+
+            if size == 1:
+                for i, draw in enumerate(draws[0, :], 1):
+                    simulated_sequences[0, i] = _np.searchsorted(probabilities_cs[simulated_sequences[0, i - 1], :], draw, side='right')
+            else:
+                for i in range(1, length):
+                    simulated_sequences[:, i] = _np.sum(draws[:, i - 1, _np.newaxis] >= probabilities_cs[simulated_sequences[:, i - 1], :], axis=1)
+
+            for simulated_sequence in simulated_sequences:
+
+                simulated_p = _n.normalize_matrix(_count_transitions(simulated_sequence, 1).astype(float), 'uniform')
+                simulated_statistics, _ = _calculate_statistics(simulated_sequence, simulated_p, False)
+
+                informative &= _np.isfinite(simulated_statistics)
+
+                exceedances += (simulated_statistics >= statistics) | _np.isclose(simulated_statistics, statistics, rtol=1e-12, atol=1e-12)
+
+        raw[informative] = (exceedances[informative] + 1) / (simulations + 1)
+
+    order = _np.argsort(raw)
+    adjusted = _np.empty_like(raw)
+    adjusted[order] = _np.minimum(1.0, _np.maximum.accumulate(raw[order] * _np.arange(maximum_lag - 1, 0, -1)))
+
+    results = {}
+
+    for i, lag in enumerate(lags):
+
+        statistic = float(statistics[i])
+
+        if informative[i]:
+            p_value = float(adjusted[i])
+            results[lag] = (p_value < significance, p_value, {'statistic': statistic, 'p_value_raw': float(raw[i])})
+        else:
+            results[lag] = (None, float('nan'), {'statistic': statistic, 'p_value_raw': float('nan')})
+
+    return results
 
 
 def assess_order(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_order: int = 3, criterion: str = 'bic') -> _ct.tass_cnt:
@@ -1180,12 +1180,12 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
     inverse00 = _inverse_sqrt(c00)
     inverse11 = _inverse_sqrt(c11)
 
-    operator = inverse00 @ c01 @ inverse11
-    singular_values = _npl.svd(operator, compute_uv=False)
+    operator = _np.dot(_np.dot(inverse00, c01), inverse11)
+    svalues = _npl.svd(operator, compute_uv=False)
 
     if method == 'vamp1':
-        score = float(_np.sum(singular_values))
+        score = float(_np.sum(svalues))
     else:
-        score = float(_np.sum(singular_values**2.0))
+        score = float(_np.sum(svalues**2.0))
 
     return score

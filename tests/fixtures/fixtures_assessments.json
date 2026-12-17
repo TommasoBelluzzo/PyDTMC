@@ -91,133 +91,6 @@
       "value": [30, 0.00990099, 49.98818349]
     }
   ],
-  "assess_chapman_kolmogorov_data": [
-    {
-      "possible_states": ["A", "B"],
-      "states": [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
-      "maximum_lag": 4,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [true, 0.02970297, 63.74684728, 0.00990099],
-        "3": [false, 0.94059406, 0.02128802, 0.94059406],
-        "4": [true, 0.02970297, 61.01866598, 0.00990099]
-      }
-    },
-    {
-      "possible_states": ["A", "B"],
-      "states": ["A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B"],
-      "maximum_lag": 4,
-      "overlapping": false,
-      "significance": 0.05,
-      "value": {
-        "2": [true, 0.02970297, 31.87342364, 0.00990099],
-        "3": [false, 0.97029703, 0.10632586, 0.97029703],
-        "4": [true, 0.02970297, 15.74363566, 0.00990099]
-      }
-    },
-    {
-      "possible_states": ["A", "B", "C"],
-      "states": [0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
-      "maximum_lag": 5,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [false, 1.00000000, 0.68592635, 0.28712871],
-        "3": [false, 1.00000000, 0.03324821, 0.98019802],
-        "4": [false, 1.00000000, 0.45949469, 0.69306931],
-        "5": [false, 1.00000000, 0.56861633, 0.70297030]
-      }
-    },
-    {
-      "possible_states": ["A", "B", "C"],
-      "states": [0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
-      "maximum_lag": 5,
-      "overlapping": false,
-      "significance": 0.05,
-      "value": {
-        "2": [false, 0.39603960, 4.09581620, 0.09900990],
-        "3": [false, 0.89108911, 2.60959957, 0.29702970],
-        "4": [false, 0.91089109, 1.83154996, 0.45544554],
-        "5": [false, 0.91089109, 2.15202173, 0.60396040]
-      }
-    },
-    {
-      "possible_states": ["A", "B"],
-      "states": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
-      "maximum_lag": 4,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [null, "NaN", 0.0, "NaN"],
-        "3": [null, "NaN", 0.0, "NaN"],
-        "4": [null, "NaN", 0.0, "NaN"]
-      }
-    },
-    {
-      "possible_states": ["A", "B"],
-      "states": [0, 0, 0, 0, 0, 0, 0, 0],
-      "maximum_lag": 3,
-      "overlapping": false,
-      "significance": 0.05,
-      "value": {
-        "2": [null, "NaN", 0.0, "NaN"],
-        "3": [null, "NaN", 0.0, "NaN"]
-      }
-    },
-    {
-      "possible_states": ["A", "B", "C"],
-      "states": [0, 0, 1, 0, 0, 1, 2],
-      "maximum_lag": 3,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [null, "NaN", "NaN", "NaN"],
-        "3": [null, "NaN", "NaN", "NaN"]
-      }
-    },
-    {
-      "possible_states": ["A", "B", "C"],
-      "states": [0, 0, 1, 1, 2, 2, 2, 2, 2, 2],
-      "maximum_lag": 4,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [false, 0.17821782, 3.92331701, 0.05940594],
-        "3": [false, 0.71287129, 1.10948972, 0.69306931],
-        "4": [false, 0.71287129, 1.75692788, 0.35643564]
-      }
-    },
-    {
-      "possible_states": ["A", "B", "C"],
-      "states": [0, 1, 0, 0, 1, 2, 0, 0, 1, 0, 0, 1],
-      "maximum_lag": 11,
-      "overlapping": false,
-      "significance": 0.05,
-      "value": {
-        "2": [false, 1.00000000, 4.87004586, 0.12871287],
-        "3": [false, 1.00000000, 3.10786680, 0.49504950],
-        "4": [false, 0.98019802, 4.58506450, 0.10891089],
-        "5": [false, 0.59405941, 5.54068672, 0.05940594],
-        "6": [false, 1.00000000, 1.12943963, 0.73267327],
-        "7": [false, 1.00000000, 1.13706850, 0.75247525],
-        "8": [false, 1.00000000, 2.25630008, 0.20792079],
-        "9": [false, 1.00000000, 1.13300724, 0.77227723],
-        "10": [false, 1.00000000, 1.13301077, 0.65346535],
-        "11": [false, 1.00000000, 2.25224234, 0.20792079]
-      }
-    },
-    {
-      "possible_states": ["A", "B"],
-      "states": [0, 0, 1, 0],
-      "maximum_lag": 2,
-      "overlapping": true,
-      "significance": 0.05,
-      "value": {
-        "2": [false, 0.51485149, 0.57536414, 0.51485149]
-      }
-    }
-  ],
   "assess_hidden_states_data": [
     {
       "possible_symbols": ["E1", "E2"],
@@ -684,6 +557,133 @@
       "method": "simulation",
       "significance": 0.05,
       "value": [null, "NaN", 2.66666667, 3]
+    }
+  ],
+  "assess_multistep_consistency_data": [
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
+      "maximum_lag": 4,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [true, 0.02970297, 63.74684728, 0.00990099],
+        "3": [false, 0.94059406, 0.02128802, 0.94059406],
+        "4": [true, 0.02970297, 61.01866598, 0.00990099]
+      }
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": ["A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B", "A", "A", "B", "B"],
+      "maximum_lag": 4,
+      "overlapping": false,
+      "significance": 0.05,
+      "value": {
+        "2": [true, 0.02970297, 31.87342364, 0.00990099],
+        "3": [false, 0.97029703, 0.10632586, 0.97029703],
+        "4": [true, 0.02970297, 15.74363566, 0.00990099]
+      }
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
+      "maximum_lag": 5,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [false, 1.00000000, 0.68592635, 0.28712871],
+        "3": [false, 1.00000000, 0.03324821, 0.98019802],
+        "4": [false, 1.00000000, 0.45949469, 0.69306931],
+        "5": [false, 1.00000000, 0.56861633, 0.70297030]
+      }
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
+      "maximum_lag": 5,
+      "overlapping": false,
+      "significance": 0.05,
+      "value": {
+        "2": [false, 0.39603960, 4.09581620, 0.09900990],
+        "3": [false, 0.89108911, 2.60959957, 0.29702970],
+        "4": [false, 0.91089109, 1.83154996, 0.45544554],
+        "5": [false, 0.91089109, 2.15202173, 0.60396040]
+      }
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+      "maximum_lag": 4,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [null, "NaN", 0.0, "NaN"],
+        "3": [null, "NaN", 0.0, "NaN"],
+        "4": [null, "NaN", 0.0, "NaN"]
+      }
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 0, 0, 0, 0, 0, 0],
+      "maximum_lag": 3,
+      "overlapping": false,
+      "significance": 0.05,
+      "value": {
+        "2": [null, "NaN", 0.0, "NaN"],
+        "3": [null, "NaN", 0.0, "NaN"]
+      }
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 0, 1, 0, 0, 1, 2],
+      "maximum_lag": 3,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [null, "NaN", "NaN", "NaN"],
+        "3": [null, "NaN", "NaN", "NaN"]
+      }
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 0, 1, 1, 2, 2, 2, 2, 2, 2],
+      "maximum_lag": 4,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [false, 0.17821782, 3.92331701, 0.05940594],
+        "3": [false, 0.71287129, 1.10948972, 0.69306931],
+        "4": [false, 0.71287129, 1.75692788, 0.35643564]
+      }
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 1, 0, 0, 1, 2, 0, 0, 1, 0, 0, 1],
+      "maximum_lag": 11,
+      "overlapping": false,
+      "significance": 0.05,
+      "value": {
+        "2": [false, 1.00000000, 4.87004586, 0.12871287],
+        "3": [false, 1.00000000, 3.10786680, 0.49504950],
+        "4": [false, 0.98019802, 4.58506450, 0.10891089],
+        "5": [false, 0.59405941, 5.54068672, 0.05940594],
+        "6": [false, 1.00000000, 1.12943963, 0.73267327],
+        "7": [false, 1.00000000, 1.13706850, 0.75247525],
+        "8": [false, 1.00000000, 2.25630008, 0.20792079],
+        "9": [false, 1.00000000, 1.13300724, 0.77227723],
+        "10": [false, 1.00000000, 1.13301077, 0.65346535],
+        "11": [false, 1.00000000, 2.25224234, 0.20792079]
+      }
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0],
+      "maximum_lag": 2,
+      "overlapping": true,
+      "significance": 0.05,
+      "value": {
+        "2": [false, 0.51485149, 0.57536414, 0.51485149]
+      }
     }
   ],
   "assess_order_data": [

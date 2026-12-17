@@ -69,9 +69,9 @@ __all__ = [
     'trfunc_f', 'orfunc_f',
     'tsfunc', 'osfunc',
     # Compound Types - Specific
-    'tass_ck', 'oass_ck',
     'tass_cp', 'oass_cp',
     'tass_cnt', 'oass_cnt',
+    'tass_msc', 'oass_msc',
     'tass_stat', 'oass_stat',
     'tbcond', 'obcond',
     'thmm_dec', 'ohmm_dec',
@@ -326,14 +326,14 @@ osfunc = _tp.Optional[tsfunc]
 tass_stat = _tp.Tuple[obool, float, _tp.Dict[str, tany]]
 oass_stat = _tp.Optional[tass_stat]
 
-tass_ck = _tp.Dict[int, tass_stat]
-oass_ck = _tp.Optional[tass_ck]
-
 tass_cp = _tp.Tuple[oint, float, float]
 oass_cp = _tp.Optional[tass_cp]
 
 tass_cnt = _tp.Tuple[int, _tp.Dict[int, float]]
 oass_cnt = _tp.Optional[tass_cnt]
+
+tass_msc = _tp.Dict[int, tass_stat]
+oass_msc = _tp.Optional[tass_msc]
 
 tbcond = _tp.Union[tnum, str]
 obcond = _tp.Optional[tbcond]

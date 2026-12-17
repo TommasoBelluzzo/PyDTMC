@@ -9,11 +9,11 @@ __all__ = [
     'HiddenMarkovModel', 'MarkovChain',
     # Assessments
     'assess_change_point',
-    'assess_chapman_kolmogorov',
     'assess_hidden_states',
     'assess_homogeneity',
     'assess_independence',
     'assess_markov_property',
+    'assess_multistep_consistency',
     'assess_order',
     'assess_stationarity',
     'assess_theoretical_compatibility',
@@ -55,11 +55,11 @@ from pydtmc.hidden_markov_model import (
 
 from pydtmc.assessments import (
     assess_change_point,
-    assess_chapman_kolmogorov,
     assess_hidden_states,
     assess_homogeneity,
     assess_independence,
     assess_markov_property,
+    assess_multistep_consistency,
     assess_order,
     assess_stationarity,
     assess_theoretical_compatibility,

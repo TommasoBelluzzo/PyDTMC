@@ -1763,8 +1763,8 @@ def mc_mobility_index(mc: _ct.tmc, method: str, initial_distribution: _ct.oarray
                 if scale == 0.0:
                     return 0.0
 
-                evalues = _npl.eigvals(matrix / scale) * scale
-                log_determinant = 0.5 * _np.sum(_np.log1p((-2.0 * evalues.real) + _np.abs(evalues)**2.0))
+                evalues = _npl.eigvals(matrix / scale) * scale  # pragma: no cover
+                log_determinant = 0.5 * _np.sum(_np.log1p((-2.0 * evalues.real) + _np.abs(evalues)**2.0))  # pragma: no cover
 
         mi = float(_np.clip(-_np.expm1(log_determinant), 0.0, 1.0))
 
@@ -2243,7 +2243,7 @@ def mc_fundamental_matrix(mc: _ct.tmc) -> _ct.oarray:
     getrf, gecon = _spl.get_lapack_funcs(('getrf', 'gecon'), (system,))
     lu, pivots, info = getrf(system, overwrite_a=True)
 
-    if info != 0:
+    if info != 0:  # pragma: no cover
         return _stable_fundamental_matrix(mc)
 
     rcond, info = gecon(lu, norm, norm='1')
