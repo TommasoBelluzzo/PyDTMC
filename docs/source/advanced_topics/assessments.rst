@@ -181,28 +181,6 @@ Theoretical Model Compatibility
 | A rejection provides evidence that the observed transitions differ from the proposed model.
 | A non-rejection means that the observed differences are not sufficient to reject it at the chosen significance level.
 
-Chapman–Kolmogorov Consistency
--------------------------------
-
-| For a homogeneous first-order Markov chain, the transition matrix at lag k equals the k-th power of the unit-lag transition matrix.
-| The ``assess_chapman_kolmogorov`` function compares these predictions with empirical transitions at several lags.
-| Unlike theoretical compatibility, the reference matrix is estimated from the same sequence and re-estimated in every bootstrap simulation.
-
-.. code-block:: python
-
-   from pydtmc import assess_chapman_kolmogorov
-
-   results = assess_chapman_kolmogorov(states, observations, maximum_lag=5, simulations=1000, seed=42)
-
-   for lag, (rejected, p_value, statistics) in results.items():
-       print(lag, rejected, p_value, statistics['statistic'], statistics['p_value_raw'])
-
-| Each lag has a G discrepancy statistic, a raw bootstrap p-value and a Holm-adjusted p-value used for the rejection decision.
-| By default, all eligible lagged observation pairs are counted; setting ``overlapping=False`` instead uses subsampled observations.
-| The bootstrap reproduces dependence between the pairs and accounts approximately for the uncertainty in the fitted transition matrix.
-| Sparse observations and a finite number of simulations can limit the reliability and resolution of the p-values.
-| A non-rejection is not proof of the Markov property, and the p-values do not rank alternative estimation lags.
-
 Assessing Stationary Initialization
 -----------------------------------
 
