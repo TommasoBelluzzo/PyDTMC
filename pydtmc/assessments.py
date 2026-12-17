@@ -572,7 +572,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
     | **References:**
 
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
-    - The Holm-Bonferroni multiple-testing correction is described in `A Simple Sequentially Rejective Multiple Test Procedure (Holm, 1979) <https://doi.org/10.2307/4615733>`_.
+    - The Holm-Bonferroni multiple-testing correction is described in `A Simple Sequentially Rejective Multiple Test Procedure (Holm, 1979) <https://www.jstor.org/stable/4615733>`_.
 
     :param possible_states: the possible states of the process.
     :param states: the observed sequence of states.
