@@ -29,6 +29,7 @@ The following publications are cited in the API documentation for specific algor
 - `Simulation-Based Computation of Information Rates for Channels with Memory (Arnold et al., 2006) <https://doi.org/10.1109/TIT.2006.878110>`_.
 - `A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains (Baum et al., 1970) <https://doi.org/10.1214/aoms/1177697196>`_.
 - `Trailing the Dovetail Shuffle to Its Lair (Bayer & Diaconis, 1992) <https://doi.org/10.1214/aoap/1177005705>`_.
+- `Variational Algorithms for Approximate Bayesian Inference (Beal, 2003) <https://discovery.ucl.ac.uk/id/eprint/10101435/>`_.
 - `Online EM Algorithm for Hidden Markov Models (Cappé, 2011) <https://doi.org/10.1198/jcgs.2011.09109>`_.
 - `Comparison of Perturbation Bounds for the Stationary Distribution of a Markov Chain (Cho & Meyer, 2001) <https://doi.org/10.1016/S0024-3795(01)00320-2>`_.
 - `Synchronization and Control in Intrinsic and Designed Computation: An Information-Theoretic Analysis of Competing Models of Stochastic Computation (Crutchfield et al., 2010) <https://doi.org/10.1063/1.3489888>`_.

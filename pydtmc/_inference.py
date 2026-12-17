@@ -157,9 +157,9 @@ def _hmm_forward(  # pylint: disable=too-many-return-statements
     return log_probability, forward, scaling_factors
 
 
-def _hmm_inference(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int) -> _ct.otup_any:
+def _hmm_inference(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int, log_weights: bool = False) -> _ct.otup_any:
 
-    probability_parameters = _hmm_probability_parameters(p, e, initial_distribution, len(symbols))
+    probability_parameters = None if log_weights else _hmm_probability_parameters(p, e, initial_distribution, len(symbols))
 
     if probability_parameters is not None:
 
@@ -181,7 +181,11 @@ def _hmm_inference(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarra
             if backward is not None:
                 return log_probability, forward, backward, scaling_factors, p, e, False
 
-    p, e, initial_distribution = _hmm_to_logarithms(p, e, initial_distribution)
+    if log_weights:
+        with _np.errstate(divide='ignore'):
+            initial_distribution = _np.log(initial_distribution)
+    else:
+        p, e, initial_distribution = _hmm_to_logarithms(p, e, initial_distribution)
 
     forward_result = _hmm_forward(p, e, initial_distribution, symbols, True)
 
@@ -292,7 +296,7 @@ def _hmm_to_logarithms(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.t
 
 def hmm_decode(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int, use_scaling: bool, compute_transitions: bool) -> _ct.ohmm_dec:
 
-    inference = _hmm_inference(p, e, initial_distribution, symbols)
+    inference = _hmm_inference(p, e, initial_distribution, symbols, False)
 
     if inference is None:  # pragma: no cover
         return None
@@ -339,9 +343,9 @@ def hmm_decode(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, s
     return log_probability, posterior, posterior_transitions, backward, forward, scaling_factors
 
 
-def hmm_expected_counts(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int) -> _ct.otup_any:
+def hmm_expected_counts(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlist_int, log_weights: bool) -> _ct.otup_any:
 
-    inference = _hmm_inference(p, e, initial_distribution, symbols)
+    inference = _hmm_inference(p, e, initial_distribution, symbols, log_weights)
 
     if inference is None:  # pragma: no cover
         return None

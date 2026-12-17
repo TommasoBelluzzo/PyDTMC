@@ -10,6 +10,7 @@ __all__ = [
     'clean_variance',
     'communication_matrix',
     'density',
+    'dirichlet_divergence',
     'eigenvalues_sorted',
     'find_cyclic_classes',
     'find_lumping_partitions',
@@ -435,6 +436,36 @@ def verify_reachability(p: _ct.tarray, targets: _ct.tarray) -> _ct.tarray:
 
 
 # INFORMATION THEORY
+
+def dirichlet_divergence(prior: _ct.tarray, posterior: _ct.tarray) -> float:
+
+    priors = (prior, _np.sum(prior, axis=1))
+    posteriors = (posterior, _np.sum(posterior, axis=1))
+
+    results = []
+
+    for a, b in zip(priors, posteriors):
+
+        delta = b - a
+        result = _np.zeros_like(a)
+
+        mask = delta > 0.0
+
+        x, y, d = a[mask], b[mask], delta[mask]
+        result[mask] = _spc.betaln(x, d) - _spc.gammaln(d) + d * _spc.digamma(y)  # pylint: disable=no-member
+
+        mask = delta < 0.0
+
+        x, y, d = a[mask], b[mask], -delta[mask]
+        result[mask] = _spc.gammaln(d) - _spc.betaln(y, d) - d * _spc.digamma(y)  # pylint: disable=no-member
+
+        results.append(result)
+
+    terms, totals = results
+    dd = float(_np.sum(_np.maximum(_np.sum(terms, axis=1) - totals, 0.0)))
+
+    return dd
+
 
 def kullback_leibler_divergence(p: _ct.tarray, pi: _ct.tarray, phi: _ct.tarray, q: _ct.tarray) -> float:
 

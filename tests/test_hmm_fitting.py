@@ -5,12 +5,20 @@
 # IMPORTS #
 ###########
 
+# Standard
+
+import itertools as _it
+import unittest.mock as _mock
+
 # Libraries
 
 import numpy as _np
 import numpy.testing as _npt
+import scipy.special as _spc
 
 # Internal
+
+from pydtmc import _inference as _i
 
 from pydtmc import (
     HiddenMarkovModel as _HiddenMarkovModel
@@ -83,103 +91,6 @@ def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, 
         _assert_stochastic_matrix(actual)
 
 
-def test_fit_baum_welch_monotonicity():
-
-    def _expectation(ex_initial_distribution, ex_p_current, ex_e_current):
-
-        tc = _np.zeros_like(ex_p_current)
-        ec = _np.zeros_like(ex_e_current)
-        llt = 0.0
-
-        for symbols in sequences:
-
-            ll, forward, backward, scaling = _forward_backward(ex_initial_distribution, ex_p_current, ex_e_current, symbols)
-            llt += ll
-
-            for t, symbol in enumerate(symbols):
-
-                posterior = forward[t] * backward[t]
-                ec[:, symbol] += posterior
-
-                if t > 0:
-                    destination = ex_e_current[:, symbol] * backward[t]
-                    tc += (forward[t - 1, :, _np.newaxis] * ex_p_current * destination[_np.newaxis, :]) / scaling[t]
-
-        return llt, tc, ec
-
-    def _forward_backward(fb_initial_distribution, fb_p, fb_e, fb_symbols):
-
-        n = fb_p.shape[0]
-        f = len(fb_symbols)
-
-        forward = _np.zeros((f, n), dtype=float)
-        backward = _np.ones((f, n), dtype=float)
-        scaling = _np.ones(f, dtype=float)
-
-        forward[0] = fb_initial_distribution * fb_e[:, fb_symbols[0]]
-        scaling[0] = _np.sum(forward[0])
-
-        assert scaling[0] > 0.0
-
-        forward[0] /= scaling[0]
-
-        for t, symbol in enumerate(fb_symbols[1:], start=1):
-
-            forward[t] = _np.dot(forward[t - 1], fb_p) * fb_e[:, symbol]
-            scaling[t] = _np.sum(forward[t])
-
-            assert scaling[t] > 0.0
-
-            forward[t] /= scaling[t]
-
-        for t in reversed(range(f - 1)):
-            backward[t] = _np.dot(fb_p, (fb_e[:, fb_symbols[t + 1]] * backward[t + 1]))
-            backward[t] /= scaling[t + 1]
-
-        log_likelihood = _np.sum(_np.log(scaling))
-
-        return log_likelihood, forward, backward, scaling
-
-    p = _np.array([
-        [0.7, 0.3],
-        [0.4, 0.6]
-    ])
-
-    e = _np.array([
-        [0.6, 0.3, 0.1],
-        [0.2, 0.3, 0.5]
-    ])
-
-    sequences = [
-        [0, 1, 2, 1, 0, 2, 1],
-        [2, 2, 1, 0, 1, 2, 0]
-    ]
-
-    initial_distribution = _np.array([0.5, 0.5])
-    previous_likelihood = None
-
-    for _ in range(20):
-
-        likelihood, transition_counts, emission_counts = _expectation(initial_distribution, p, e)
-
-        if previous_likelihood is not None:
-            assert likelihood >= previous_likelihood - 1e-10
-
-        previous_likelihood = likelihood
-
-        transition_sums = _np.sum(transition_counts, axis=1, keepdims=True)
-        emission_sums = _np.sum(emission_counts, axis=1, keepdims=True)
-
-        assert _np.all(transition_sums > 0.0)
-        assert _np.all(emission_sums > 0.0)
-
-        p = transition_counts / transition_sums
-        e = emission_counts / emission_sums
-
-        _assert_stochastic_matrix(p)
-        _assert_stochastic_matrix(e)
-
-
 def test_fit_baum_welch_small_initial_emission_probability():
 
     for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
@@ -212,7 +123,7 @@ def test_fit_extreme_regularization():
 
     symbols = ['X', 'Y', 'X', 'Y']
 
-    for fitting_type in ('bw', 'oem'):
+    for fitting_type in ('bw', 'oem', 'vb'):
 
         hmm = _HiddenMarkovModel.fit(
             fitting_type, possible_states, possible_symbols,
@@ -236,7 +147,7 @@ def test_fit_extreme_regularization_support():
 
     symbols = ['X', 'Y', 'X', 'Y']
 
-    for fitting_type in ('bw', 'oem'):
+    for fitting_type in ('bw', 'oem', 'vb'):
 
         hmm = _HiddenMarkovModel.fit(
             fitting_type, possible_states, possible_symbols,
@@ -312,3 +223,100 @@ def test_fit_oem_small_initial_emission_probability():
 
         _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
         _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_fit_variational_bayes_log_weights():
+
+    p = _np.array([[0.2, 0.1], [0.4, 0.3]])
+    e = _np.array([[0.2, 0.3], [0.3, 0.1]])
+    initial_distribution = _np.array([0.6, 0.4])
+    symbols = [0, 1, 0]
+
+    expected_p, expected_e = _np.zeros_like(p), _np.zeros_like(e)
+    expected_partition = 0.0
+
+    for states in _it.product(range(2), repeat=len(symbols)):
+
+        weight = initial_distribution[states[0]] * e[states[0], symbols[0]]
+
+        for t in range(1, len(symbols)):
+            weight *= p[states[t - 1], states[t]] * e[states[t], symbols[t]]
+
+        expected_partition += weight
+
+        for t, state in enumerate(states):
+
+            expected_e[state, symbols[t]] += weight
+
+            if t > 0:
+                expected_p[states[t - 1], state] += weight
+
+    ll, actual_p, actual_e = _i.hmm_expected_counts(_np.log(p), _np.log(e), initial_distribution, symbols, True)
+
+    _npt.assert_allclose(ll, _np.log(expected_partition), rtol=1e-12, atol=1e-12)
+    _npt.assert_allclose(actual_p, expected_p / expected_partition, rtol=1e-12, atol=1e-12)
+    _npt.assert_allclose(actual_e, expected_e / expected_partition, rtol=1e-12, atol=1e-12)
+
+
+def test_fit_variational_bayes_monotonicity():
+
+    def _kl(kl_prior, kl_posterior):
+
+        kl_prior_totals = _np.sum(kl_prior, axis=1)
+        kl_posterior_totals = _np.sum(kl_posterior, axis=1, keepdims=True)
+
+        kl_value = _np.sum(_spc.gammaln(kl_posterior_totals)) - _np.sum(_spc.gammaln(kl_prior_totals))  # pylint: disable=no-member
+        kl_value += _np.sum(_spc.gammaln(kl_prior) - _spc.gammaln(kl_posterior))  # pylint: disable=no-member
+        kl_value += _np.sum((kl_posterior - kl_prior) * (_spc.digamma(kl_posterior) - _spc.digamma(kl_posterior_totals)))
+
+        return kl_value
+
+    def _expected_counts(ec_p, ec_e, ec_initial_distribution, ec_symbols, ec_log_weights=False):
+
+        ec_result = expected_counts(ec_p, ec_e, ec_initial_distribution, ec_symbols, ec_log_weights)
+
+        assert ec_log_weights
+        assert ec_result is not None
+
+        ec_ll, ec_pc, ec_ec = ec_result
+
+        if len(counts) > 0:
+
+            ec_previous_pc, ec_previous_ec = counts[-1]
+            ec_p_posterior = p_prior + ec_previous_pc
+            ec_e_posterior = e_prior + ec_previous_ec
+
+            _npt.assert_allclose(ec_p, _spc.digamma(ec_p_posterior) - _spc.digamma(_np.sum(ec_p_posterior, axis=1, keepdims=True)))
+            _npt.assert_allclose(ec_e, _spc.digamma(ec_e_posterior) - _spc.digamma(_np.sum(ec_e_posterior, axis=1, keepdims=True)))
+
+            elbo.append(ec_ll - _kl(p_prior, ec_p_posterior) - _kl(e_prior, ec_e_posterior))
+
+        counts.append((ec_pc, ec_ec))
+
+        return ec_result
+
+    p = _np.array([[0.70, 0.30], [0.25, 0.75]])
+    e = _np.array([[0.85, 0.15], [0.20, 0.80]])
+
+    regularization = 4.0
+    p_prior, e_prior = 1.0 + regularization * p, 1.0 + regularization * e
+
+    counts, elbo = [], []
+    expected_counts = _i.hmm_expected_counts
+
+    with _mock.patch.object(_i, 'hmm_expected_counts', side_effect=_expected_counts):
+
+        hmm = _HiddenMarkovModel.fit(
+            'vb', ['S1', 'S2'], ['E1', 'E2'],
+            p, e, [0, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            initial_status=[0.6, 0.4], regularization=regularization
+        )
+
+    assert len(elbo) >= 2
+    assert _np.all(_np.diff(elbo) >= -1e-10)
+
+    p_posterior = p_prior + counts[-1][0]
+    e_posterior = e_prior + counts[-1][1]
+
+    _npt.assert_allclose(hmm.p, p_posterior / _np.sum(p_posterior, axis=1, keepdims=True))
+    _npt.assert_allclose(hmm.e, e_posterior / _np.sum(e_posterior, axis=1, keepdims=True))

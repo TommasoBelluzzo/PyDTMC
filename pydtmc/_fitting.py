@@ -61,7 +61,7 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
             for ci_symbols_current in ci_symbols:
 
                 if ci_fitting_type == 'bw':
-                    ci_result = _i.hmm_expected_counts(ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current)
+                    ci_result = _i.hmm_expected_counts(ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current, False)
                 else:
                     ci_result = _fit_prediction(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols_current)
 
@@ -212,6 +212,80 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
         return fp_log_prob, fp_pc, fp_ec
 
+    def _fit_variational_bayes(vb_p_guess, vb_e_guess, vb_initial_distribution, vb_symbols, vb_regularization, vb_fitting_param):
+
+        vb_p_support, vb_e_support = vb_p_guess > 0.0, vb_e_guess > 0.0
+        vb_p_prior = vb_p_posterior = _np.where(vb_p_support, 1.0 + vb_regularization * vb_p_guess, 0.0)
+        vb_e_prior = vb_e_posterior = _np.where(vb_e_support, 1.0 + vb_regularization * vb_e_guess, 0.0)
+        vb_p_mean, vb_e_mean = vb_p_guess, vb_e_guess
+
+        vb_p_log = _np.full_like(vb_p_guess, -_np.inf, dtype=float)
+        _np.log(vb_p_guess, out=vb_p_log, where=vb_p_support)
+
+        vb_e_log = _np.full_like(vb_e_guess, -_np.inf, dtype=float)
+        _np.log(vb_e_guess, out=vb_e_log, where=vb_e_support)
+
+        vb_elbo_previous = -_np.inf
+
+        for vb_iteration in range(vb_fitting_param):
+
+            vb_p_counts = _np.zeros_like(vb_p_guess, dtype=float)
+            vb_e_counts = _np.zeros_like(vb_e_guess, dtype=float)
+            vb_log_partition = 0.0
+
+            for vb_symbols_current in vb_symbols:
+
+                vb_result = _i.hmm_expected_counts(vb_p_log, vb_e_log, vb_initial_distribution, vb_symbols_current, True)
+
+                if vb_result is None:  # pragma: no cover
+                    raise ValueError('The fitting algorithm encountered an observation sequence with zero probability.')
+
+                vb_log_current, vb_p_current, vb_e_current = vb_result
+                vb_p_counts += vb_p_current
+                vb_e_counts += vb_e_current
+                vb_log_partition += vb_log_current
+
+            if not _np.isfinite(vb_log_partition):  # pragma: no cover
+                raise ValueError('The fitting algorithm produced a non-finite log partition function.')
+
+            if vb_iteration == 0:
+                vb_elbo = -_np.inf
+            else:
+                vb_elbo = vb_log_partition - _n.dirichlet_divergence(vb_p_prior, vb_p_posterior) - _n.dirichlet_divergence(vb_e_prior, vb_e_posterior)
+
+                if not _np.isfinite(vb_elbo):  # pragma: no cover
+                    raise ValueError('The fitting algorithm produced a non-finite evidence lower bound.')
+
+            vb_p_posterior = vb_p_prior + _np.where(vb_p_support, vb_p_counts, 0.0)
+            vb_e_posterior = vb_e_prior + _np.where(vb_e_support, vb_e_counts, 0.0)
+
+            with _np.errstate(over='ignore'):
+                vb_p_totals = _np.sum(vb_p_posterior, axis=1, keepdims=True)
+                vb_e_totals = _np.sum(vb_e_posterior, axis=1, keepdims=True)
+
+            if (not _np.all(_np.isfinite(vb_p_totals))) or (not _np.all(_np.isfinite(vb_e_totals))):  # pragma: no cover
+                raise ValueError('The fitting algorithm produced invalid Dirichlet concentrations.')
+
+            vb_p_updated = vb_p_posterior / vb_p_totals
+            vb_e_updated = vb_e_posterior / vb_e_totals
+
+            if _np.isfinite(vb_elbo_previous):
+
+                vb_elbo_delta = _np.abs(vb_elbo - vb_elbo_previous) / (1.0 + _np.abs(vb_elbo_previous))
+                vb_p_delta = _np.max(_np.abs(vb_p_updated - vb_p_mean))
+                vb_e_delta = _np.max(_np.abs(vb_e_updated - vb_e_mean))
+
+                if (vb_elbo_delta < 1e-8) and (vb_p_delta < 1e-8) and (vb_e_delta < 1e-8):
+                    return vb_p_updated, vb_e_updated
+
+            vb_elbo_previous = vb_elbo
+            vb_p_mean, vb_e_mean = vb_p_updated, vb_e_updated
+
+            vb_p_log = _spc.digamma(vb_p_posterior) - _spc.digamma(vb_p_totals)
+            vb_e_log = _spc.digamma(vb_e_posterior) - _spc.digamma(vb_e_totals)
+
+        raise ValueError('The fitting algorithm failed to converge.')  # pragma: no cover
+
     def _normalize_counts(nc_counts, nc_support, nc_regularization, nc_type):
 
         if (not _np.all(_np.isfinite(nc_counts))) or _np.any(nc_counts < 0.0):  # pragma: no cover
@@ -243,6 +317,8 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
     if fitting_type == 'oem':
         result = _fit_online_em(p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
+    elif fitting_type == 'vb':
+        result = _fit_variational_bayes(p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
     else:
         result = _common_iterator(fitting_type, p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
 

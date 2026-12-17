@@ -1442,40 +1442,43 @@ class HiddenMarkovModel(_bc.Model):
     @_dc.object_mark(instance_generator=True)
     def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbols: _ct.thmm_sym_x, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
 
-        """
+        r"""
         | The method fits a hidden Markov model from initial transition and emission matrices and one or more observed sequences of emitted symbols.
 
         | **Notes:**
 
         - The first observed symbol of each sequence is associated with the initial hidden-state distribution, before any transition occurs.
+        - In the variational Bayesian approach, prior Dirichlet concentrations are set to 1 plus **regularization** times the initial probabilities, restricted to their support.
 
         | **References:**
 
         - The **bw** approach is described in `A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains (Baum et al., 1970) <https://doi.org/10.1214/aoms/1177697196>`_.
         - The **oem** approach is described in `Online EM Algorithm for Hidden Markov Models (Cappé, 2011) <https://doi.org/10.1198/jcgs.2011.09109>`_.
+        - The **vb** approach is based on `Variational Algorithms for Approximate Bayesian Inference (Beal, 2003) <https://discovery.ucl.ac.uk/id/eprint/10101435/>`_.
 
         :param fitting_type:
          - **bw** for Baum-Welch fitting;
          - **map** for maximum a posteriori fitting;
          - **mle** or **vit** for maximum likelihood fitting;
-         - **oem** for online expectation-maximization fitting.
+         - **oem** for online expectation-maximization fitting;
+         - **vb** for variational bayesian fitting.
         :param possible_states: the possible hidden states of the model.
         :param possible_symbols: the possible emitted symbols of the model.
         :param p_guess: the initial hidden-state transition matrix.
         :param e_guess: the initial emission matrix.
         :param symbols: the observed sequence(s) of emitted symbols.
         :param initial_status: the initial hidden state or initial hidden-state distribution (*if omitted, the hidden states are assumed to be uniformly distributed*).
-        :param regularization: a non-negative floating-point value specifying additive smoothing of the estimated transition and emission probabilities, restricted to the support of the initial matrices.
+        :param regularization: a non-negative floating-point value specifying additive smoothing of the estimated transition and emission probabilities or, for **vb**, the strength of the Dirichlet priors, restricted to the support of the initial matrices.
         :param fitting_param:
-         - For **bw**, **map**, **mle**, and **vit**, an integer greater than or equal to 100 specifying the maximum number of iterations (*if omitted, 500 iterations are used*).
+         - For **bw**, **map**, **mle**, **vb**, and **vit**, an integer greater than or equal to 100 specifying the maximum number of iterations (*if omitted, 500 iterations are used*).
          - For **oem**, a floating-point value in the interval (0.5, 1.0] specifying the learning-rate decay exponent (*if omitted, 0.7 is used*).
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the fitting algorithm fails to converge.
+        :raises ValueError: if the fitting algorithm fails to produce a valid estimate.
         """
 
         try:
 
-            fitting_type = _v.validate_enumerator(fitting_type, ['bw', 'map', 'mle', 'oem', 'vit'])
+            fitting_type = _v.validate_enumerator(fitting_type, ['bw', 'map', 'mle', 'oem', 'vb', 'vit'])
             possible_states = _v.validate_labels_input(possible_states)
             possible_symbols = _v.validate_labels_input(possible_symbols)
             p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
