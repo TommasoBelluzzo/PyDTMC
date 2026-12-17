@@ -40,6 +40,7 @@ The following publications are cited in the API documentation for specific algor
 - `Biological Sequence Analysis: Probabilistic Models of Proteins and Nucleic Acids (Durbin et al., 1998) <https://doi.org/10.1017/CBO9780511790492>`_.
 - `Estimates of Error Rates for Codes on Burst-Noise Channels (Elliott, 1963) <https://doi.org/10.1002/j.1538-7305.1963.tb00955.x>`_.
 - `A Note on the Accuracy of Markov-Chain Approximations to Highly Persistent AR(1) Processes (Flodén, 2008) <https://doi.org/10.1016/j.econlet.2007.09.040>`_.
+- `Mobility Measurement, Transition Matrices and Statistical Inference (Formby et al., 2004) <https://doi.org/10.1016/S0304-4076(03)00211-2>`_.
 - `Distribution Theory of Runs and Patterns and Its Applications: A Finite Markov Chain Imbedding Approach (Fu & Lou, 2003) <https://doi.org/10.1142/4669>`_.
 - `Time-Reversed Dynamical Entropy and Irreversibility in Markovian Random Processes (Gaspard, 2004) <https://doi.org/10.1007/s10955-004-3455-1>`_.
 - `Stochastic Relaxation, Gibbs Distributions, and the Bayesian Restoration of Images (Geman & Geman, 1984) <https://doi.org/10.1109/TPAMI.1984.4767596>`_.

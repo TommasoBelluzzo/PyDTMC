@@ -53,6 +53,7 @@ __all__ = [
     'mc_mixing_rate',
     'mc_mixing_time',
     'mc_mixing_time_from',
+    'mc_mobility_index',
     'mc_ordinary_spectral_gap',
     'mc_occupation_matrix',
     'mc_period',
@@ -66,6 +67,7 @@ __all__ = [
     'mc_relaxation_rate',
     'mc_residuals',
     'mc_sensitivity',
+    'mc_sojourn_times',
     'mc_stationary_current',
     'mc_stationary_distributions',
     'mc_stationary_flux',
@@ -159,7 +161,7 @@ def _stable_fundamental_matrix(mc: _ct.tmc) -> _ct.tarray:
 
     reference = int(_np.argmax(pi))
 
-    states = _np.delete(_np.arange(size), reference)
+    states = _np.delete(_np.arange(size, dtype=int), reference)
     count = states.size
 
     b = _n.solve_restricted_system(p, _np.eye(count, dtype=float), reference)
@@ -255,6 +257,16 @@ def _stable_spectral_gaps(mc: _ct.tmc) -> _ct.tarray:
     gaps[:mc.period - 1] = 0.0
 
     return gaps
+
+
+def _state_exit_probabilities(p: _ct.tarray) -> _ct.tarray:
+
+    p = _np.copy(p)
+    _np.fill_diagonal(p, 0.0)
+
+    sep = _np.sum(p, axis=1)
+
+    return sep
 
 
 def _synchronization_entropies_iterator(p: _ct.tarray, e: _ct.tarray, pi: _ct.tarray):
@@ -652,7 +664,7 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
 
         for target in targets_unstable:
 
-            states = _np.delete(_np.arange(size), target)
+            states = _np.delete(_np.arange(size, dtype=int), target)
             b = _np.ones((states.size, 1), dtype=float)
 
             mean[states, target] = _n.solve_restricted_system(mc.p, b, target)[:, 0]
@@ -1348,7 +1360,7 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
     for _ in range(order):
         matrices.append(matrices[-1] * g)
 
-    system = _n.build_restricted_system(p, _np.arange(size))
+    system = _n.build_restricted_system(p, _np.arange(size, dtype=int))
     projection = _np.outer(_np.ones(size), pi)
     scale = float(_np.max(_np.abs(system)))
 
@@ -1713,7 +1725,7 @@ def mc_mixing_time_from(mc: _ct.tmc, initial_distribution: _ct.tarray, jump: int
 
     d = initial_distribution.dot(p)
 
-    tvd, mt = 1.0, 0
+    tvd, mtf = 1.0, 0
     iterations = 0
 
     while (iterations < maximum_iterations) and (tvd > cutoff):
@@ -1722,12 +1734,54 @@ def mc_mixing_time_from(mc: _ct.tmc, initial_distribution: _ct.tarray, jump: int
 
         tvd = 0.5 * _np.sum(_np.abs(d - pi))
         d = d.dot(p)
-        mt += jump
+        mtf += jump
 
     if tvd > cutoff:  # pragma: no cover
         return None
 
-    return mt
+    return mtf
+
+
+def mc_mobility_index(mc: _ct.tmc, method: str, initial_distribution: _ct.oarray) -> float:
+
+    p, size = mc.p, mc.size
+
+    if method == 'sd':
+
+        _, log_determinant = _npl.slogdet(p)
+
+        if _np.abs(log_determinant) < _c.ETOL:
+
+            indices = _np.arange(size, dtype=int)
+            permutation = _np.argmax(p, axis=1)
+
+            if (_np.unique(permutation).size == size) and _np.all(p[indices, permutation] > 0.75):
+
+                matrix = _n.build_restricted_system(p[:, permutation], indices)
+                scale = float(_np.max(_np.abs(matrix)))
+
+                if scale == 0.0:
+                    return 0.0
+
+                evalues = _npl.eigvals(matrix / scale) * scale
+                log_determinant = 0.5 * _np.sum(_np.log1p((-2.0 * evalues.real) + _np.abs(evalues)**2.0))
+
+        mi = float(_np.clip(-_np.expm1(log_determinant), 0.0, 1.0))
+
+        return mi
+
+    if method == 'bd':
+        indices = _np.arange(size, dtype=int)
+        distances = _np.abs(indices[:, _np.newaxis] - indices)
+        mi = _np.dot(initial_distribution, _np.sum(p * distances, axis=1))
+    elif method == 'bp':
+        mi = size * _np.dot(initial_distribution, _state_exit_probabilities(p))
+    else:
+        mi = _np.sum(_state_exit_probabilities(p))
+
+    mi = float(mi / (size - 1))
+
+    return mi
 
 
 def mc_relaxation_rate(mc: _ct.tmc) -> _ct.ofloat:
@@ -2014,6 +2068,31 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
     return variance
 
 
+def mc_sojourn_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
+
+    p = mc.p
+
+    probabilities = _state_exit_probabilities(p)
+
+    if statistic == 'mean':
+
+        with _np.errstate(divide='ignore', over='ignore'):
+            mean = 1.0 / probabilities
+
+        return mean
+
+    positive = probabilities > 0.0
+    probabilities = probabilities[positive]
+    d = _np.diag(p)[positive]
+
+    variance = _np.full(mc.size, _np.nan, dtype=float)
+
+    with _np.errstate(over='ignore'):
+        variance[positive] = (d / probabilities) / probabilities
+
+    return variance
+
+
 # STATIONARY & ASYMPTOTIC ANALYSIS
 
 def mc_absolute_spectral_gap(mc: _ct.tmc) -> _ct.ofloat:
@@ -2153,7 +2232,7 @@ def mc_fundamental_matrix(mc: _ct.tmc) -> _ct.oarray:
 
     size, pi = mc.size, mc.pi[0]
 
-    system = _n.build_restricted_system(mc.p, _np.arange(size))
+    system = _n.build_restricted_system(mc.p, _np.arange(size, dtype=int))
     scale = float(_np.max(_np.abs(system)))
 
     system /= scale

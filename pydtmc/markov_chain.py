@@ -1213,13 +1213,13 @@ class MarkovChain(_bc.Model):
     def absorption_times(self, statistic: str) -> _ct.oarray:
 
         r"""
-        | The method computes a statistic of the absorption times of the transient states of the Markov chain:
+        | The method computes a statistic of the absorption times of the Markov chain.
+        | The absorption time is the number of transitions required to first enter a recurrent class:
         | :math:`T_R = \inf\{t \geq 0 : X_t \in R\}` where :math:`R` is the set of recurrent states.
 
         | **Notes:**
 
-        - The absorption time is the number of transitions required to first enter a recurrent class.
-        - The returned vector contains one value per transient state.
+        - The returned vector contains the selected statistic for each transient state.
         - If the Markov chain is not **absorbing** or has no transient states, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **at**.
 
@@ -1917,15 +1917,16 @@ class MarkovChain(_bc.Model):
     def hitting_times(self, statistic: str, targets: _ct.ostates = None) -> _ct.tarray:
 
         r"""
-        | The method computes a statistic of the first hitting times of the given target states of the Markov chain:
+        | The method computes a statistic of the first hitting times of the given target states of the Markov chain.
+        | The first hitting time is the number of transitions required to first reach any state in the target set:
         | :math:`T_S = \inf\{t \geq 0 : X_t \in S\}` where :math:`S` is the set of target states.
 
         | **Notes:**
 
-        - The returned vector contains the selected first hitting-time statistic for the entire target set, starting from each state.
-        - Target states have hitting time equal to 0.
+        - The returned vector contains the selected statistic for each initial state.
+        - For target states, both the mean and the variance are equal to 0.
         - For the mean, infinity is returned for states from which the target set is not reached with probability 1.
-        - For the variance, *NaN* is returned for those states.
+        - For the variance, *NaN* is returned for states from which the target set is not reached with probability 1.
         - The method can also be accessed through the alias **ht**.
 
         :param statistic:
@@ -2355,6 +2356,53 @@ class MarkovChain(_bc.Model):
 
         return _a.mc_mixing_time_from(self, initial_distribution, jump, cutoff, maximum_iterations)
 
+    def mobility_index(self, method: str = 'st', initial_distribution: _ct.ovec = None) -> float:
+
+        r"""
+        | The method computes a mobility index of the Markov chain, quantifying the extent of movement between states:
+        | :math:`M_{\mathrm{ST}} = \frac{n - \operatorname{tr}(P)}{n-1}`
+        | :math:`M_{\mathrm{SD}} = 1 - |\det(P)|`
+        | :math:`M_{\mathrm{BP}} = \frac{n}{n-1}\left(1 - \sum_i \mu_i P_{ii}\right)`
+        | :math:`M_{\mathrm{BD}} = \frac{1}{n-1}\sum_i\sum_j \mu_i P_{ij}|i-j|` where:
+
+        - :math:`\mu` is the initial state distribution.
+
+        | **Notes:**
+
+        - All indices are defined for irreducible, reducible, periodic and aperiodic Markov chains.
+        - The trace-based and probability-based indices range from 0 to :math:`n/(n-1)` and coincide when the initial distribution is uniform.
+        - The determinant-based and distance-based indices range from 0 to 1.
+        - The determinant-based index is 0 for permutation matrices and 1 for singular transition matrices.
+        - The distance-based index assumes an ordinal state space with equal spacing between adjacent states and uses the ordering of the states in the transition matrix.
+        - The Sommers-Conlisk index corresponds to the **absolute_spectral_gap** property for irreducible Markov chains.
+
+        | **References:**
+
+        - The mobility indices are described in `Mobility Measurement, Transition Matrices and Statistical Inference (Formby et al., 2004) <https://doi.org/10.1016/S0304-4076(03)00211-2>`_.
+
+        :param method:
+         - **st** for the Shorrocks trace-based index;
+         - **sd** for the Shorrocks determinant-based index;
+         - **bp** for the Bartholomew probability-based index;
+         - **bd** for the Bartholomew distance-based index.
+        :param initial_distribution: the initial distribution of the states for the Bartholomew indices (*if omitted, the states are assumed to be uniformly distributed; must be omitted for the Shorrocks indices*).
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            method = _v.validate_enumerator(method, ['st', 'sd', 'bp', 'bd'])
+
+            if method in ['bp', 'bd']:
+                initial_distribution = _v.validate_vector_stochastic(initial_distribution, self.__size, True)
+            else:
+                initial_distribution = _v.validate_none(initial_distribution)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        return _a.mc_mobility_index(self, method, initial_distribution)
+
     @_dc.object_mark(random_output=True)
     def next(self, initial_state: _ct.tstate, output_index: bool = False, seed: _ct.oint = None) -> _ct.tstate:
 
@@ -2665,11 +2713,14 @@ class MarkovChain(_bc.Model):
     def recurrence_times(self, statistic: str) -> _ct.tarray:
 
         r"""
-        | The method computes a statistic of the recurrence times of the Markov chain:
-        | :math:`T_i^+ = \inf\{t \geq 1 : X_t=i\}` where :math:`i` is the initial state.
+        | The method computes a statistic of the recurrence times of the Markov chain.
+        | The recurrence time is the number of transitions required to first return to the initial state:
+        | :math:`T_i^+ = \inf\{t \geq 1 : X_t = i\}` where :math:`i` is the initial state.
 
         | **Notes:**
 
+        - The returned vector contains the selected statistic for each initial state.
+        - For absorbing states, the mean is equal to 1 and the variance is equal to 0.
         - For the mean, infinity is returned for transient states.
         - For the variance, *NaN* is returned for transient states.
         - The method can also be accessed through the alias **rt**.
@@ -2873,6 +2924,37 @@ class MarkovChain(_bc.Model):
             simulation = [*map(self.__states.__getitem__, simulation)]
 
         return simulation
+
+    @_dc.cached_method
+    @_dc.object_mark(aliases=['st'])
+    def sojourn_times(self, statistic: str) -> _ct.tarray:
+
+        r"""
+        | The method computes a statistic of the sojourn times of the Markov chain.
+        | The sojourn time is the number of consecutive time steps spent in the initial state, including the initial occupancy, before leaving that state:
+        | :math:`T_i = \inf\{t \geq 1 : X_t \neq i\}` where :math:`i` is the initial state.
+
+        | **Notes:**
+
+        - The returned vector contains the selected statistic for each initial state.
+        - For states without self-transitions, the mean is equal to 1 and the variance is equal to 0.
+        - For the mean, infinity is returned for absorbing states.
+        - For the variance, *NaN* is returned for absorbing states.
+
+        :param statistic:
+         - **mean** to compute the mean;
+         - **variance** to compute the variance.
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            statistic = _v.validate_enumerator(statistic, ['mean', 'variance'])
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        return _a.mc_sojourn_times(self, statistic)
 
     @_dc.object_mark(instance_generator=True)
     def sort(self, key: _ct.osfunc = None, descending: bool = False) -> _ct.tmc:

@@ -339,6 +339,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": null,
+        "value": 1.0
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.0
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 2.0
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -435,6 +452,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.0, 1.0],
+      "value_variance": [0.0, 0.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.05,
@@ -916,6 +937,23 @@
         "value": 1
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [0.25, 0.75],
+        "value": 0.3625
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.25, 0.75],
+        "value": 0.725
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.95
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -1012,6 +1050,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.42857143, 4.0],
+      "value_variance": [0.61224490, 12.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.1,
@@ -1390,6 +1432,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [0.0, 1.0, 0.0],
+        "value": 0.0
+      },
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.0
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.0
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -1470,6 +1529,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": ["Infinity", "Infinity", "Infinity"],
+      "value_variance": ["NaN", "NaN", "NaN"]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.3,
@@ -1869,6 +1932,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [0.25, 0.75, 0.00],
+        "value": 0.5
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.0
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 1.5
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -1969,6 +2049,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.0, 1.0, 1.0],
+      "value_variance": [0.0, 0.0, 0.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.25,
@@ -2352,6 +2436,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.5
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.25, 0.75, 0.00],
+        "value": 0.5625
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.2, 0.2, 0.6],
+        "value": 0.6
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -2432,6 +2533,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": ["Infinity", 2.0, 2.0],
+      "value_variance": ["NaN", 2.0, 2.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.1,
@@ -2950,6 +3055,23 @@
         "value": 2
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [0.0, 0.0, 1.0],
+        "value": 0.45
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.92
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.8
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 2,
@@ -3052,6 +3174,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [2.5, 1.42857143, 2.0],
+      "value_variance": [3.75, 0.61224490, 2.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.1,
@@ -3540,6 +3666,23 @@
         "value": 5
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": [0.1, 0.8, 0.1],
+        "value": 0.75
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 1.0
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.75
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": [0, 2],
@@ -3640,6 +3783,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [2.0, 2.0, 2.0],
+      "value_variance": [2.0, 2.0, 2.0]
+    },
     "stationary_perturbation_bound_data": [
        {
         "epsilon": 0.4,
@@ -4147,6 +4294,23 @@
         "value": 5
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [1.0, 0.0, 0.0],
+        "value": 0.375
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.0, 1.0, 0.0],
+        "value": 1.5
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.9375
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 1,
@@ -4249,6 +4413,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [2.0, 1.0, 2.0],
+      "value_variance": [2.0, 0.0, 2.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.15,
@@ -4638,6 +4806,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.66666667
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.75
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.66666667
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -4718,6 +4903,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": ["Infinity", 1.0, 1.0, "Infinity"],
+      "value_variance": ["NaN", 0.0, 0.0, "NaN"]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.6,
@@ -5241,6 +5430,23 @@
         "value": 1
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.88333333
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.25, 0.75, 0.00, 0.00],
+        "value": 1.05
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.88333333
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -5350,6 +5556,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [3.33333333, 1.05263158, 2.00000000, 1.11111111],
+      "value_variance": [7.77777778, 0.05540166, 2.00000000, 0.12345679]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.01,
@@ -5875,6 +6085,23 @@
         "value": 4
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": [0.0, 1.0, 0.0, 0.0, 0.0],
+        "value": 0.7
+      },
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 1.125
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.0, 0.2, 0.0, 0.7, 0.1],
+        "value": 1.1875
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -5986,6 +6213,10 @@
         ]
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.0, 1.0, 1.0, 1.0, 2.0],
+      "value_variance": [0.0, 0.0, 0.0, 0.0, 2.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.2,
@@ -6388,6 +6619,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.8
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.9424
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.8
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -6468,6 +6716,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": ["Infinity", "Infinity", 1.0, 1.0, 1.0, 1.0],
+      "value_variance": ["NaN", "NaN", 0.0, 0.0, 0.0, 0.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.01,
@@ -6870,6 +7122,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bp",
+        "initial_distribution": null,
+        "value": 0.8
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.1, 0.0, 0.8, 0.0, 0.0, 0.1],
+        "value": 1.08
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.9424
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 2,
@@ -6950,6 +7219,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": ["Infinity", "Infinity", 1.0, 1.0, 1.0, 1.0],
+      "value_variance": ["NaN", "NaN", 0.0, 0.0, 0.0, 0.0]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.25,
@@ -7378,6 +7651,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": null,
+        "value": 0.22
+      },
+      {
+        "method": "bp",
+        "initial_distribution": [0.2, 0.2, 0.0, 0.3, 0.2, 0.1],
+        "value": 0.984
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.99
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 0,
@@ -7458,6 +7748,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.17647059, 1.17647059, 1.17647059, 1.25000000, 1.25000000, 1.25000000],
+      "value_variance": [0.20761246, 0.20761246, 0.20761246, 0.31250000, 0.31250000, 0.31250000]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.1,
@@ -7992,6 +8286,23 @@
         "value": null
       }
     ],
+    "mobility_index_data": [
+      {
+        "method": "bd",
+        "initial_distribution": null,
+        "value": 0.17833333
+      },
+      {
+        "method": "sd",
+        "initial_distribution": null,
+        "value": 0.99999999
+      },
+      {
+        "method": "st",
+        "initial_distribution": null,
+        "value": 0.97
+      }
+    ],
     "reaction_rate_data": [
       {
         "states1": 1,
@@ -8072,6 +8383,10 @@
         "value": null
       }
     ],
+    "sojourn_times": {
+      "value_mean": [1.12359551, 1.12359551, 1.12359551, 1.12359551, 1.12359551, 1.12359551, 1.11111111, 1.11111111, 1.11111111, 1.11111111, 1.11111111, 1.11111111, 1.11111111],
+      "value_variance": [0.13887135, 0.13887135, 0.13887135, 0.13887135, 0.13887135, 0.13887135, 0.12345679, 0.12345679, 0.12345679, 0.12345679, 0.12345679, 0.12345679, 0.12345679]
+    },
     "stationary_perturbation_bound_data": [
       {
         "epsilon": 0.1,

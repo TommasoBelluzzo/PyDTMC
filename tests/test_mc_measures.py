@@ -569,6 +569,16 @@ def test_mixing_time_from(p, initial_distribution, jump, cutoff, value):
     assert actual == expected
 
 
+def test_mobility_index(p, method, initial_distribution, value):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.mobility_index(method, initial_distribution)
+    expected = value
+
+    assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
 def test_reaction_rate(p, states1, states2, value):
 
     mc = _MarkovChain(p)
@@ -737,6 +747,38 @@ def test_sensitivity_small_escape_probability():
         expected = -1 * (_np.array([[1.0, -1.0], [1.0, -1.0]]) / (8.0 * epsilon))
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'State: 2, Epsilon: {epsilon}')
+
+
+def test_sojourn_times(p, value_mean, value_variance):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.sojourn_times('mean')
+    expected = _np.array(value_mean)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = mc.sojourn_times('variance')
+    expected = _np.array(value_variance)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
+
+
+def test_sojourn_times_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
+
+        actual = mc.sojourn_times('mean')
+        expected = _np.array([1.0 / epsilon, _np.inf])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        actual = mc.sojourn_times('variance')
+        expected = _np.array([(1.0 - epsilon) / epsilon**2.0, _np.nan])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, equal_nan=True, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_stationary_perturbation_bound(p, epsilon, value):
