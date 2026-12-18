@@ -58,8 +58,8 @@ The partition is:
 | The goal is to follow whether the machine is normal or degraded without tracking its specific operating mode.
 | However, combining states does not always produce another valid Markov chain.
 
-Lumpability
------------
+Lumping
+-------
 
 | A partition is **lumpable** when all states in the same group have identical probabilities of moving to each destination group.
 | This ensures that the next group's probabilities depend only on the current group, not on the particular state inside it.
@@ -79,9 +79,6 @@ The reduced transition matrix is:
 
 Its rows and columns represent ``Normal`` and ``Degraded``, in that order.
 
-Lumping
--------
-
 The ``lump`` method constructs the reduced Markov chain from the partition:
 
 .. code-block:: python
@@ -99,9 +96,6 @@ The ``lump`` method constructs the reduced Markov chain from the partition:
 | The resulting chain has two states, one for each group in the partition.
 | Its transition probabilities agree with the reduced matrix above.
 | Unlike spectral aggregation, valid lumping preserves the probabilities of transitions between groups within numerical tolerance.
-
-Long-Term Behavior
-------------------
 
 | The reduced chain also describes the long-run proportions of time spent in normal and degraded conditions.
 | Its stationary distribution is:
@@ -130,10 +124,43 @@ PyDTMC can construct a two-state spectral aggregation as follows:
 
 .. code-block:: python
 
-   approximate = mc.spectral_aggregation(2)
+   mc_spectral_aggregate = mc.spectral_aggregation(2)
 
-   print(approximate.states)
-   print(approximate.p)
+   print(mc_spectral_aggregate.states)
+   print(mc_spectral_aggregate.p)
 
 | Unlike ``lump``, spectral aggregation does not guarantee that the reduced chain reproduces every group-level transition probability exactly.
 | It is useful when a simpler description is desired even though exact lumping is unavailable or unsuitable.
+
+Metastable Aggregation
+---------------------
+
+| Some Markov chains exhibit groups of states with frequent internal transitions and infrequent transitions between them.
+| These groups are known as metastable sets and, for irreducible and reversible chains, can be identified through **Perron Cluster Cluster Analysis (PCCA)**.
+| The ``metastable_decomposition`` method returns a membership matrix and a corresponding hard partition.
+| The ``metastable_aggregation`` method constructs a reduced Markov chain that captures the dominant slow dynamics.
+
+.. code-block:: python
+
+   p = [
+       [0.80, 0.15, 0.05],
+       [0.15, 0.80, 0.05],
+       [0.05, 0.05, 0.90]
+   ]
+
+   states = ['A', 'B', 'C']
+
+   mc_reversible = MarkovChain(p, states)
+   memberships, partition = mc_reversible.metastable_decomposition(2, True)
+
+   print(memberships)
+   print(partition)
+
+   mc_metastable_aggregate = mc_reversible.metastable_aggregation(2, True)
+
+   print(mc_metastable_aggregate.states)
+   print(mc_metastable_aggregate.p)
+
+| The rows of the membership matrix correspond to the original states and the columns to the metastable sets.
+| The hard partition assigns each state to the set with the largest membership value.
+| The aggregation uses the membership matrix to construct a reduced transition matrix describing transitions between metastable sets.

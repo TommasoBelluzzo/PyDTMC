@@ -38,6 +38,7 @@ Instance Methods
       merge_with,
       metastability,
       metastable_aggregation,
+      metastable_decomposition,
       mixing_time,
       mixing_time_from,
       mobility_index,
