@@ -2624,7 +2624,7 @@ def mc_reactive_density(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_
     return rd
 
 
-def mc_reactive_flux(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int, net: bool) -> _ct.oarray:
+def mc_reactive_flux(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int, net: bool, partitions: _ct.olists_int = None) -> _ct.oarray:
 
     if not mc.is_irreducible:
         return None
@@ -2633,6 +2633,21 @@ def mc_reactive_flux(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int
     q_backward = mc_committor_probabilities(mc, 'backward', states1, states2)
 
     rf = mc.stationary_flux[0] * q_backward[:, _np.newaxis] * q_forward[_np.newaxis, :]
+
+    if partitions is not None:
+
+        indices = _np.empty(mc.size, dtype=int)
+
+        for i, partition in enumerate(partitions):
+            indices[partition] = i
+
+        partitions_length = len(partitions)
+
+        rf_coarse = _np.zeros((partitions_length, partitions_length), dtype=float)
+        _np.add.at(rf_coarse, (indices[:, _np.newaxis], indices[_np.newaxis, :]), rf)
+        _np.fill_diagonal(rf_coarse, 0.0)
+
+        rf = rf_coarse
 
     if net:
         rf = _np.maximum(rf - _np.transpose(rf), 0.0)

@@ -38,6 +38,7 @@ __all__ = [
     'validate_partition',
     'validate_pattern_probabilities',
     'validate_random_distribution',
+    'validate_reactive_flux_partition',
     'validate_rewards',
     'validate_sequence',
     'validate_sequences',
@@ -1015,6 +1016,43 @@ def validate_random_distribution(value: _ct.tany, rng: _ct.trand, accepted_value
         return value
 
     raise TypeError('The "@arg@" parameter must be either a callable object or the name of a callable object.')
+
+
+def validate_reactive_flux_partition(value: _ct.tany, labels: _ct.tlist_str, states1: _ct.tlist_int, states2: _ct.tlist_int) -> _ct.tlists_int:
+
+    if not _u.is_list(value):
+        raise ValueError('The "@arg@" parameter must be a list.')
+
+    labels_length = len(labels)
+
+    if not (2 <= len(value) <= labels_length):
+        raise ValueError(f'The "@arg@" parameter must contain a number of elements between 2 and {labels_length:d}.')
+
+    if not all(_u.is_list(partition) and len(partition) > 0 for partition in value):
+        raise ValueError('The "@arg@" parameter must contain only non-empty lists.')
+
+    partitions_flat = _validate_labels(list(_it.chain.from_iterable(value)), labels)
+
+    if (len(partitions_flat) != labels_length) or (len(set(partitions_flat)) != labels_length):
+        raise ValueError('The "@arg@" parameter subelements must be unique and include all the existing labels.')
+
+    source, target = set(states1), set(states2)
+    result = []
+    offset = 0
+
+    for partition in value:
+
+        extension = offset + len(partition)
+        group = partitions_flat[offset:extension]
+        group_set = set(group)
+
+        if (group_set & source and not group_set <= source) or (group_set & target and not group_set <= target):
+            raise ValueError('The "@arg@" parameter must not mix source, target and intermediate states within the same partition.')
+
+        result.append(group)
+        offset = extension
+
+    return result
 
 
 def validate_rewards(value: _ct.tany, size: int) -> _ct.tarray:

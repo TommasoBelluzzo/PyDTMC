@@ -2614,7 +2614,7 @@ class MarkovChain(_bc.Model):
         return _a.mc_reactive_density(self, states1, states2)
 
     @_dc.object_mark(aliases=['rf'])
-    def reactive_flux(self, net: bool, states1: _ct.tstates, states2: _ct.tstates) -> _ct.oarray:
+    def reactive_flux(self, net: bool, states1: _ct.tstates, states2: _ct.tstates, partitions: _ct.opart = None) -> _ct.oarray:
 
         r"""
         | The method computes the reactive flux between two disjoint subsets of the state space:
@@ -2627,6 +2627,7 @@ class MarkovChain(_bc.Model):
         | **Notes:**
 
         - The reactive flux represents the stationary probability flow along reactive trajectories from the first subset to the second.
+        - If partitions are provided, the gross reactive flux is aggregated between distinct partitions, excluding internal fluxes.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rf**.
 
@@ -2634,9 +2635,10 @@ class MarkovChain(_bc.Model):
 
         - The formulation is described in `Extending Transition Path Theory: Periodically Driven and Finite-Time Dynamics (Helfmann et al., 2020) <https://doi.org/10.1007/s00332-020-09652-7>`_.
 
-        :param net: whether to compute the net reactive flux.
+        :param net: a boolean indicating whether to compute the net reactive flux.
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
+        :param partitions: the partitions of the state space used to coarse-grain the reactive flux.
         :raises ValidationError: if any input argument is not compliant.
         """
 
@@ -2646,6 +2648,9 @@ class MarkovChain(_bc.Model):
             states1 = _v.validate_labels_current(states1, self.__states, True)
             states2 = _v.validate_labels_current(states2, self.__states, True)
 
+            if partitions is not None:
+                partitions = _v.validate_reactive_flux_partition(partitions, self.__states, states1, states2)
+
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
@@ -2654,7 +2659,7 @@ class MarkovChain(_bc.Model):
         if len(intersection) > 0:  # pragma: no cover
             raise _ValidationError(f'The subset of states must be disjoint. An intersection has been detected: {", ".join([str(i) for i in intersection])}.')
 
-        return _a.mc_reactive_flux(self, states1, states2, net)
+        return _a.mc_reactive_flux(self, states1, states2, net, partitions)
 
     @_dc.object_mark(aliases=['rp'])
     def reactive_paths(self, states1: _ct.tstates, states2: _ct.tstates, maximum_paths: int = 10, output_indices: bool = False) -> _ct.orpaths:

@@ -62,6 +62,7 @@ from pydtmc._validation import (
     validate_partition as _validate_partitions,
     validate_pattern_probabilities as _validate_pattern_probabilities,
     validate_random_distribution as _validate_random_distribution,
+    validate_reactive_flux_partition as _validate_reactive_flux_partition,
     validate_rewards as _validate_rewards,
     validate_sequence as _validate_sequence,
     validate_sequences as _validate_sequences,
@@ -563,6 +564,17 @@ def test_validate_random_distribution(value, accepted_values, is_valid):
     else:
         with _pt.raises(Exception):
             _validate_random_distribution(value, _npr.RandomState(0), accepted_values)  # pylint: disable=no-member
+
+
+def test_validate_reactive_flux_partition(value, labels, states1, states2, is_valid):
+
+    if is_valid:
+        result = _validate_reactive_flux_partition(value, labels, states1, states2)
+        expected = [[labels.index(state) if isinstance(state, str) else state for state in partition] for partition in value]
+        assert result == expected
+    else:
+        with _pt.raises(Exception):
+            _validate_reactive_flux_partition(value, labels, states1, states2)
 
 
 def test_validate_rewards(value, size, is_valid):

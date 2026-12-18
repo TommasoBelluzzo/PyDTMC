@@ -606,11 +606,11 @@ def test_reactive_density(p, states1, states2, value):
         assert actual == expected
 
 
-def test_reactive_flux(p, net, states1, states2, value):
+def test_reactive_flux(p, net, states1, states2, partitions, value):
 
     mc = _MarkovChain(p)
 
-    actual = mc.reactive_flux(net, states1, states2)
+    actual = mc.reactive_flux(net, states1, states2, partitions)
     expected = value
 
     if (actual is not None) and (expected is not None):
@@ -618,6 +618,63 @@ def test_reactive_flux(p, net, states1, states2, value):
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
+
+    if (partitions is not None) and (actual is not None):
+
+        actual_sub = _np.diag(actual)
+        expected = _np.zeros(len(partitions), dtype=float)
+
+        _npt.assert_array_equal(actual_sub, expected)
+
+        source_states = states1 if isinstance(states1, list) else [states1]
+        source_states = {mc.states.index(state) if isinstance(state, str) else state for state in source_states}
+        source_partitions = [i for i, partition in enumerate(partitions) if all((mc.states.index(state) if isinstance(state, str) else state) in source_states for state in partition)]
+
+        actual_sub = _np.sum(actual[source_partitions, :])
+        expected = mc.reaction_rate(states1, states2)
+
+        _npt.assert_allclose(actual_sub, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_reactive_flux_coarse_graining_cancellation():
+
+    mc = _MarkovChain([
+        [0.75, 0.25, 0.00, 0.00, 0.00],
+        [0.25, 0.50, 0.25, 0.00, 0.00],
+        [0.00, 0.25, 0.50, 0.25, 0.00],
+        [0.00, 0.00, 0.25, 0.50, 0.25],
+        [0.00, 0.00, 0.00, 0.25, 0.75]
+    ])
+
+    partitions = [[0], [1, 3], [2], [4]]
+    singletons = [[i] for i in range(mc.size)]
+
+    actual = mc.reactive_flux(False, 0, 4, partitions)
+    expected = [
+        [0.0000, 0.0125, 0.0000, 0.0000],
+        [0.0000, 0.0000, 0.0250, 0.0125],
+        [0.0000, 0.0250, 0.0000, 0.0000],
+        [0.0000, 0.0000, 0.0000, 0.0000]
+    ]
+
+    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
+
+    actual = mc.reactive_flux(True, 0, 4, partitions)
+    expected = [
+        [0.0000, 0.0125, 0.0000, 0.0000],
+        [0.0000, 0.0000, 0.0000, 0.0125],
+        [0.0000, 0.0000, 0.0000, 0.0000],
+        [0.0000, 0.0000, 0.0000, 0.0000]
+    ]
+
+    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
+
+    actual = mc.reactive_flux(False, 0, 4, singletons)
+
+    expected = mc.reactive_flux(False, 0, 4)
+    _np.fill_diagonal(expected, 0.0)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
 
 
 def test_reactive_paths(p, states1, states2, maximum_paths, output_indices, value):
