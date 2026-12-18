@@ -423,11 +423,10 @@ def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool
 
         return output
 
-    size = p.shape[0]
-
     if (not _np.all(_np.isfinite(pi))) or _np.any(pi <= 0.0):  # pragma: no cover
         raise ValueError('The stationary distribution contains non-finite or non-positive probabilities.')
 
+    size = p.shape[0]
     root = _np.sqrt(pi)
 
     sym = (root[:, _np.newaxis] * p) / root[_np.newaxis, :]

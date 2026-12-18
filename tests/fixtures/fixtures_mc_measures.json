@@ -319,6 +319,22 @@
         "value": 0.0
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.25,
@@ -921,6 +937,22 @@
         "value": 0.75
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.1,
@@ -1436,6 +1468,22 @@
         "value": null
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.25,
@@ -1943,6 +1991,22 @@
       {
         "states": [0, 1],
         "value": 0.5
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -2459,6 +2523,22 @@
       {
         "states": [0, 1],
         "value": null
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -3079,6 +3159,22 @@
       {
         "states": [0, 1],
         "value": 0.76086957
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -3707,6 +3803,30 @@
       {
         "states": [1, 2],
         "value": 0.83333333
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": [
+          [1, 0],
+          [1, 0],
+          [0, 1]
+        ],
+        "partition": [["1", "2"], ["3"]],
+        "ties": [1]
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": [
+          [1.0000000000, 0.0000000000],
+          [0.5000000000, 0.5000000000],
+          [0.0000000000, 1.0000000000]
+        ],
+        "partition": [["1", "2"], ["3"]],
+        "ties": [1]
       }
     ],
     "mixing_time_data": [
@@ -4350,6 +4470,30 @@
         "value": 0.66666667
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": [
+          [1, 0],
+          [1, 0],
+          [0, 1]
+        ],
+        "partition": [["1", "2"], ["3"]],
+        "ties": [1]
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": [
+          [1.0000000000, 0.0000000000],
+          [0.5000000000, 0.5000000000],
+          [0.0000000000, 1.0000000000]
+        ],
+        "partition": [["1", "2"], ["3"]],
+        "ties": [1]
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.1,
@@ -4877,6 +5021,22 @@
       {
         "states": [0, 1],
         "value": null
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -5502,6 +5662,22 @@
       {
         "states": [0, 1],
         "value": 0.81818182
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -6168,6 +6344,22 @@
         "value": 0.33333333
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.05,
@@ -6727,6 +6919,22 @@
         "value": null
       }
     ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      }
+    ],
     "mixing_time_data": [
       {
         "cutoff": 0.25,
@@ -7237,6 +7445,22 @@
       {
         "states": [0, 1],
         "value": null
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -7775,6 +7999,22 @@
       {
         "states": [0, 1, 2],
         "value": null
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [
@@ -8419,6 +8659,22 @@
       {
         "states": [2, 5],
         "value": null
+      }
+    ],
+    "metastable_decomposition_data": [
+      {
+        "s": 2,
+        "robust": false,
+        "memberships": null,
+        "partition": null,
+        "ties": []
+      },
+      {
+        "s": 2,
+        "robust": true,
+        "memberships": null,
+        "partition": null,
+        "ties": []
       }
     ],
     "mixing_time_data": [

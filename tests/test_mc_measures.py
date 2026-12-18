@@ -8,6 +8,7 @@
 # Standard
 
 import ast as _ast
+from unittest import mock as _mock
 
 # Libraries
 
@@ -20,7 +21,12 @@ import scipy.special as _spc
 # Internal
 
 from pydtmc import (
-    MarkovChain as _MarkovChain
+    MarkovChain as _MarkovChain,
+    ValidationError as _ValidationError
+)
+
+from tests.utilities import (
+    assert_stochastic_matrix as _assert_stochastic_matrix
 )
 
 
@@ -547,6 +553,67 @@ def test_metastability(p, states, value):
         assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
+
+
+def test_metastable_decomposition(p, s, robust, memberships, partition, ties):
+
+    mc = _MarkovChain(p)
+
+    if mc.size == 2:
+
+        with _pt.raises(_ValidationError):
+            mc.metastable_decomposition(s, robust)
+
+    elif memberships is None:
+
+        assert partition is None
+        assert mc.metastable_decomposition(s, robust) is None
+
+    else:
+
+        actual_memberships, actual_partition = mc.metastable_decomposition(s, robust)
+        expected_memberships = _np.array(memberships)
+
+        assert actual_memberships.shape == (mc.size, s)
+        # The hard assignment of an exactly tied state may depend on numerical roundoff.
+        rows = [i for i in range(mc.size) if robust or i not in ties]
+        _npt.assert_allclose(actual_memberships[rows], expected_memberships[rows], rtol=1e-5, atol=1e-6)
+        _assert_stochastic_matrix(actual_memberships)
+
+        tied_states = {mc.states[i] for i in ties}
+        actual_blocks = [[state for state in block if state not in tied_states] for block in actual_partition]
+        expected_blocks = [[state for state in block if state not in tied_states] for block in partition]
+        assert actual_blocks == expected_blocks
+        assert len(actual_partition) == s
+        assert all(len(block) > 0 for block in actual_partition)
+        assert sorted(state for block in actual_partition for state in block) == sorted(mc.states)
+
+        groups = _np.argmax(actual_memberships, axis=1)
+        expected_partition = [[mc.states[i] for i in _np.flatnonzero(groups == k)] for k in range(s)]
+        assert actual_partition == expected_partition
+
+        if not robust:
+            _npt.assert_array_equal(actual_memberships, _np.eye(s)[groups])
+
+        mc_aggregated = mc.metastable_aggregation(s, robust)
+        assert mc_aggregated.states == [','.join(block) for block in actual_partition]
+
+        pi = mc.pi[0]
+        masses = pi @ actual_memberships
+        expected = actual_memberships.T @ _np.diag(pi) @ mc.p @ actual_memberships / masses[:, _np.newaxis]
+
+        _npt.assert_allclose(mc_aggregated.p, expected, rtol=1e-5, atol=1e-8)
+        _npt.assert_allclose(mc_aggregated.pi[0], masses, rtol=1e-5, atol=1e-8)
+
+
+def test_metastable_decomposition_degenerate():
+
+    mc = _MarkovChain(_np.full((3, 3), 1.0 / 3.0))
+
+    for robust in [False, True]:
+
+        with _pt.raises(ValueError, match='degenerate eigenspace'):
+            mc.metastable_decomposition(2, robust)
 
 
 def test_mixing_time(p, cutoff, value):

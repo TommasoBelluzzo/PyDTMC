@@ -784,7 +784,7 @@ class MarkovChain(_bc.Model):
         """
 
         partitions = _n.find_lumping_partitions(self.__p)
-        partitions = [[[self.__states[index] for index in group] for group in partition] for partition in partitions]
+        partitions = [[list(map(self.__states.__getitem__, block)) for block in partition] for partition in partitions]
 
         return partitions
 
@@ -2255,14 +2255,50 @@ class MarkovChain(_bc.Model):
         return m
 
     @_dc.object_mark(instance_generator=True)
-    def metastable_aggregation(self, s: int, robust: bool = True) -> _ct.tmc:
+    def metastable_aggregation(self, s: int, robust: bool) -> _ct.tmc:
 
         r"""
         | The method attempts to aggregate the Markov chain into a reduced Markov chain with the given number of states, using Perron Cluster Cluster Analysis (PCCA).
 
         | **Notes:**
 
+        - The aggregation is based on the memberships and partition returned by **metastable_decomposition**.
         - PCCA+ uses fuzzy memberships, whereas standard PCCA uses a hard partition.
+
+        :param s: the number of states of the reduced Markov chain.
+        :param robust: a boolean indicating whether to use PCCA+ instead of standard PCCA.
+        :raises ValidationError: if any input argument is not compliant.
+        :raises ValueError: if the Markov chain is not both **irreducible** and **reversible**, or the aggregation cannot be computed.
+        """
+
+        decomposition = self.metastable_decomposition(s, robust)
+
+        if decomposition is None:
+
+            if not self.is_irreducible:
+                raise ValueError('The Markov chain is not irreducible.')
+
+            raise ValueError('The Markov chain is not reversible.')
+
+        memberships, partition = decomposition
+        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.pi[0], self.is_irreducible, self.is_reversible, memberships, partition)
+        mc = MarkovChain(p_out, states_out)
+
+        return mc
+
+    def metastable_decomposition(self, s: int, robust: bool) -> _ct.omc_msdec_str:
+
+        r"""
+        | The method attempts to decompose the state space of the Markov chain into the given number of metastable sets using Perron Cluster Cluster Analysis (PCCA).
+        | It returns the membership matrix and the corresponding hard partition of the state space.
+
+
+        | **Notes:**
+
+        - The membership matrix has one row per state and one column per partition block; values are non-negative and each row sums to 1.
+        - PCCA+ uses fuzzy memberships, whereas standard PCCA uses binary memberships.
+        - Each state is assigned to the block corresponding to its largest membership.
+        - If the Markov chain is not both **irreducible** and **reversible**, then :py:obj:`None` is returned.
 
         | **References:**
 
@@ -2270,10 +2306,10 @@ class MarkovChain(_bc.Model):
         - The PCCA+ approach is based on `Robust Perron Cluster Analysis in Conformation Dynamics (Deuflhard & Weber, 2005) <https://doi.org/10.1016/j.laa.2004.10.026>`_.
         - The PCCA+ approach and its applications are further discussed in `Fuzzy Spectral Clustering by PCCA+: Application to Markov State Models and Data Classification (Röblitz & Weber, 2013) <https://doi.org/10.1007/s11634-013-0134-6>`_.
 
-        :param s: the number of states of the reduced Markov chain.
+        :param s: the number of metastable sets.
         :param robust: a boolean indicating whether to use PCCA+ instead of standard PCCA.
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the Markov chain has only 2 states, is not both **irreducible** and **reversible**, or the aggregation cannot be computed.
+        :raises ValueError: if the decomposition cannot be computed.
         """
 
         try:
@@ -2284,10 +2320,13 @@ class MarkovChain(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.__states, self.is_irreducible, self.is_reversible, s, robust)
-        mc = MarkovChain(p_out, states_out)
+        if (not self.is_irreducible) or (not self.is_reversible):
+            return None
 
-        return mc
+        memberships, partition = _n.metastable_decomposition(self.__p, self.pi[0], s, robust)
+        partition = [list(map(self.__states.__getitem__, block)) for block in partition]
+
+        return memberships, partition
 
     @_dc.object_mark(aliases=['mt'])
     def mixing_time(self, cutoff: float = 1.0 / (2.0 * _np.exp(1.0)), maximum_iterations: int = 100) -> _ct.oint:
@@ -4505,7 +4544,7 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def population_genetics_model(model: str, n: int, s: float = 0.0, u: float = 1.0e-9, v: float = 1.0e-9, states: _ct.olist_str = None) -> _ct.tmc:
+    def population_genetics_model(model: str, n: int, s: float = 0.0, u: float = 1e-9, v: float = 1e-9, states: _ct.olist_str = None) -> _ct.tmc:
 
         r"""
         | The method generates a population genetics Markov chain according to the specified model.
