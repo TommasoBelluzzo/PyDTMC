@@ -85,6 +85,7 @@ __all__ = [
     'thmm_sym_x', 'ohmm_sym_x',
     'tmc_gen', 'omc_gen',
     'tmc_gen_x', 'omc_gen_x',
+    'tmc_msdec', 'omc_msdec',
     'tobs', 'oobs',
     'tobsv', 'oobsv',
     'tpart', 'opart',
@@ -370,6 +371,9 @@ omc_gen = _tp.Optional[tmc_gen]
 
 tmc_gen_x = _tp.Tuple[tarray, tlist_str]
 omc_gen_x = _tp.Optional[tmc_gen_x]
+
+tmc_msdec = _tp.Tuple[tarray, tlists_str]
+omc_msdec = _tp.Optional[tmc_msdec]
 
 tobs = _tp.Union[str, tmat]
 oobs = _tp.Optional[tobs]
