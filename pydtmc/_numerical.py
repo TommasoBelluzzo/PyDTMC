@@ -22,6 +22,7 @@ __all__ = [
     'kullback_leibler_divergence',
     'logsumexp',
     'matrix_geometric_sum',
+    'metastable_decomposition',
     'mutual_information',
     'normalize_matrix',
     'randomized_quantile_residuals',
@@ -46,6 +47,8 @@ import math as _mt
 import networkx as _nx
 import numpy as _np
 import numpy.linalg as _npl
+import scipy.linalg as _spl
+import scipy.optimize as _spo
 import scipy.special as _spc
 
 
@@ -376,6 +379,188 @@ def is_stochastically_monotone(m: _ct.tarray) -> bool:
     result = bool(_np.all((upper >= lower) | _np.isclose(upper, lower, rtol=_c.FTOL, atol=0.0)))
 
     return result
+
+
+def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool) -> tuple[_ct.tarray, _ct.tlists_int]:
+
+    def _memberships(m_flat, m_x, m_s):
+
+        return _np.dot(m_x, _np.reshape(m_flat, (m_s, m_s)))
+
+    def _objective(o_flat, o_x, o_pi, o_s):
+
+        o_chi = _memberships(o_flat, o_x, o_s)
+        o_masses = _np.dot(o_pi, o_chi)
+
+        if (not _np.all(_np.isfinite(o_masses))) or _np.any(o_masses <= 0.0):  # pragma: no cover
+            return 1e6
+
+        o_weighted = (o_pi[:, _np.newaxis] * o_chi) / o_masses[_np.newaxis, :]
+        o_ratios = o_weighted * o_chi
+
+        output = -_np.sum(o_ratios)
+
+        return output
+
+    def _jacobian(j_flat, j_x, j_pi, j_s):
+
+        j_chi = _memberships(j_flat, j_x, j_s)
+        j_masses = _np.dot(j_pi, j_chi)
+
+        if (not _np.all(_np.isfinite(j_masses))) or _np.any(j_masses <= 0.0):  # pragma: no cover
+            return _np.zeros(j_s * j_s, dtype=float)
+
+        j_masses_row = j_masses[_np.newaxis, :]
+        j_weighted = (j_pi[:, _np.newaxis] * j_chi) / j_masses_row
+        j_ratios = _np.sum(j_weighted * j_chi, axis=0)
+
+        j_term1 = 2.0 * j_weighted
+        j_term2 = (j_pi[:, _np.newaxis] * j_ratios[_np.newaxis, :]) / j_masses_row
+
+        j_dchi = j_term2 - j_term1
+
+        output = _np.ravel(_np.dot(_np.transpose(j_x), j_dchi))
+
+        return output
+
+    size = p.shape[0]
+
+    if (not _np.all(_np.isfinite(pi))) or _np.any(pi <= 0.0):  # pragma: no cover
+        raise ValueError('The stationary distribution contains non-finite or non-positive probabilities.')
+
+    root = _np.sqrt(pi)
+
+    sym = (root[:, _np.newaxis] * p) / root[_np.newaxis, :]
+    evalues, evectors = _spl.eigh(0.5 * (sym + _np.transpose(sym)))
+
+    x = evectors[:, _np.arange(size - 1, size - s - 1, -1)] / root[:, _np.newaxis]
+    x[:, 0] = 1.0
+
+    if _np.abs(evalues[size - s] - evalues[size - s - 1]) < 1e-10:  # pragma: no cover
+        raise ValueError('The requested dimension splits a degenerate eigenspace.')
+
+    s = x.shape[1]
+    coordinates = x[:, 1:]
+    center = _np.mean(coordinates, axis=0)
+    scale = max(1.0, float(_npl.norm(coordinates, ord=2)))
+
+    vertices = [_np.argmax(_np.sum((coordinates - center)**2.0, axis=1))]
+
+    for _ in range(1, s):
+
+        v = len(vertices)
+
+        differences = coordinates - coordinates[vertices[0]]
+        directions = differences[_np.asarray(vertices[1:], dtype=int)]
+
+        if v == 1:
+            residuals = differences
+        else:
+
+            _, singular, right = _npl.svd(directions, full_matrices=False)
+            rank = _np.sum(singular > (1e-12 * scale))
+
+            if rank != (v - 1):  # pragma: no cover
+                raise ValueError('The metastable simplex is rank deficient.')
+
+            residuals = differences - _np.dot(_np.dot(differences, _np.transpose(right[:rank])), right[:rank])
+
+        distances = _np.sum(residuals**2.0, axis=1)
+        distances[vertices] = -1.0
+        candidate = _np.argmax(distances)
+
+        if distances[candidate] <= (1e-12 * scale)**2.0:  # pragma: no cover
+            raise ValueError('The requested number of simplex vertices could not be identified.')
+
+        vertices.append(candidate)
+
+    if _npl.cond(x[vertices, :]) > 1e12:  # pragma: no cover
+        raise ValueError('The metastable simplex is ill-conditioned.')
+
+    transform = _spl.solve(x[vertices, :], _np.eye(s), assume_a='gen')
+
+    if not robust:
+
+        coordinates = _np.dot(x, transform)
+
+        if not _np.all(_np.isfinite(coordinates)):  # pragma: no cover
+            raise ValueError('Non-finite metastable coordinates have been detected.')
+
+        groups = _np.argmax(coordinates, axis=1)
+        memberships = _np.eye(s)[groups]
+
+    else:
+
+        uniform = _np.zeros_like(transform)
+        uniform[0, :] = 1.0 / s
+
+        minimum = _np.min(_np.dot(x, transform))
+
+        if minimum < 0.0:
+            factor = min(1.0, ((1.0 / s) - 1e-8) / ((1.0 / s) - minimum))
+            transform = factor * transform + (1.0 - factor) * uniform
+
+        x0 = _np.ravel(transform)
+
+        equation = _np.kron(_np.eye(s), _np.ones((1, s)))
+        inequality = _np.kron(x, _np.eye(s))
+
+        target = _np.zeros(s)
+        target[0] = 1.0
+
+        constraints = (
+            _spo.LinearConstraint(equation, target, target),
+            _spo.LinearConstraint(inequality, 0.0, _np.inf)
+        )
+
+        # noinspection PyTypeChecker
+        result = _spo.minimize(
+            _objective, x0,
+            args=(x, pi, s),
+            jac=_jacobian,
+            constraints=constraints,
+            method='SLSQP',
+            options={'ftol': 1e-12, 'maxiter': 1000, 'disp': False}
+        )
+
+        memberships = _memberships(result.x, x, s)
+
+        if not result.success:  # pragma: no cover
+            raise ValueError('The PCCA+ membership optimization did not converge.')
+
+        if (not _np.all(_np.isfinite(memberships))) or (_np.min(memberships) < -_c.ETOL) or (not _np.allclose(_np.sum(memberships, axis=1), 1.0, atol=0.0, rtol=_c.ETOL)):  # pragma: no cover
+            raise ValueError('The PCCA+ membership optimization did not converge.')
+
+        memberships = _np.maximum(memberships, 0.0)
+        memberships = normalize_matrix(memberships)
+
+    if (not _np.all(_np.isfinite(memberships))) or (_np.min(memberships) < 0.0):  # pragma: no cover
+        raise ValueError('Non-finite or negative membership values have been detected.')
+
+    if not _np.allclose(_np.sum(memberships, axis=1), 1.0, atol=0.0, rtol=_c.FTOL):  # pragma: no cover
+        raise ValueError('The membership matrix is not row-stochastic.')
+
+    masses = _np.dot(pi, memberships)
+
+    if (not _np.all(_np.isfinite(masses))) or _np.any(masses <= 0.0):  # pragma: no cover
+        raise ValueError('At least one macrostate has non-finite or non-positive stationary probability mass.')
+
+    groups = _np.argmax(memberships, axis=1)
+    s = memberships.shape[1]
+
+    if len(_np.unique(groups)) != s:  # pragma: no cover
+        raise ValueError('A metastable macrostate has no assigned microstates.')
+
+    order = sorted(range(s), key=lambda k: int(_np.flatnonzero(groups == k)[0]))
+    memberships = memberships[:, order]
+    groups = _np.argmax(memberships, axis=1)
+
+    partition = [_np.flatnonzero(groups == k).tolist() for k in range(s)]
+
+    if any(len(block) == 0 for block in partition):  # pragma: no cover
+        raise ValueError('A metastable macrostate has no assigned microstates.')
+
+    return memberships, partition
 
 
 def randomized_quantile_residuals(probabilities_log: _ct.tarray, observations: _ct.tlist_int, rng: _ct.trand) -> _ct.tarray:
