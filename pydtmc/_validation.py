@@ -908,7 +908,7 @@ def validate_partition(value: _ct.tany, labels: _ct.tlist_str, strict: bool) -> 
     labels_length = len(labels)
     blocks_maximum = labels_length - 1 if strict else labels_length
 
-    if not (2 <= len(value) <= blocks_maximum):
+    if not 2 <= len(value) <= blocks_maximum:
         raise ValueError(f'The "@arg@" parameter must contain a number of elements between 2 and {blocks_maximum:d}.')
 
     if not all(_u.is_list(block) and len(block) > 0 for block in value):

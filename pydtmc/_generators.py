@@ -74,7 +74,6 @@ import math as _mt
 import numpy as _np
 import numpy.linalg as _npl
 import scipy.integrate as _spi
-import scipy.linalg as _spl
 import scipy.optimize as _spo
 import scipy.special as _spc
 import scipy.stats as _sps
@@ -950,7 +949,7 @@ def mc_lump(p: _ct.tarray, states: _ct.tlist_str, partition: _ct.tlists_int) -> 
 
     p_lump = _np.dot(k, aggregated)
 
-    states_final = [','.join(list(map(states.__getitem__, block))) for block in partition]
+    states_final = [','.join(map(states.__getitem__, block)) for block in partition]
 
     return p_lump, states_final
 
@@ -963,191 +962,24 @@ def mc_merge(p1: _ct.tarray, p2: _ct.tarray, gamma: float) -> _ct.tmc_gen_x:
     return p, states
 
 
-def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, is_irreducible: bool, is_reversible: bool, s: int, robust: bool) -> _ct.tmc_gen_x:  # pylint: disable=too-many-return-statements
-
-    def _memberships(m_flat, m_x, m_s):
-
-        return _np.dot(m_x, _np.reshape(m_flat, (m_s, m_s)))
-
-    def _objective(o_flat, o_x, o_pi, o_s):
-
-        o_chi = _memberships(o_flat, o_x, o_s)
-        o_masses = _np.dot(o_pi, o_chi)
-
-        if _np.any(o_masses <= 0.0):  # pragma: no cover
-            return 1e6
-
-        o_weighted = o_pi[:, _np.newaxis] * o_chi**2.0
-        o_ratios = o_weighted / o_masses[_np.newaxis, :]
-
-        output = -_np.sum(o_ratios)
-
-        return output
-
-    def _jacobian(j_flat, j_x, j_pi, j_s):
-
-        j_chi = _memberships(j_flat, j_x, j_s)
-        j_masses = _np.dot(j_pi, j_chi)
-
-        if _np.any(j_masses <= 0.0):  # pragma: no cover
-            return _np.zeros(j_s * j_s)
-
-        j_squared = _np.sum(j_pi[:, _np.newaxis] * j_chi**2.0, axis=0)
-        j_masses_row = j_masses[_np.newaxis, :]
-
-        j_term1 = (2.0 * j_chi) / j_masses_row
-        j_term2 = j_squared[_np.newaxis, :] / j_masses_row**2.0
-
-        j_dchi = -j_pi[:, _np.newaxis] * (j_term1 - j_term2)
-
-        output = _np.ravel(_np.dot(_np.transpose(j_x), j_dchi))
-
-        return output
+def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, pi: _ct.tarray, s: int, robust: bool) -> _ct.tmc_gen_x:
 
     size = p.shape[0]
 
     if size == 2:  # pragma: no cover
         raise ValueError('The Markov chain defines only 2 states.')
 
-    if not is_irreducible:  # pragma: no cover
-        raise ValueError('The Markov chain is not irreducible.')
+    memberships, partition = _n.metastable_decomposition(p, pi, s, robust)
 
-    if not is_reversible:  # pragma: no cover
-        raise ValueError('The Markov chain is not reversible.')
+    weights = _np.transpose(pi[:, _np.newaxis] * memberships)
+    weights = _n.normalize_matrix(weights)
 
-    pi = _n.gth_solve(p)
-    root = _np.sqrt(pi)
+    p = _np.dot(_np.dot(weights, p), memberships)
+    p = _n.normalize_matrix(p)
 
-    sym = (root[:, _np.newaxis] * p) / root[_np.newaxis, :]
-    evalues, evectors = _spl.eigh(0.5 * (sym + _np.transpose(sym)))
+    states_final = [','.join(map(states.__getitem__, block)) for block in partition]
 
-    x = evectors[:, _np.arange(size - 1, size - s - 1, -1)] / root[:, _np.newaxis]
-    x[:, 0] = 1.0
-
-    if _np.abs(evalues[size - s] - evalues[size - s - 1]) < 1e-10:  # pragma: no cover
-        raise ValueError('The requested dimension splits a degenerate eigenspace.')
-
-    s = x.shape[1]
-    coordinates = x[:, 1:]
-    center = _np.mean(coordinates, axis=0)
-    scale = max(1.0, float(_npl.norm(coordinates, ord=2)))
-
-    vertices = [_np.argmax(_np.sum((coordinates - center)**2.0, axis=1))]
-
-    for _ in range(1, s):
-
-        v = len(vertices)
-
-        differences = coordinates - coordinates[vertices[0]]
-        directions = differences[_np.asarray(vertices[1:], dtype=int)]
-
-        if v == 1:
-            residuals = differences
-        else:
-
-            _, singular, right = _npl.svd(directions, full_matrices=False)
-            rank = _np.sum(singular > (1e-12 * scale))
-
-            if rank != (v - 1):  # pragma: no cover
-                raise ValueError('The metastable simplex is rank deficient.')
-
-            residuals = differences - _np.dot(_np.dot(differences, _np.transpose(right[:rank])), right[:rank])
-
-        distances = _np.sum(residuals**2.0, axis=1)
-        distances[vertices] = -1.0
-        candidate = _np.argmax(distances)
-
-        if distances[candidate] <= (1e-12 * scale)**2.0:  # pragma: no cover
-            raise ValueError('The requested number of simplex vertices could not be identified.')
-
-        vertices.append(candidate)
-
-    if _npl.cond(x[vertices, :]) > 1e12:  # pragma: no cover
-        raise ValueError('The metastable simplex is ill-conditioned.')
-
-    transform = _spl.solve(x[vertices, :], _np.eye(s), assume_a='gen')
-
-    if not robust:
-
-        coordinates = _np.dot(x, transform)
-        groups = _np.argmax(coordinates, axis=1)
-        chi = _np.eye(s)[groups]
-
-    else:
-
-        uniform = _np.zeros_like(transform)
-        uniform[0, :] = 1.0 / s
-
-        minimum = _np.min(_np.dot(x, transform))
-
-        if minimum < 0.0:
-            factor = min(1.0, ((1.0 / s) - 1.0e-8) / ((1.0 / s) - minimum))
-            transform = factor * transform + (1.0 - factor) * uniform
-
-        x0 = _np.ravel(transform)
-
-        equation = _np.kron(_np.eye(s), _np.ones((1, s)))
-        inequality = _np.kron(x, _np.eye(s))
-
-        target = _np.zeros(s)
-        target[0] = 1.0
-
-        constraints = (
-            _spo.LinearConstraint(equation, target, target),
-            _spo.LinearConstraint(inequality, 0.0, _np.inf)
-        )
-
-        # noinspection PyTypeChecker
-        result = _spo.minimize(
-            _objective, x0,
-            args=(x, pi, s),
-            jac=_jacobian,
-            constraints=constraints,
-            method='SLSQP',
-            options={'ftol': 1.0e-12, 'maxiter': 1000, 'disp': False}
-        )
-
-        chi = _memberships(result.x, x, s)
-
-        if (not result.success) or (not _np.all(_np.isfinite(chi))) or (_np.min(chi) < -1e-8) or (not _np.allclose(_np.sum(chi, axis=1), 1.0, atol=1.0e-8, rtol=0.0)):  # pragma: no cover
-            raise ValueError('The robust PCCA membership optimization did not converge.')
-
-        chi = _np.maximum(chi, 0.0)
-        chi /= _np.sum(chi, axis=1)[:, _np.newaxis]
-
-    groups = _np.argmax(chi, axis=1)
-    s = chi.shape[1]
-
-    if len(_np.unique(groups)) != s:  # pragma: no cover
-        raise ValueError('A metastable macrostate has no assigned microstates.')
-
-    order = sorted(range(s), key=lambda k: int(_np.flatnonzero(groups == k)[0]))
-    chi = chi[:, order]
-    groups = _np.argmax(chi, axis=1)
-
-    masses = _np.dot(pi, chi)
-
-    if _np.any(masses <= 0.0):  # pragma: no cover
-        raise ValueError('At least one macrostate has non-positive stationary probability mass.')
-
-    p = _np.dot(_np.transpose(chi), (pi[:, _np.newaxis] * p))
-    p = _np.dot(p, chi) / masses[:, _np.newaxis]
-
-    if (not _np.all(_np.isfinite(p))) or (_np.min(p) < -_c.FTOL):  # pragma: no cover
-        raise ValueError('Non-finite or significantly negative transition probabilities have been detected.')
-
-    p = _np.maximum(p, 0.0)
-    p_sums = _np.sum(p, axis=1, keepdims=True)
-
-    if _np.any(p_sums <= 0.0):  # pragma: no cover
-        raise ValueError('At least one row of the reduced transition matrix has zero probability mass.')
-
-    p /= p_sums
-
-    partitions = [_np.flatnonzero(groups == k).tolist() for k in range(s)]
-    state_final = [','.join(map(states.__getitem__, partition)) for partition in partitions]
-
-    return p, state_final
+    return p, states_final
 
 
 def mc_nth(p: _ct.tarray, order: int) -> _ct.tarray:

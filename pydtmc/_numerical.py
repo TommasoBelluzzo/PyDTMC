@@ -381,7 +381,7 @@ def is_stochastically_monotone(m: _ct.tarray) -> bool:
     return result
 
 
-def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool) -> tuple[_ct.tarray, _ct.tlists_int]:
+def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool) -> _ct.tmc_msdec_int:
 
     def _memberships(m_flat, m_x, m_s):
 
@@ -487,7 +487,7 @@ def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool
             raise ValueError('Non-finite metastable coordinates have been detected.')
 
         groups = _np.argmax(coordinates, axis=1)
-        memberships = _np.eye(s)[groups]
+        memberships = _np.eye(s, dtype=float)[groups]
 
     else:
 
