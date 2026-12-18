@@ -136,6 +136,9 @@ dmypy.json
 # 7. Editors
 # ==========
 
+# Git
+*.patch
+
 # IPython
 profile_default/
 ipython_config.py

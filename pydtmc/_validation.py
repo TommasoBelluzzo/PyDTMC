@@ -38,7 +38,6 @@ __all__ = [
     'validate_partition',
     'validate_pattern_probabilities',
     'validate_random_distribution',
-    'validate_reactive_flux_partition',
     'validate_rewards',
     'validate_sequence',
     'validate_sequences',
@@ -901,63 +900,34 @@ def validate_observable(value: _ct.tany, size: int) -> _ct.tobsv:
     return value
 
 
-def validate_partition(value: _ct.tany, labels: _ct.tlist_str) -> _ct.tlists_int:
+def validate_partition(value: _ct.tany, labels: _ct.tlist_str, strict: bool) -> _ct.tlists_int:
 
     if not _u.is_list(value):
         raise ValueError('The "@arg@" parameter must be a list.')
 
-    partitions_length = len(value)
     labels_length = len(labels)
+    blocks_maximum = labels_length - 1 if strict else labels_length
 
-    if (partitions_length < 2) or (partitions_length >= labels_length):
+    if not (2 <= len(value) <= blocks_maximum):
+        raise ValueError(f'The "@arg@" parameter must contain a number of elements between 2 and {blocks_maximum:d}.')
 
-        if labels_length == 2:  # pragma: no cover
-            raise ValueError('The "@arg@" parameter must contain a number of elements equal to 2.')
+    if not all(_u.is_list(block) and len(block) > 0 for block in value):
+        raise ValueError('The "@arg@" parameter must contain only non-empty lists.')
 
-        raise ValueError(f'The "@arg@" parameter must contain a number of elements between 2 and {labels_length - 1:d}.')
+    partition_flat = _validate_labels(list(_it.chain.from_iterable(value)), labels)
 
-    partitions_flat = []
-    partitions_groups = []
+    if (len(partition_flat) != labels_length) or (len(set(partition_flat)) != labels_length):
+        raise ValueError('The "@arg@" parameter subelements must be unique and include all the existing labels.')
 
-    for partition in value:
+    if strict and (partition_flat != list(range(labels_length))):
+        raise ValueError('The "@arg@" parameter subelements must follow a sequential order.')
 
-        if not _u.is_list(partition):
-            raise TypeError('The "@arg@" parameter must contain only lists.')
+    offset, result = 0, []
 
-        partition_list = list(partition)
-
-        partitions_flat.extend(partition_list)
-        partitions_groups.append(len(partition_list))
-
-    if all(_u.is_integer(state) for state in partitions_flat):
-
-        partitions_flat = [int(state) for state in partitions_flat]
-
-        if any(label < 0 or label >= labels_length for label in partitions_flat):
-            raise ValueError(f'The "@arg@" parameter subelements, when specified as integers, must be values between 0 and {labels_length - 1:d}.')
-
-    elif all(_u.is_string(partition_flat) for partition_flat in partitions_flat):
-
-        partitions_flat = [labels.index(state) if state in labels else -1 for state in partitions_flat]
-
-        if any(label == -1 for label in partitions_flat):
-            raise ValueError(f'The "@arg@" parameter subelements, when specified as strings, must be only values matching the following strings: {", ".join(labels)}.')
-
-    else:
-        raise TypeError('The "@arg@" parameter must contain only lists of integers or lists of non-empty strings.')
-
-    partitions_flat_length = len(partitions_flat)
-
-    if len(set(partitions_flat)) < partitions_flat_length or partitions_flat_length != labels_length or partitions_flat != list(range(labels_length)):
-        raise ValueError('The "@arg@" parameter subelements must be unique, include all the existing labels and follow a sequential order.')
-
-    result = []
-    offset = 0
-
-    for partitions_group in partitions_groups:
-        extension = offset + partitions_group
-        result.append(partitions_flat[offset:extension])
-        offset += partitions_group
+    for block in value:
+        extension = offset + len(block)
+        result.append(partition_flat[offset:extension])
+        offset = extension
 
     return result
 
@@ -1016,43 +986,6 @@ def validate_random_distribution(value: _ct.tany, rng: _ct.trand, accepted_value
         return value
 
     raise TypeError('The "@arg@" parameter must be either a callable object or the name of a callable object.')
-
-
-def validate_reactive_flux_partition(value: _ct.tany, labels: _ct.tlist_str, states1: _ct.tlist_int, states2: _ct.tlist_int) -> _ct.tlists_int:
-
-    if not _u.is_list(value):
-        raise ValueError('The "@arg@" parameter must be a list.')
-
-    labels_length = len(labels)
-
-    if not (2 <= len(value) <= labels_length):
-        raise ValueError(f'The "@arg@" parameter must contain a number of elements between 2 and {labels_length:d}.')
-
-    if not all(_u.is_list(partition) and len(partition) > 0 for partition in value):
-        raise ValueError('The "@arg@" parameter must contain only non-empty lists.')
-
-    partitions_flat = _validate_labels(list(_it.chain.from_iterable(value)), labels)
-
-    if (len(partitions_flat) != labels_length) or (len(set(partitions_flat)) != labels_length):
-        raise ValueError('The "@arg@" parameter subelements must be unique and include all the existing labels.')
-
-    source, target = set(states1), set(states2)
-    result = []
-    offset = 0
-
-    for partition in value:
-
-        extension = offset + len(partition)
-        group = partitions_flat[offset:extension]
-        group_set = set(group)
-
-        if (group_set & source and not group_set <= source) or (group_set & target and not group_set <= target):
-            raise ValueError('The "@arg@" parameter must not mix source, target and intermediate states within the same partition.')
-
-        result.append(group)
-        offset = extension
-
-    return result
 
 
 def validate_rewards(value: _ct.tany, size: int) -> _ct.tarray:

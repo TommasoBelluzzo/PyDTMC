@@ -3647,52 +3647,200 @@
     {
       "value": [["A", "B"], ["C"]],
       "labels": ["A", "B", "C"],
+      "strict": true,
       "is_valid": true
     },
     {
       "value": [["A", "B"], ["C", "D"]],
       "labels": ["A", "B", "C", "D"],
+      "strict": true,
       "is_valid": true
     },
     {
       "value": [[0], [1, 2]],
       "labels": ["A", "B", "C"],
+      "strict": true,
       "is_valid": true
     },
     {
       "value": [["A", "B", "C", "D"]],
       "labels": ["A", "B", "C", "D"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": [[1, 2], [3]],
       "labels": ["A", "B", "C"],
+      "strict": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0], [1]],
+      "labels": ["A", "B"],
+      "strict": true,
+      "is_valid": false
+    },
+    {
+      "value": [[1], [0, 2]],
+      "labels": ["A", "B", "C"],
+      "strict": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0], [], [1, 2, 3]],
+      "labels": ["A", "B", "C", "D"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": [true, [0, 1, 2]],
       "labels": ["A", "B", "C", "D"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": [["A"], ["B", "D"]],
       "labels": ["A", "B", "C"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": [[0], [true, 2], [3]],
       "labels": ["A", "B", "C", "D"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": [["A"], ["C", "D"], ["E"]],
       "labels": ["A", "B", "C", "D", "E"],
+      "strict": true,
       "is_valid": false
     },
     {
       "value": null,
       "labels": [],
+      "strict": true,
       "is_valid": false
+    },
+    {
+      "value": [[0, 2], [1, 3], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [["F", "E"], ["C", "A"], ["B", "D"]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[5], [4], [3], [2], [1], [0]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 2, 4], [1, 3, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0], [2], [4, 5], [1, 3]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 2], [1, 3], [4]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2], [1, 3], [4, 5], [5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2], [], [1, 3], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2], [1, 3], [4, 6]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [["A", "C"], ["B", "D"], ["E", "G"]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2], ["B", "D"], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2], [true, 3], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1, 2], [3], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 2], [1, 3, 4], [5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 2, 4], [1, 3], [5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 1, 2, 3, 4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [0, [1, 2], [3], [4, 5]],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": null,
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [],
+      "labels": ["A", "B", "C", "D", "E", "F"],
+      "strict": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0], [1]],
+      "labels": ["A", "B"],
+      "strict": false,
+      "is_valid": true
     }
   ],
   "validate_pattern_probabilities_data": [
@@ -3861,141 +4009,6 @@
     {
       "value": "standard_normal",
       "accepted_values": ["beta", "gamma", "geometric"],
-      "is_valid": false
-    }
-  ],
-  "validate_reactive_flux_partition_data": [
-    {
-      "value": [[0, 2], [1, 3], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": true
-    },
-    {
-      "value": [["F", "E"], ["C", "A"], ["B", "D"]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": true
-    },
-    {
-      "value": [[5], [4], [3], [2], [1], [0]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": true
-    },
-    {
-      "value": [[0, 2, 4], [1, 3, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2, 4],
-      "states2": [1, 3, 5],
-      "is_valid": true
-    },
-    {
-      "value": [[0], [2], [4, 5], [1, 3]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": true
-    },
-    {
-      "value": [[0, 2], [1, 3], [4]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], [1, 3], [4, 5], [5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], [], [1, 3], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], [1, 3], [4, 6]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [["A", "C"], ["B", "D"], ["E", "G"]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], ["B", "D"], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], [true, 3], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 1, 2], [3], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2], [1, 3, 4], [5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 2, 4], [1, 3], [5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [[0, 1, 2, 3, 4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [0, [1, 2], [3], [4, 5]],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": null,
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
-      "is_valid": false
-    },
-    {
-      "value": [],
-      "labels": ["A", "B", "C", "D", "E", "F"],
-      "states1": [0, 2],
-      "states2": [4, 5],
       "is_valid": false
     }
   ],
