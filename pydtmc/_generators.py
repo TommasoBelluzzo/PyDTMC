@@ -914,17 +914,17 @@ def mc_lazy(p: _ct.tarray, inertial_weights: _ct.tarray) -> _ct.tarray:
 
 
 # noinspection PyBroadException
-def mc_lump(p: _ct.tarray, states: _ct.tlist_str, partitions: _ct.tlists_int) -> _ct.tmc_gen_x:
+def mc_lump(p: _ct.tarray, states: _ct.tlist_str, partition: _ct.tlists_int) -> _ct.tmc_gen_x:
 
     size = p.shape[0]
 
     if size == 2:  # pragma: no cover
         raise ValueError('The Markov chain defines only 2 states.')
 
-    r = _np.zeros((size, len(partitions)), dtype=float)
+    r = _np.zeros((size, len(partition)), dtype=float)
 
-    for index, partition in enumerate(partitions):
-        for state in partition:
+    for index, block in enumerate(partition):
+        for state in block:
             r[state, index] = 1.0
 
     rt = _np.transpose(r)
@@ -932,25 +932,25 @@ def mc_lump(p: _ct.tarray, states: _ct.tlist_str, partitions: _ct.tlists_int) ->
     try:
         k = _np.dot(_npl.inv(_np.dot(rt, r)), rt)
     except Exception:  # pragma: no cover
-        raise ValueError('The Markov chain is not lumpable with respect to the given partitions.') from None
+        raise ValueError('The Markov chain is not lumpable with respect to the given partition.') from None
 
     aggregated = _np.dot(p, r)
 
-    for partition in partitions:
+    for block in partition:
 
-        if len(partition) == 1:
+        if len(block) == 1:
             continue
 
-        rows = aggregated[partition, :]
+        rows = aggregated[block, :]
         minimum = _np.min(rows, axis=0)
         maximum = _np.max(rows, axis=0)
 
         if not _np.allclose(minimum, maximum, rtol=_c.FTOL, atol=0.0):  # pragma: no cover
-            raise ValueError('The Markov chain is not lumpable with respect to the given partitions.') from None
+            raise ValueError('The Markov chain is not lumpable with respect to the given partition.') from None
 
     p_lump = _np.dot(k, aggregated)
 
-    states_final = [','.join(list(map(states.__getitem__, partition))) for partition in partitions]
+    states_final = [','.join(list(map(states.__getitem__, block))) for block in partition]
 
     return p_lump, states_final
 
