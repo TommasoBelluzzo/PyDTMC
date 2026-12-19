@@ -2262,26 +2262,25 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The aggregation is based on the memberships and partition returned by **metastable_decomposition**.
-        - PCCA+ uses fuzzy memberships, whereas standard PCCA uses a hard partition.
+        - The aggregation is based on the membership matrix and the corresponding hard partition obtained through metastable decomposition.
+        - PCCA+ uses fuzzy memberships, whereas standard PCCA uses binary memberships.
 
         :param s: the number of states of the reduced Markov chain.
         :param robust: a boolean indicating whether to use PCCA+ instead of standard PCCA.
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the Markov chain is not both **irreducible** and **reversible**, or the aggregation cannot be computed.
+        :raises ValueError: if the requested number of states is not smaller than the original number of states, the original Markov chain is not both **irreducible** and **reversible**, or the aggregation cannot be computed.
         """
 
-        decomposition = self.metastable_decomposition(s, robust)
+        try:
 
-        if decomposition is None:
+            s = _v.validate_integer(s, lower_limit=(2, False))
+            robust = _v.validate_boolean(robust)
 
-            if not self.is_irreducible:
-                raise ValueError('The Markov chain is not irreducible.')
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
 
-            raise ValueError('The Markov chain is not reversible.')
-
-        memberships, partition = decomposition
-        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.pi[0], self.is_irreducible, self.is_reversible, memberships, partition)
+        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.__states, self.is_irreducible,
+                                                         self.is_reversible, self.pi, s, robust)
         mc = MarkovChain(p_out, states_out)
 
         return mc
@@ -2298,7 +2297,7 @@ class MarkovChain(_bc.Model):
         - The membership matrix has one row per state and one column per partition block; values are non-negative and each row sums to 1.
         - PCCA+ uses fuzzy memberships, whereas standard PCCA uses binary memberships.
         - Each state is assigned to the block corresponding to its largest membership.
-        - If the Markov chain is not both **irreducible** and **reversible**, then :py:obj:`None` is returned.
+        - If the number of metastable sets is greater than or equal to the number of states, or the Markov chain is not both **irreducible** and **reversible**, then :py:obj:`None` is returned.
 
         | **References:**
 
@@ -2314,13 +2313,13 @@ class MarkovChain(_bc.Model):
 
         try:
 
-            s = _v.validate_integer(s, lower_limit=(2, False), upper_limit=(self.__size - 1, False))
+            s = _v.validate_integer(s, lower_limit=(2, False))
             robust = _v.validate_boolean(robust)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        if (not self.is_irreducible) or (not self.is_reversible):
+        if (s >= self.__size) or (not self.is_irreducible) or (not self.is_reversible):
             return None
 
         memberships, partition = _n.metastable_decomposition(self.__p, self.pi[0], s, robust)
@@ -3061,13 +3060,13 @@ class MarkovChain(_bc.Model):
          - **top-down** for a top-down aggregation (more suitable for reducing a small number of states);
          - **adaptive** for automatically selecting the best aggregation method, according to the size of the original and reduced chains.
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the Markov chain has only 2 states, is not **ergodic**, or the aggregation cannot be computed.
+        :raises ValueError: if the requested number of states is not smaller than the original number of states, the original Markov chain is not **ergodic**, or the aggregation cannot be computed.
         """
 
         try:
 
             method = _v.validate_enumerator(method, ['adaptive', 'bottom-up', 'top-down'])
-            s = _v.validate_integer(s, lower_limit=(2, False), upper_limit=(self.__size - 1, False))
+            s = _v.validate_integer(s, lower_limit=(2, False))
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None

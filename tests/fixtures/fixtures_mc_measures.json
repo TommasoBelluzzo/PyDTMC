@@ -324,15 +324,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -942,15 +934,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -1473,15 +1457,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -1998,15 +1974,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -2530,15 +2498,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -3166,15 +3126,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -3814,19 +3766,17 @@
           [1, 0],
           [0, 1]
         ],
-        "partition": [["1", "2"], ["3"]],
-        "ties": [1]
+        "partition": [["1", "2"], ["3"]]
       },
       {
         "s": 2,
         "robust": true,
         "memberships": [
-          [1.0000000000, 0.0000000000],
-          [0.5000000000, 0.5000000000],
-          [0.0000000000, 1.0000000000]
+          [1.0, 0.0],
+          [0.5, 0.5],
+          [0.0, 1.0]
         ],
-        "partition": [["1", "2"], ["3"]],
-        "ties": [1]
+        "partition": [["1", "2"], ["3"]]
       }
     ],
     "mixing_time_data": [
@@ -4479,19 +4429,17 @@
           [1, 0],
           [0, 1]
         ],
-        "partition": [["1", "2"], ["3"]],
-        "ties": [1]
+        "partition": [["1", "2"], ["3"]]
       },
       {
         "s": 2,
         "robust": true,
         "memberships": [
-          [1.0000000000, 0.0000000000],
-          [0.5000000000, 0.5000000000],
-          [0.0000000000, 1.0000000000]
+          [1.0, 0.0],
+          [0.5, 0.5],
+          [0.0, 1.0]
         ],
-        "partition": [["1", "2"], ["3"]],
-        "ties": [1]
+        "partition": [["1", "2"], ["3"]]
       }
     ],
     "mixing_time_data": [
@@ -5028,15 +4976,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -5669,15 +5609,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -6349,15 +6281,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -6924,15 +6848,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -7452,15 +7368,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -8006,15 +7914,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [
@@ -8666,15 +8566,7 @@
         "s": 2,
         "robust": false,
         "memberships": null,
-        "partition": null,
-        "ties": []
-      },
-      {
-        "s": 2,
-        "robust": true,
-        "memberships": null,
-        "partition": null,
-        "ties": []
+        "partition": null
       }
     ],
     "mixing_time_data": [

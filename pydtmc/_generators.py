@@ -962,12 +962,20 @@ def mc_merge(p1: _ct.tarray, p2: _ct.tarray, gamma: float) -> _ct.tmc_gen_x:
     return p, states
 
 
-def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, pi: _ct.tarray, s: int, robust: bool) -> _ct.tmc_gen_x:
+def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, is_irreducible: bool, is_reversible: bool, pi: _ct.tlist_array, s: int, robust: bool) -> _ct.tmc_gen_x:
 
     size = p.shape[0]
 
-    if size == 2:  # pragma: no cover
-        raise ValueError('The Markov chain defines only 2 states.')
+    if s >= size:  # pragma: no cover
+        raise ValueError('The number of states of the reduced Markov chain must be lower than that of the original Markov chain.')
+
+    if not is_irreducible:  # pragma: no cover
+        raise ValueError('The Markov chain is not irreducible.')
+
+    if not is_reversible:  # pragma: no cover
+        raise ValueError('The Markov chain is not reversible.')
+
+    pi = pi[0]
 
     memberships, partition = _n.metastable_decomposition(p, pi, s, robust)
 
@@ -1041,8 +1049,8 @@ def mc_spectral_aggregation(method: str, p: _ct.tarray, is_ergodic: bool, pi: _c
 
     size = p.shape[0]
 
-    if size == 2:  # pragma: no cover
-        raise ValueError('The Markov chain defines only 2 states.')
+    if s >= size:  # pragma: no cover
+        raise ValueError('The number of states of the reduced Markov chain must be lower than that of the original Markov chain.')
 
     if not is_ergodic:  # pragma: no cover
         raise ValueError('The Markov chain is not ergodic.')
