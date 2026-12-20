@@ -47,16 +47,16 @@ def test_fit_function(f, possible_states, quadrature_type, quadrature_interval, 
         _assert_stochastic_matrix(actual)
 
 
-def test_fit_sequence(possible_states, states, fitting_type, fitting_param, value):
+def test_fit_sequence(possible_states, states, fitting_type, lag, overlapping, fitting_param, value):
 
     if value is None:
 
         with _pt.raises(ValueError):
-            _MarkovChain.fit_sequence(fitting_type, possible_states, states, fitting_param)
+            _MarkovChain.fit_sequence(fitting_type, possible_states, states, lag, overlapping, fitting_param)
 
     else:
 
-        mc = _MarkovChain.fit_sequence(fitting_type, possible_states, states, fitting_param)
+        mc = _MarkovChain.fit_sequence(fitting_type, possible_states, states, lag, overlapping, fitting_param)
 
         actual = mc.p
         expected = _np.array(value)

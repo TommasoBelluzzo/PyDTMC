@@ -344,6 +344,8 @@
       "states": ["A", "B", "A", "A", "B", "B", "A", "B", "A", "A", "B", "A", "B", "B", "B", "A"],
       "fitting_type": "mle",
       "fitting_param": true,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.28577549, 0.71422451],
         [0.62496876, 0.37503124]
@@ -354,6 +356,8 @@
       "states": ["A", "A", "A", "A", "B", "B", "A", "A", "B", "A", "B", "B", "B", "A"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.57142857, 0.42857143],
         [0.50000000, 0.50000000]
@@ -364,6 +368,8 @@
       "states": ["A", "A", "C", "A", "C", "C", "B", "C", "A", "C", "C"],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.25, 0.00, 0.75],
         [0.00, 0.00, 1.00],
@@ -375,6 +381,8 @@
       "states": ["A", "B", "C", "A", "C", "B", "A", "B", "C", "A", "B", "C", "B", "A", "C", "A"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 0.5, 0.5],
         [0.5, 0.0, 0.5],
@@ -386,6 +394,8 @@
       "states": ["A", "A", "C", "A", "C", "C", "B", "C", "A", "C", "C"],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.25, 0.00, 0.75],
         [0.00, 0.00, 1.00],
@@ -397,6 +407,8 @@
       "states": ["A", "B", "C", "C", "C", "C", "B", "C", "A", "A", "B", "A", "A"],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.50000000, 0.50000000, 0.00000000],
         [0.33333333, 0.00000000, 0.66666667],
@@ -408,6 +420,8 @@
       "states": ["A", "B", "C", "C", "C", "C", "B", "C", "A", "A", "B", "A", "A"],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.50000000, 0.50000000, 0.00000000],
         [0.33333333, 0.00000000, 0.66666667],
@@ -423,6 +437,8 @@
         [1,  7, 7],
         [9,  1, 2]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.22580600, 0.51612900, 0.25806500],
         [0.00000000, 0.42857100, 0.57142900],
@@ -434,6 +450,8 @@
       "states": ["A", "B", "C", "C", "C", "C", "B", "C", "A", "A", "B", "A", "A"],
       "fitting_type": "mle",
       "fitting_param": true,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.49987509, 0.49987509, 0.00024981],
         [0.33333333, 0.00033300, 0.66633367],
@@ -445,6 +463,8 @@
       "states": ["A", "A", "B", "C", "B", "B", "A", "C", "C", "A", "B", "C", "A", "A", "C", "B", "A", "B", "C"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.28571429, 0.38471592, 0.32956979],
         [0.38449809, 0.16666667, 0.44883524],
@@ -456,6 +476,8 @@
       "states": ["A", "A", "A", "B", "B", "B", "C", "C", "C", "B", "A", "A", "B", "B", "C", "B", "B", "A"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.60, 0.40, 0.00],
         [0.25, 0.50, 0.25],
@@ -467,6 +489,8 @@
       "states": ["A", "B", "C", "A", "B", "C", "A", "B", "C", "A"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 0.5, 0.5],
         [0.5, 0.0, 0.5],
@@ -478,6 +502,8 @@
       "states": ["C", "C", "B", "B", "C", "C", "A", "A", "C", "B"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.5, 0.0, 0.5],
         [0.0, 0.5, 0.5],
@@ -489,6 +515,8 @@
       "states": ["A", "C", "C", "C", "A", "B", "C", "A", "A", "B", "A", "A", "C", "C", "A"],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33333333, 0.33333333, 0.33333333, 0.00000000],
         [0.50000000, 0.00000000, 0.50000000, 0.00000000],
@@ -501,6 +529,8 @@
       "states": ["A", "C", "C", "C", "A", "B", "C", "A", "A", "B", "A", "A", "C", "C", "A"],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33333333, 0.33333333, 0.33333333, 0.00000000],
         [0.50000000, 0.00000000, 0.50000000, 0.00000000],
@@ -518,6 +548,8 @@
         [8, 1, 17, 3],
         [4, 9,  1, 1]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.22222222, 0.33333333, 0.22222222, 0.22222222],
         [0.35714300, 0.14285700, 0.35714300, 0.14285700],
@@ -530,6 +562,8 @@
       "states": ["A", "C", "C", "C", "A", "B", "C", "A", "A", "B", "A", "A", "C", "C", "A"],
       "fitting_type": "mle",
       "fitting_param": true,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33327781, 0.33327781, 0.33327781, 0.00016656],
         [0.49950100, 0.00049900, 0.49950100, 0.00049900],
@@ -542,6 +576,8 @@
       "states": ["A", "C", "C", "C", "A", "B", "C", "A", "A", "B", "A", "A", "C", "C", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D"],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33333333, 0.33333333, 0.33333333, 0.00000000],
         [0.50000000, 0.00000000, 0.50000000, 0.00000000],
@@ -554,6 +590,8 @@
       "states": ["A", "C", "C", "C", "A", "B", "C", "A", "A", "B", "A", "A", "C", "C", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D", "D"],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33333333, 0.33333333, 0.33333333, 0.00000000],
         [0.50000000, 0.00000000, 0.50000000, 0.00000000],
@@ -566,6 +604,8 @@
       "states": ["A", "B", "D", "C", "A", "C", "D", "D", "B", "A", "D", "C", "B", "C", "A", "B", "B", "D", "A"],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.000, 0.375, 0.375, 0.250],
         [0.300, 0.200, 0.200, 0.300],
@@ -578,6 +618,8 @@
       "states": ["A", "B", "C", "D", "A", "C", "B", "D", "C", "A", "D", "B", "A", "C", "D", "B", "A", "B", "C", "D", "A"],
       "fitting_type": "rmle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 0.4, 0.3, 0.3],
         [0.4, 0.0, 0.3, 0.3],
@@ -593,6 +635,8 @@
         [1.0, 1.0],
         [1.0, 1.0]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [1.0, 0.0],
         [0.5, 0.5]
@@ -606,6 +650,8 @@
         [1.0, 1.0],
         [1.0, 1.0]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.5, 0.5],
         [0.0, 1.0]
@@ -619,6 +665,8 @@
         [1.0, 1.0],
         [2.0, 4.0]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [1.00, 0.00],
         [0.25, 0.75]
@@ -632,6 +680,8 @@
         [1.0e308, 1.5e308],
         [1.0e308, 1.0e308]
       ],
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.4, 0.6],
         [0.5, 0.5]
@@ -645,6 +695,8 @@
       ],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.33333333, 0.66666667],
         [0.50000000, 0.50000000]
@@ -658,6 +710,8 @@
       ],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.25, 0.75],
         [0.50, 0.50]
@@ -672,6 +726,8 @@
       ],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.44444444, 0.55555556],
         [0.50000000, 0.50000000]
@@ -685,6 +741,8 @@
       ],
       "fitting_type": "mle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.00, 1.00],
         [0.75, 0.25]
@@ -697,6 +755,8 @@
       ],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 1.0],
         [0.4, 0.6]
@@ -711,6 +771,8 @@
       ],
       "fitting_type": "map",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.22222222, 0.77777778],
         [0.54545454, 0.45454545]
@@ -724,6 +786,8 @@
       ],
       "fitting_type": "rmle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 0.5, 0.5],
         [0.5, 0.0, 0.5],
@@ -738,6 +802,8 @@
       ],
       "fitting_type": "rmle",
       "fitting_param": 1000,
+      "lag": 1,
+      "overlapping": true,
       "value": [
         [0.0, 1.0, 0.0],
         [0.5, 0.0, 0.5],
@@ -752,6 +818,8 @@
       ],
       "fitting_type": "rmle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
       "value": null
     },
     {
@@ -762,6 +830,153 @@
       ],
       "fitting_type": "rmle",
       "fitting_param": null,
+      "lag": 1,
+      "overlapping": true,
+      "value": null
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0, 1, 1, 0],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": true,
+      "value": [
+        [0.33333333, 0.66666667],
+        [0.50000000, 0.50000000]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0, 1, 1, 0],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": false,
+      "value": [
+        [0.0, 1.0],
+        [0.5, 0.5]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        [0, 0, 1, 0, 1, 1, 0],
+        [1, 1, 0, 0, 1],
+        [0, 1]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": true,
+      "value": [
+        [0.25, 0.75],
+        [0.75, 0.25]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "B", "A", "B", "B", "A"],
+        ["B", "B", "A", "A", "B"],
+        ["A", "B"]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": false,
+      "value": [
+        [0.00000000, 1.00000000],
+        [0.66666667, 0.33333333]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 1, 1],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": true,
+      "value": [
+        [0.0, 1.0],
+        [0.5, 0.5]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0, 1, 1, 0],
+      "fitting_type": "mle",
+      "fitting_param": true,
+      "lag": 2,
+      "overlapping": false,
+      "value": [
+        [0.00099800, 0.99900200],
+        [0.50000000, 0.50000000]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0, 1, 1, 0],
+      "fitting_type": "map",
+      "fitting_param": [
+        [2.0, 3.0],
+        [4.0, 2.0]
+      ],
+      "lag": 2,
+      "overlapping": true,
+      "value": [
+        [0.33333333, 0.66666667],
+        [0.66666667, 0.33333333]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 0, 1, 0, 1, 1, 0],
+      "fitting_type": "map",
+      "fitting_param": [
+        [2.0, 3.0],
+        [4.0, 2.0]
+      ],
+      "lag": 2,
+      "overlapping": false,
+      "value": [
+        [0.25000000, 0.75000000],
+        [0.66666667, 0.33333333]
+      ]
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 0, 1, 1, 2, 2, 0, 0, 2, 2, 1, 1, 0, 0],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": true,
+      "value": [
+        [0.0, 0.5, 0.5],
+        [0.5, 0.0, 0.5],
+        [0.5, 0.5, 0.0]
+      ]
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [0, 0, 1, 1, 2, 2, 0, 0, 2, 2, 1, 1, 0, 0],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": false,
+      "value": [
+        [0.0, 0.5, 0.5],
+        [0.5, 0.0, 0.5],
+        [0.5, 0.5, 0.0]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [0, 1, 0, 1, 0, 1],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "lag": 2,
+      "overlapping": true,
       "value": null
     }
   ]
