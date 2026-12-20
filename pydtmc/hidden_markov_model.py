@@ -1440,7 +1440,7 @@ class HiddenMarkovModel(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbols: _ct.thmm_sym_x, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
+    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbols: _ct.tseqs_f, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
 
         r"""
         | The method fits a hidden Markov model from initial transition and emission matrices and one or more observed sequences of emitted symbols.
@@ -1448,6 +1448,7 @@ class HiddenMarkovModel(_bc.Model):
         | **Notes:**
 
         - The first observed symbol of each sequence is associated with the initial hidden-state distribution, before any transition occurs.
+        - Each observed sequence contributes to the estimation of transition and emission probabilities, without considering transitions between consecutive sequences.
         - In the variational Bayesian approach, prior Dirichlet concentrations are set to 1 plus **regularization** times the initial probabilities, restricted to their support.
 
         | **References:**
@@ -1468,7 +1469,9 @@ class HiddenMarkovModel(_bc.Model):
         :param e_guess: the initial emission matrix.
         :param symbols: the observed sequence(s) of emitted symbols.
         :param initial_status: the initial hidden state or initial hidden-state distribution (*if omitted, the hidden states are assumed to be uniformly distributed*).
-        :param regularization: a non-negative floating-point value specifying additive smoothing of the estimated transition and emission probabilities or, for **vb**, the strength of the Dirichlet priors, restricted to the support of the initial matrices.
+        :param regularization:
+         - For **vb**, the strength of the Dirichlet priors, restricted to the support of the initial matrices.
+         - For the other approaches, non-negative floating-point value specifying additive smoothing of the estimated transition and emission probabilities.
         :param fitting_param:
          - For **bw**, **map**, **mle**, **vb**, and **vit**, an integer greater than or equal to 100 specifying the maximum number of iterations (*if omitted, 500 iterations are used*).
          - For **oem**, a floating-point value in the interval (0.5, 1.0] specifying the learning-rate decay exponent (*if omitted, 0.7 is used*).

@@ -81,8 +81,6 @@ __all__ = [
     'thmm_seq', 'ohmm_seq',
     'thmm_seq_f', 'ohmm_seq_f',
     'thmm_step', 'ohmm_step',
-    'thmm_sym', 'ohmm_sym',
-    'thmm_sym_x', 'ohmm_sym_x',
     'tmc_gen', 'omc_gen',
     'tmc_gen_x', 'omc_gen_x',
     'tmc_msdec_int', 'omc_msdec_int',
@@ -95,6 +93,7 @@ __all__ = [
     'tredists', 'oredists',
     'tseq', 'oseq',
     'tseqs', 'oseqs',
+    'tseqs_f', 'oseqs_f',
     'tstate', 'ostate',
     'tstates', 'ostates',
     'tstatus', 'ostatus',
@@ -361,12 +360,6 @@ ohmm_seq_f = _tp.Optional[thmm_seq_f]
 thmm_step = _tp.Union[int, str, tpair_int, tpair_str]
 ohmm_step = _tp.Optional[thmm_step]
 
-thmm_sym = _tp.Union[tlist_int, tlist_str]
-ohmm_sym = _tp.Optional[thmm_sym]
-
-thmm_sym_x = _tp.Union[thmm_sym, tlists_int, tlists_str]
-ohmm_sym_x = _tp.Optional[thmm_sym_x]
-
 tmc_gen = tarray
 omc_gen = _tp.Optional[tmc_gen]
 
@@ -402,6 +395,9 @@ oseq = _tp.Optional[tseq]
 
 tseqs = _tp.List[tseq]
 oseqs = _tp.Optional[tseqs]
+
+tseqs_f = _tp.Union[tseq, tseqs]
+oseqs_f = _tp.Optional[tseqs_f]
 
 tstate = _tp.Union[int, str]
 ostate = _tp.Optional[tstate]

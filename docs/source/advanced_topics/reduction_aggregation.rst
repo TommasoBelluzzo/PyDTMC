@@ -133,7 +133,7 @@ PyDTMC can construct a two-state spectral aggregation as follows:
 | It is useful when a simpler description is desired even though exact lumping is unavailable or unsuitable.
 
 Metastable Aggregation
----------------------
+----------------------
 
 | Some Markov chains exhibit groups of states with frequent internal transitions and infrequent transitions between them.
 | These groups are known as metastable sets and, for irreducible and reversible chains, can be identified through **Perron Cluster Cluster Analysis (PCCA)**.

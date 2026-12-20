@@ -43,6 +43,10 @@ from . import _numerical as _n
 from . import _utilities as _u
 from . import _validation as _v
 
+from .exceptions import (
+    ValidationError as _ValidationError
+)
+
 from .hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
@@ -252,11 +256,12 @@ def assess_hidden_states(possible_symbols: _ct.tlist_str, symbols: _ct.tseq, max
 def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseqs, significance: float = 0.05) -> _ct.tass_stat:
 
     r"""
-    | The function assesses whether the given sequences share the same transition probabilities:
+    | The function assesses whether the given observed sequences share the same transition probabilities:
     | :math:`H_0: P_{ij}^{(s)} = P_{ij}` for every sequence :math:`s` and pair of states :math:`i,j`
 
     | **Notes:**
 
+    - The assessment requires at least 2 observed sequences.
     - The assessment uses a likelihood-ratio (G) test, comparing transition frequencies across the sequences.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
     - If the test has 0 degrees of freedom, then :py:obj:`None` and *NaN* are returned for the rejection decision and p-value, respectively.
@@ -266,7 +271,7 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
     - The statistical foundations of the assessment are described in `Statistical Inference about Markov Chains (Anderson & Goodman, 1957) <https://doi.org/10.1214/aoms/1177707039>`_.
 
     :param possible_states: the possible states of the processes.
-    :param state_sequences: the observed sequence(s) of states.
+    :param state_sequences: the observed sequences of states.
     :param significance: the significance level used to determine whether to reject the null hypothesis.
     :raises ValidationError: if any input argument is not compliant.
     """
@@ -279,6 +284,9 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
 
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
+
+    if len(state_sequences) < 2:  # pragma: no cover
+        raise _ValidationError('The "state_sequences" parameter must contain at least 2 observed sequences.')
 
     n = len(possible_states)
 
@@ -835,9 +843,9 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
 
     | **Notes:**
 
+    - The assessment requires a unique stationary distribution and at least 2 observed sequences, which are assumed to be statistically independent.
     - The assessment uses Pearson's chi-squared statistic, with exact p-values when computationally feasible and an asymptotic approximation when applicable.
     - Exact multinomial enumeration is limited to 100,000 configurations; the asymptotic approximation requires every positive expected count to be at least 10.
-    - The assessment requires a unique stationary distribution and independent sequences.
     - The returned tuple contains the null-hypothesis rejection decision, the p-value, and a dictionary containing the test statistic and degrees of freedom under the keys **statistic** and **dof**, respectively.
 
     | **References:**
@@ -845,10 +853,9 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
     - Exact multinomial goodness-of-fit tests are discussed in `A Simple Algorithm for Exact Multinomial Tests (Resin, 2023) <https://doi.org/10.1080/10618600.2022.2102026>`_.
 
     :param mc: the theoretical Markov chain.
-    :param state_sequences: the observed sequence(s) of states.
+    :param state_sequences: the observed sequences of states.
     :param significance: the significance level used to determine whether to reject the null hypothesis.
     :raises ValidationError: if any input argument is not compliant.
-    :raises ValueError: if fewer than two independent sequences are provided.
     """
 
     def _exact_multinomial(em_count, em_probabilities, em_statistic):
@@ -885,7 +892,7 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
     lengths = len(state_sequences)
 
     if lengths < 2:  # pragma: no cover
-        raise ValueError('The sequences parameter must contain at least two independent sequences.')
+        raise _ValidationError('The "state_sequences" parameter must contain at least 2 observed sequences.')
 
     stationary_distributions = mc.pi
 
@@ -1006,7 +1013,7 @@ def assess_theoretical_compatibility(mc: _ct.tmc, states: _ct.tseq, significance
             f_ij = f[i, j]
 
             if p_ij > 0.0 and f_ij > 0:
-                statistic += f_ij * _np.log(f_ij / (f_i * p_ij))
+                statistic += f_ij * (_np.log(f_ij / f_i) - _np.log(p_ij))
 
     statistic = float(statistic * 2.0)
 
@@ -1092,7 +1099,7 @@ def assess_time_homogeneity(possible_states: _ct.tlist_str, states: _ct.tseq, bl
     return rejection, p_value, {'statistic': statistic, 'dof': dof}
 
 
-def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequences: _ct.tseqs, lag: int = 1, center: bool = False) -> float:
+def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequences: _ct.tseqs_f, lag: int = 1, center: bool = False) -> float:
 
     r"""
     | The function computes a Variational Approach for Markov Processes (VAMP) score from one or more observed sequences of states.

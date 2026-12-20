@@ -8252,7 +8252,7 @@
     "reactive_flux_dominant_data": [
       {
         "states1": [0, 1],
-        "states2": 1,
+        "states2": 2,
         "fraction": 0.5,
         "value": null
       },

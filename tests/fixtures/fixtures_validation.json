@@ -4224,6 +4224,42 @@
       "is_valid": false
     },
     {
+      "value": [],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[], []],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[], []],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
       "value": true,
       "labels": ["A", "B"],
       "flex": false,
@@ -4260,6 +4296,24 @@
       "is_valid": false
     },
     {
+      "value": [[0, 1], []],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[false, 1]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1.0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
       "value": [0, [0, 1, 0, 1, 2, 0, 1, 2, 0, 0, 0, 1]],
       "labels": ["A", "B", "C"],
       "flex": false,
@@ -4269,6 +4323,108 @@
       "value": [null, [2, 2, 1, 0, 2, 0]],
       "labels": ["1", "2", "3"],
       "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [0, [1, 1]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0], [0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 1]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 1, 0]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 1, 0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": true
+    },
+    {
+      "value": [[0, 2]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 2]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[-1, 0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[[0, 1]]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1], []],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": ["A"],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [["A"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [["A"]],
+      "labels": ["A", "B"],
+      "flex": true,
       "is_valid": false
     },
     {
@@ -4284,10 +4440,40 @@
       "is_valid": true
     },
     {
-      "value": ["A"],
+      "value": [["A", "B"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [["A", "B"]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": true
+    },
+    {
+      "value": [["A", "C"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [["A", "C"]],
       "labels": ["A", "B"],
       "flex": true,
       "is_valid": false
+    },
+    {
+      "value": [["A", "B", "A"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [["A", "B", "A"]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": true
     },
     {
       "value": ["A", ["C", "A", "A", "A", "A", "B"]],
@@ -4302,23 +4488,9 @@
       "is_valid": false
     },
     {
-      "value": [0, [1, 1]],
-      "labels": ["A", "B"],
-      "flex": true,
-      "is_valid": false
-    },
-    {
       "value": ["A", ["B", "B"]],
       "labels": ["A", "B"],
       "flex": true,
-      "is_valid": false
-    },
-    {
-      "value": [
-        [1, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0]
-      ],
-      "labels": ["A", "B"],
-      "flex": false,
       "is_valid": false
     },
     {
@@ -4497,6 +4669,66 @@
       "labels": ["A", "B"],
       "flex": false,
       "is_valid": false
+    },
+    {
+      "value": [[0, "A"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, "A"]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1], ["A"]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1], ["A", 0]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1], ["A", 0]],
+      "labels": ["A", "B"],
+      "flex": true,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1, 0], ["B", "A"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [["A", "B", "A", "B"], [], [1, 0, 1, 1, 0], ["A", "A", "B", "A", "A", "A", "A"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [["A", "B", "B"], [0, 1, 0, 0, 1], [0], [1, 1, 1]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": false
+    },
+    {
+      "value": [[0, 1, 0], ["B", "A"], ["B", "A", "A", "A", "B"], [0, 1, 0, 0, 1]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
+    },
+    {
+      "value": [["B", "A", "A", "A", "B"], [0, 1, 0, 0, 1], ["B", "A", "A"], ["B", "A", "B", "A", "B", "A", "B"]],
+      "labels": ["A", "B"],
+      "flex": false,
+      "is_valid": true
     }
   ],
   "validate_sorting_function_data": [

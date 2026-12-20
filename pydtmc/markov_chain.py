@@ -4099,19 +4099,20 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, states: _ct.tseq, fitting_param: _ct.tany = None) -> _ct.tmc:
+    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, states: _ct.tseqs_f, fitting_param: _ct.tany = None) -> _ct.tmc:
 
         r"""
-        | The method fits a Markov chain from an observed sequence of states using transition counts:
+        | The method fits a Markov chain from one or more observed sequences of states using transition counts:
         | :math:`c_{ij} = \sum_{t=0}^{T-1}\mathbb{1}_{\{X_t=i,\ X_{t+1}=j\}}` where :math:`c_{ij}` is the number of observed transitions from state :math:`i` to state :math:`j`.
 
         | **Notes:**
 
+        - Transition counts are accumulated independently across sequences, without considering transitions between consecutive sequences.
         - For **map** and **mle** approaches, transition probabilities are estimated independently for each origin state.
         - For the **map** approach, states with no observed outgoing transitions are assigned a transition distribution determined by the Dirichlet prior parameters.
         - For the **mle** approach, states with no observed outgoing transitions are assigned a uniform transition distribution.
         - The **mle** approach optionally supports additive smoothing.
-        - The **rmle** approach enforces detailed balance during estimation and requires at least one observed outgoing transition from every state.
+        - The **rmle** approach enforces detailed balance during estimation and requires at least one observed outgoing transition from every state and a connected observation graph across all sequences.
 
         | **References:**
 
@@ -4123,7 +4124,7 @@ class MarkovChain(_bc.Model):
          - **mle** for maximum-likelihood estimation;
          - **rmle** for reversible maximum-likelihood estimation.
         :param possible_states: the possible states of the process.
-        :param states: the observed sequence of states.
+        :param states: the observed sequence(s) of states.
         :param fitting_param:
          - For **map**, a matrix of Dirichlet prior parameters (*if omitted, all entries are set to 1*).
          - For **mle**, a boolean indicating whether to apply additive smoothing (*if omitted, smoothing is disabled*).
@@ -4136,7 +4137,7 @@ class MarkovChain(_bc.Model):
 
             fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
             possible_states = _v.validate_labels_input(possible_states)
-            states = _v.validate_sequence(states, possible_states)
+            states = _v.validate_sequences(states, possible_states, True)
 
             if fitting_param is not None:
                 if fitting_type == 'map':

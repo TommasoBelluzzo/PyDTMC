@@ -14,6 +14,7 @@ import unittest.mock as _mock
 
 import numpy as _np
 import numpy.testing as _npt
+import pytest as _pt
 import scipy.special as _spc
 
 # Internal
@@ -36,14 +37,14 @@ from tests.utilities import (
 # noinspection PyBroadException
 def test_estimate(possible_states, possible_symbols, states, symbols, value):
 
-    try:
-        hmm = _HiddenMarkovModel.estimate(possible_states, possible_symbols, states, symbols)
-    except Exception:
-        hmm = None
-
     if value is None:
-        assert hmm is None
+
+        with _pt.raises(ValueError):
+            _HiddenMarkovModel.estimate(possible_states, possible_symbols, states, symbols)
+
     else:
+
+        hmm = _HiddenMarkovModel.estimate(possible_states, possible_symbols, states, symbols)
 
         actual = hmm.p
         expected = _np.array(value[0])
@@ -64,27 +65,22 @@ def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, 
     p_guess = _np.array(p_guess)
     e_guess = _np.array(e_guess)
 
-    try:
-        hmm_fit = _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
-    except Exception:
-        hmm_fit = None
+    if value is None:
 
-    if hmm_fit is None:
-
-        actual = hmm_fit
-        expected = value
-
-        assert actual == expected
+        with _pt.raises(ValueError):
+            _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
 
     else:
 
-        actual = hmm_fit.p
+        hmm = _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
+
+        actual = hmm.p
         expected = _np.array(value[0])
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
 
-        actual = hmm_fit.e
+        actual = hmm.e
         expected = _np.array(value[1])
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)

@@ -175,6 +175,16 @@
       ]
     },
     {
+      "possible_states": ["A", "B"],
+      "f": "x_value * 0.5",
+      "quadrature_type": "newton-cotes",
+      "quadrature_interval": [0.0, 1.0],
+      "value": [
+        [0.5, 0.5],
+        [0.5, 0.5]
+      ]
+    },
+    {
       "possible_states": ["A", "B", "C"],
       "f": "x_value**y_value",
       "quadrature_type": "newton-cotes",
@@ -314,6 +324,17 @@
       "value": [
         [0.5, 0.5],
         [0.0, 1.0]
+      ]
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "f": "(x_value * 0.5) + (y_value * 0.75)",
+      "quadrature_type": "trapezoid-rule",
+      "quadrature_interval": null,
+      "value": [
+        [0.000000, 0.500000, 0.500000],
+        [0.100000, 0.500000, 0.400000],
+        [0.142857, 0.500000, 0.357143]
       ]
     }
   ],
@@ -615,6 +636,133 @@
         [0.4, 0.6],
         [0.5, 0.5]
       ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "B", "B"],
+        ["A", "B", "A"]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "value": [
+        [0.33333333, 0.66666667],
+        [0.50000000, 0.50000000]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "B", "B"],
+        ["A", "B", "A", "B"]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "value": [
+        [0.25, 0.75],
+        [0.50, 0.50]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "B", "B", "B", "A", "B", "B", "A", "A"],
+        ["A", "B", "A", "B", "A"],
+        ["B", "B", "B", "B", "A", "B", "A", "A", "A"]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "value": [
+        [0.44444444, 0.55555556],
+        [0.50000000, 0.50000000]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["B", "B", "A", "B", "A"],
+        ["A", "B", "A"]
+      ],
+      "fitting_type": "mle",
+      "fitting_param": null,
+      "value": [
+        [0.00, 1.00],
+        [0.75, 0.25]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "B", "B", "B", "B", "A", "B", "A"]
+      ],
+      "fitting_type": "map",
+      "fitting_param": null,
+      "value": [
+        [0.0, 1.0],
+        [0.4, 0.6]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "B", "A", "B", "A"],
+        ["A", "A", "B", "B", "A", "B", "B", "B", "A"],
+        ["A", "B", "A", "B", "B", "B", "A", "A", "B"]
+      ],
+      "fitting_type": "map",
+      "fitting_param": null,
+      "value": [
+        [0.22222222, 0.77777778],
+        [0.54545454, 0.45454545]
+      ]
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [
+        ["A", "B", "C", "A"],
+        ["A", "B", "C", "A"]
+      ],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "value": [
+        [0.0, 0.5, 0.5],
+        [0.5, 0.0, 0.5],
+        [0.5, 0.5, 0.0]
+      ]
+    },
+    {
+      "possible_states": ["A", "B", "C"],
+      "states": [
+        ["A", "B", "A"],
+        ["B", "C", "B"]
+      ],
+      "fitting_type": "rmle",
+      "fitting_param": 1000,
+      "value": [
+        [0.0, 1.0, 0.0],
+        [0.5, 0.0, 0.5],
+        [0.0, 1.0, 0.0]
+      ]
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "A"],
+        ["B", "B", "B"]
+      ],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "value": null
+    },
+    {
+      "possible_states": ["A", "B"],
+      "states": [
+        ["A", "A", "B"],
+        ["A", "B"]
+      ],
+      "fitting_type": "rmle",
+      "fitting_param": null,
+      "value": null
     }
   ]
 }

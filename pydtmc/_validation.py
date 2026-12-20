@@ -1039,8 +1039,8 @@ def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _c
     if not _u.is_list(value):
         raise ValueError('The "@arg@" parameter must be a list.')
 
-    if len(value) < 2:
-        raise ValueError('The "@arg@" parameter must contain at least 2 elements.')
+    if len(value) == 0:
+        raise ValueError('The "@arg@" parameter must contain at least an element.')
 
     if all(_u.is_list(state) for state in value):
         value_type = 'list'
@@ -1056,6 +1056,10 @@ def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _c
         raise TypeError('The "@arg@" parameter must be either a list of lists of integers or a list of lists of non-empty strings.')
 
     if value_type in ['integer', 'string']:
+
+        if len(value) < 2:
+            raise ValueError('The "@arg@" parameter must contain at least 2 elements.')
+
         value = [value]
 
     value_base = value
