@@ -220,7 +220,7 @@ def find_cyclic_classes(p: _ct.tarray) -> _ct.tlists_int:
     return indices
 
 
-def find_lumping_partitions(p: _ct.tarray) -> _ct.tparts:
+def find_lumping_partitions(p: _ct.tarray) -> _ct.tparts_int:
 
     size = p.shape[0]
 

@@ -493,7 +493,7 @@
       "symbols": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
       "initial_status": null,
       "regularization": 0.0,
-      "fitting_param": null,
+      "fitting_param": 1000,
       "value": null
     },
     {

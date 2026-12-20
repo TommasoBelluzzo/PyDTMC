@@ -83,12 +83,15 @@ __all__ = [
     'thmm_step', 'ohmm_step',
     'tmc_gen', 'omc_gen',
     'tmc_gen_x', 'omc_gen_x',
+    'tmc_msdec', 'omc_msdec',
     'tmc_msdec_int', 'omc_msdec_int',
     'tmc_msdec_str', 'omc_msdec_str',
     'tobs', 'oobs',
     'tobsv', 'oobsv',
     'tpart', 'opart',
     'tparts', 'oparts',
+    'tparts_int', 'oparts_int',
+    'tparts_str', 'oparts_str',
     'tpprobs', 'opprobs',
     'tredists', 'oredists',
     'tseq', 'oseq',
@@ -366,6 +369,9 @@ omc_gen = _tp.Optional[tmc_gen]
 tmc_gen_x = _tp.Tuple[tarray, tlist_str]
 omc_gen_x = _tp.Optional[tmc_gen_x]
 
+tmc_msdec = _tp.Tuple[tarray, _tp.Union[tlists_int, tlists_str]]
+omc_msdec = _tp.Optional[tmc_msdec]
+
 tmc_msdec_int = _tp.Tuple[tarray, tlists_int]
 omc_msdec_int = _tp.Optional[tmc_msdec_int]
 
@@ -383,6 +389,12 @@ opart = _tp.Optional[tpart]
 
 tparts = _tp.List[tpart]
 oparts = _tp.Optional[tparts]
+
+tparts_int = _tp.List[tlists_int]
+oparts_int = _tp.Optional[tparts_int]
+
+tparts_str = _tp.List[tlists_str]
+oparts_str = _tp.Optional[tparts_str]
 
 tpprobs = _tp.Dict[str, float]
 opprobs = _tp.Optional[tpprobs]

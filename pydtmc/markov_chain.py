@@ -766,7 +766,7 @@ class MarkovChain(_bc.Model):
         return _a.mc_kemeny_constant(self)
 
     @_dc.cached_property
-    def lumping_partitions(self) -> _ct.tparts:
+    def lumping_partitions(self) -> _ct.tparts_str:
 
         r"""
         | A property representing the partitions of the Markov chain that satisfy the ordinary lumpability criterion:
