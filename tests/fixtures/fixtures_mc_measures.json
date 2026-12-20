@@ -420,6 +420,26 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 0.3,
+        "value": [
+          [0.0, 0.5],
+          [0.0, 0.0]
+        ]
+      },
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 1.0,
+        "value": [
+          [0.0, 0.5],
+          [0.0, 0.0]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 0,
@@ -1038,6 +1058,26 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 0.4,
+        "value": [
+          [0.00000000, 0.18421053],
+          [0.00000000, 0.00000000]
+        ]
+      },
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 0.9,
+        "value": [
+          [0.00000000, 0.18421053],
+          [0.00000000, 0.00000000]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 0,
@@ -1541,6 +1581,20 @@
         "states2": [0, 2],
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 2,
+        "fraction": 0.5,
+        "value": null
+      },
+      {
+        "states1": 1,
+        "states2": 2,
+        "fraction": 0.5,
         "value": null
       }
     ],
@@ -2072,6 +2126,28 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 1,
+        "states2": 2,
+        "fraction": 0.3,
+        "value": [
+          [0.00000000, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.33333333],
+          [0.00000000, 0.00000000, 0.00000000]
+        ]
+      },
+      {
+        "states1": 1,
+        "states2": [0, 2],
+        "fraction": 1.0,
+        "value": [
+          [0.00000000, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.33333333],
+          [0.00000000, 0.00000000, 0.00000000]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 0,
@@ -2582,6 +2658,20 @@
         "states2": 2,
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 0.0,
+        "value": null
+      },
+      {
+        "states1": 0,
+        "states2": 2,
+        "fraction": 0.0,
         "value": null
       }
     ],
@@ -3233,6 +3323,28 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 2,
+        "states2": 0,
+        "fraction": 0.3,
+        "value": [
+          [0.00000000, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.00000000],
+          [0.12941176, 0.00000000, 0.00000000]
+        ]
+      },
+      {
+        "states1": 2,
+        "states2": 0,
+        "fraction": 0.95,
+        "value": [
+          [0.00000000, 0.00000000, 0.00000000],
+          [0.00924370, 0.00000000, 0.00000000],
+          [0.12941176, 0.00924370, 0.00000000]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 2,
@@ -3876,6 +3988,28 @@
           [0.000, 0.000, 0.000],
           [0.000, 0.000, 0.000],
           [0.000, 0.125, 0.000]
+        ]
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 2,
+        "fraction": 0.6,
+        "value": [
+          [0.0000, 0.0625, 0.0000],
+          [0.0000, 0.0000, 0.0625],
+          [0.0000, 0.0000, 0.0000]
+        ]
+      },
+      {
+        "states1": 2,
+        "states2": 0,
+        "fraction": 0.6,
+        "value": [
+          [0.0000, 0.0000, 0.0000],
+          [0.0625, 0.0000, 0.0000],
+          [0.0000, 0.0625, 0.0000]
         ]
       }
     ],
@@ -4542,6 +4676,28 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 1,
+        "states2": 2,
+        "fraction": 0.2,
+        "value": [
+          [0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.1],
+          [0.0, 0.0, 0.0]
+        ]
+      },
+      {
+        "states1": 1,
+        "states2": 2,
+        "fraction": 0.8,
+        "value": [
+          [0.00, 0.00, 0.05],
+          [0.05, 0.00, 0.10],
+          [0.00, 0.00, 0.00]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 1,
@@ -5060,6 +5216,20 @@
         "states2": [0, 2],
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": [2, 3],
+        "fraction": 0.4,
+        "value": null
+      },
+      {
+        "states1": 3,
+        "states2": [1, 2],
+        "fraction": 0.7,
         "value": null
       }
     ],
@@ -5714,6 +5884,30 @@
           [0.00000000, 0.00000000, 0.00754853, 0.04378145],
           [0.05132998, 0.00000000, 0.00251618, 0.00654206],
           [0.00000000, 0.00000000, 0.00000000, 0.01006470],
+          [0.00000000, 0.00000000, 0.00000000, 0.00000000]
+        ]
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 2,
+        "fraction": 0.3,
+        "value": [
+          [0.0000000, 0.0000000, 0.0588785, 0.0000000],
+          [0.0000000, 0.0000000, 0.0000000, 0.0000000],
+          [0.0000000, 0.0000000, 0.0000000, 0.0000000],
+          [0.0000000, 0.0000000, 0.0000000, 0.0000000]
+        ]
+      },
+      {
+        "states1": 1,
+        "states2": 3,
+        "fraction": 1.0,
+        "value": [
+          [0.00000000, 0.00000000, 0.00754853, 0.04378145],
+          [0.05132998, 0.00000000, 0.00251618, 0.00654206],
+          [0.00000000, 0.00000000, 0.00000000, 0.01006471],
           [0.00000000, 0.00000000, 0.00000000, 0.00000000]
         ]
       }
@@ -6396,6 +6590,32 @@
         ]
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": [3, 4],
+        "fraction": 0.0,
+        "value": [
+          [0.0, 0.0, 0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0, 0.0, 0.0]
+        ]
+      },
+      {
+        "states1": 4,
+        "states2": 2,
+        "fraction": 1.0,
+        "value": [
+          [0.00000000, 0.00000000, 0.10510511, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000],
+          [0.00000000, 0.00000000, 0.00000000, 0.00000000, 0.00000000],
+          [0.10510511, 0.00000000, 0.00000000, 0.00000000, 0.00000000]
+        ]
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 0,
@@ -6935,6 +7155,20 @@
         "value": null
       }
     ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": 0,
+        "states2": 1,
+        "fraction": 0.35,
+        "value": null
+      },
+      {
+        "states1": 3,
+        "states2": [2, 4],
+        "fraction": 0.65,
+        "value": null
+      }
+    ],
     "reactive_paths_data": [
       {
         "states1": 0,
@@ -7452,6 +7686,20 @@
         "states2": [2, 4],
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": [0, 2],
+        "states2": [3, 5],
+        "fraction": 0.1,
+        "value": null
+      },
+      {
+        "states1": [0, 2],
+        "states2": [4, 5],
+        "fraction": 0.2,
         "value": null
       }
     ],
@@ -7998,6 +8246,20 @@
         "states2": 0,
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": [0, 1],
+        "states2": 1,
+        "fraction": 0.5,
+        "value": null
+      },
+      {
+        "states1": [0, 3],
+        "states2": 2,
+        "fraction": 0.5,
         "value": null
       }
     ],
@@ -8650,6 +8912,20 @@
         "states2": [2, 5, 6],
         "net": true,
         "partitions": null,
+        "value": null
+      }
+    ],
+    "reactive_flux_dominant_data": [
+      {
+        "states1": [0, 11],
+        "states2": [1, 10],
+        "fraction": 0.3,
+        "value": null
+      },
+      {
+        "states1": [2, 4],
+        "states2": [6, 8],
+        "fraction": 0.3,
         "value": null
       }
     ],

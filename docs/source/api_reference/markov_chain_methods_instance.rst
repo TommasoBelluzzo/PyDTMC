@@ -48,6 +48,7 @@ Instance Methods
       propagate,
       reactive_density,
       reactive_flux,
+      reactive_flux_dominant,
       reactive_paths,
       reaction_rate,
       recurrence_times,

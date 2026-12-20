@@ -2710,6 +2710,48 @@ class MarkovChain(_bc.Model):
 
         return _a.mc_reactive_flux(self, states1, states2, net, partition)
 
+    @_dc.object_mark(aliases=['rfd'])
+    def reactive_flux_dominant(self, states1: _ct.tstates, states2: _ct.tstates, fraction: float) -> _ct.oarray:
+
+        r"""
+        | The method computes the net reactive flux carried by the dominant reactive pathways between two disjoint subsets of the state space:
+        | :math:`f_{ij}^{\mathrm{d}} = \sum_{\gamma \in \Gamma : (i,j) \in \gamma} \Phi(\gamma)` where:
+
+        - :math:`\Gamma` is the set of selected dominant reactive pathways;
+        - :math:`\gamma` is a directed pathway from the first subset to the second;
+        - :math:`\Phi(\gamma)` is the flux carried by pathway :math:`\gamma`.
+
+        | **Notes:**
+
+        - The dominant reactive flux retains only the contributions of the selected pathways to the net reactive flux.
+        - Pathways are extracted iteratively, as in **reactive_paths**, until the requested fraction of the total reactive flux is reached or no further pathways exist.
+        - Complete pathways are retained, so the resulting fraction may exceed the requested value.
+        - A fraction of 0 returns a zero matrix, whereas a fraction of 1 retains all extractable pathways, excluding residual cyclic fluxes.
+        - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
+        - The method can also be accessed through the alias **rfd**.
+
+        :param states1: the first subset of the state space.
+        :param states2: the second subset of the state space.
+        :param fraction: the target fraction of the total reactive flux.
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            states1 = _v.validate_labels_current(states1, self.__states, True)
+            states2 = _v.validate_labels_current(states2, self.__states, True)
+            fraction = _v.validate_float(fraction, lower_limit=(0.0, False), upper_limit=(1.0, False))
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        intersection = _np.intersect1d(states1, states2)
+
+        if len(intersection) > 0:  # pragma: no cover
+            raise _ValidationError(f'The subset of states must be disjoint. An intersection has been detected: {", ".join([str(i) for i in intersection])}.')
+
+        return _a.mc_reactive_flux_dominant(self, states1, states2, fraction)
+
     @_dc.object_mark(aliases=['rp'])
     def reactive_paths(self, states1: _ct.tstates, states2: _ct.tstates, maximum_paths: int = 10, output_indices: bool = False) -> _ct.orpaths:
 

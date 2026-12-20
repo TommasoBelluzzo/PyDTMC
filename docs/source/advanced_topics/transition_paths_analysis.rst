@@ -129,3 +129,17 @@ The resulting matrix is:
 | The value ``0.0429`` at row ``Cool`` and column ``Warm`` represents net reactive flow along that transition.
 | The same flow continues from ``Warm`` to ``Hot``.
 | In this model, the route ``Cool`` → ``Warm`` → ``Hot`` is the only way to reach the target without revisiting ``Cool``.
+
+Dominant Reactive Flux
+----------------------
+
+| When several reactive pathways exist, the dominant reactive flux highlights those carrying the greatest probability flow.
+| The requested fraction refers to the total flux leaving the source states, rather than the sum of all matrix entries.
+| Complete pathways are retained until that fraction is reached.
+
+.. code-block:: python
+
+   print(np.round(mc.reactive_flux_dominant(['Cool'], ['Hot'], 0.8), 4))
+
+| In this example, the single pathway carries the entire reactive flux, so the resulting matrix is identical to the net reactive flux.
+| In larger chains, weaker pathways can be omitted to highlight the main routes between source and target states.

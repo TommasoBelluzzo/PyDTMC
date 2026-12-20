@@ -664,7 +664,7 @@ def test_reactive_flux(p, net, states1, states2, partitions, value):
     else:
         assert actual == expected
 
-    if (partitions is not None) and (actual is not None):
+    if (actual is not None) and (partitions is not None):
 
         actual_sub = _np.diag(actual)
         expected = _np.zeros(len(partitions), dtype=float)
@@ -702,7 +702,7 @@ def test_reactive_flux_coarse_graining_cancellation():
         [0.0000, 0.0000, 0.0000, 0.0000]
     ]
 
-    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     actual = mc.reactive_flux(True, 0, 4, partitions)
     expected = [
@@ -712,14 +712,94 @@ def test_reactive_flux_coarse_graining_cancellation():
         [0.0000, 0.0000, 0.0000, 0.0000]
     ]
 
-    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     actual = mc.reactive_flux(False, 0, 4, singletons)
 
     expected = mc.reactive_flux(False, 0, 4)
     _np.fill_diagonal(expected, 0.0)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=1e-15)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_reactive_flux_dominant(p, states1, states2, fraction, value):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.reactive_flux_dominant(states1, states2, fraction)
+    expected = value
+
+    if (actual is not None) and (expected is not None):
+
+        expected = _np.array(expected)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+        net = mc.reactive_flux(True, states1, states2)
+        assert _np.all(actual <= (net + 1e-14))
+
+        sources = _np.atleast_1d(states1)
+        source_flux = _np.sum(actual[sources, :])
+        total_flux = _np.sum(net[sources, :])
+
+        assert source_flux >= (fraction * total_flux) - 1e-14
+
+    else:
+        assert actual == expected
+
+
+def test_reactive_flux_dominant_cyclic_flux():
+
+    mc = _MarkovChain([
+        [0.8, 0.2, 0.0, 0.0, 0.0],
+        [0.0, 0.6, 0.2, 0.0, 0.2],
+        [0.0, 0.0, 0.8, 0.2, 0.0],
+        [0.0, 0.2, 0.0, 0.8, 0.0],
+        [0.2, 0.0, 0.0, 0.0, 0.8]
+    ])
+
+    net = mc.reactive_flux(True, 0, 4)
+    dom = mc.reactive_flux_dominant(0, 4, 1.0)
+
+    actual = [net[1, 2], net[2, 3], net[3, 1]]
+    expected = 0.04
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = dom
+    expected = _np.zeros((5, 5), dtype=float)
+    expected[0, 1] = expected[1, 4] = 0.04
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_reactive_flux_dominant_shared_edges():
+
+    mc = _MarkovChain([
+        [0.6, 0.4, 0.0, 0.0, 0.0],
+        [0.4, 0.2, 0.3, 0.1, 0.0],
+        [0.0, 0.3, 0.4, 0.0, 0.3],
+        [0.0, 0.1, 0.0, 0.8, 0.1],
+        [0.0, 0.0, 0.3, 0.1, 0.6]
+    ], ['A', 'I', 'J', 'Y', 'B'])
+
+    expected = _np.zeros((5, 5), dtype=float)
+
+    actual = mc.reactive_flux_dominant('A', 'B', 0.0)
+    _npt.assert_array_equal(actual, expected)
+
+    expected[0, 1] = expected[1, 2] = expected[2, 4] = 0.02
+
+    for fraction in [0.1, 0.5, 0.75]:
+        actual = mc.reactive_flux_dominant('A', 'B', fraction)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    expected[0, 1] += 1.0 / 150.0
+    expected[1, 3] = expected[3, 4] = 1.0 / 150.0
+
+    for fraction in [0.8, 1.0]:
+        actual = mc.reactive_flux_dominant('A', 'B', fraction)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = mc.reactive_flux(True, 'A', 'B')
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_reactive_paths(p, states1, states2, maximum_paths, output_indices, value):

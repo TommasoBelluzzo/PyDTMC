@@ -62,6 +62,7 @@ __all__ = [
     'mc_reaction_rate',
     'mc_reactive_density',
     'mc_reactive_flux',
+    'mc_reactive_flux_dominant',
     'mc_reactive_paths',
     'mc_recurrence_times',
     'mc_relaxation_rate',
@@ -88,6 +89,7 @@ __all__ = [
 import heapq as _hq
 import itertools as _it
 import math as _mt
+import typing as _tp
 
 # Libraries
 
@@ -138,6 +140,70 @@ def _build_observable_matrix(p: _ct.tarray, observable: _ct.tobsv, observable_pa
         g[positive] = _np.log(p[positive]) - _np.log(_np.transpose(p)[positive])
 
     return g
+
+
+def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct.tlist_int) -> _tp.Iterator[_tp.Tuple[_ct.ttup_int, float]]:
+
+    size = rf.shape[0]
+
+    sources = set(states1)
+    targets = set(states2)
+
+    rf[:, states1] = 0.0
+    rf[states2, :] = 0.0
+
+    while True:
+
+        queue = [(-float('inf'), 1, (i,)) for i in sorted(sources)]
+        _hq.heapify(queue)
+
+        best = {i: (float('inf'), 1, (i,)) for i in sources}
+
+        selected = None
+
+        while queue:
+
+            negative_flux, length, path = _hq.heappop(queue)
+
+            i = path[-1]
+            flux = -negative_flux
+
+            if best.get(i) != (flux, length, path):  # pragma: no cover
+                continue
+
+            if i in targets:
+                selected = (path, flux)
+                break
+
+            for j in range(size):
+
+                capacity = float(rf[i, j])
+
+                if (capacity <= 0.0) or (j in path):
+                    continue
+
+                next_flux = min(flux, capacity)
+                next_path = path + (j,)
+                next_key = (-next_flux, len(next_path), next_path)
+
+                previous = best.get(j)
+
+                if (previous is None) or (next_key < (-previous[0], previous[1], previous[2])):
+
+                    best[j] = (next_flux, len(next_path), next_path)
+                    _hq.heappush(queue, next_key)
+
+        if selected is None:
+            break
+
+        path, flux = selected
+
+        for i, j in zip(path[:-1], path[1:]):
+            rf[i, j] = max(0.0, rf[i, j] - flux)
+
+        flux = float(flux)
+
+        yield path, flux
 
 
 def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
@@ -2655,71 +2721,49 @@ def mc_reactive_flux(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int
     return rf
 
 
+def mc_reactive_flux_dominant(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int, fraction: float) -> _ct.oarray:
+
+    if not mc.is_irreducible:
+        return None
+
+    rf = mc_reactive_flux(mc, states1, states2, True)
+    rfd = _np.zeros_like(rf, dtype=float)
+
+    if fraction == 0.0:
+        return rfd
+
+    total = float(_np.sum(rf[states1, :]))
+
+    if total == 0.0:
+        return rfd
+
+    threshold = fraction * total
+    accumulated = 0.0
+
+    for path, flux in _extract_reactive_paths(rf, states1, states2):
+
+        for i, j in zip(path[:-1], path[1:]):
+            rfd[i, j] += flux
+
+        accumulated += flux
+
+        if (fraction < 1.0) and ((accumulated >= threshold) or _np.isclose(accumulated, threshold, rtol=_c.FTOL, atol=0.0)):
+            break
+
+    return rfd
+
+
 def mc_reactive_paths(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.tlist_int, maximum_paths: int) -> _ct.orpaths_str:
 
     if not mc.is_irreducible:
         return None
 
-    size, states = mc.size, mc.states
-
-    sources = set(states1)
-    targets = set(states2)
-
+    states = mc.states
     rf = mc_reactive_flux(mc, states1, states2, True)
-    rf[:, states1] = 0.0
-    rf[states2, :] = 0.0
 
-    rp = []
-
-    for _ in range(maximum_paths):
-
-        queue = [(-float('inf'), 1, (i,)) for i in sorted(sources)]
-        _hq.heapify(queue)
-
-        best = {i: (float('inf'), 1, (i,)) for i in sources}
-
-        selected = None
-
-        while queue:
-
-            negative_flux, length, path = _hq.heappop(queue)
-
-            i = path[-1]
-            flux = -negative_flux
-
-            if best.get(i) != (flux, length, path):  # pragma: no cover
-                continue
-
-            if i in targets:
-                selected = (path, flux)
-                break
-
-            for j in range(size):
-
-                capacity = float(rf[i, j])
-
-                if (capacity <= 0.0) or (j in path):
-                    continue
-
-                next_flux = min(flux, capacity)
-                next_path = path + (j,)
-                next_key = (-next_flux, len(next_path), next_path)
-
-                previous = best.get(j)
-
-                if (previous is None) or (next_key < (-previous[0], previous[1], previous[2])):
-
-                    best[j] = (next_flux, len(next_path), next_path)
-                    _hq.heappush(queue, next_key)
-
-        if selected is None:
-            break
-
-        path, flux = selected
-
-        for i, j in zip(path[:-1], path[1:]):
-            rf[i, j] = max(0.0, rf[i, j] - flux)
-
-        rp.append((tuple(states[index] for index in path), float(flux)))
+    rp = [
+        (tuple(states[index] for index in path), flux)
+        for _, (path, flux) in zip(range(maximum_paths), _extract_reactive_paths(rf, states1, states2))
+    ]
 
     return rp
