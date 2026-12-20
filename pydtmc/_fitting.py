@@ -442,14 +442,14 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
     return p
 
 
-def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, states: _ct.tlists_int) -> _ct.tmc_gen:
+def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, states: _ct.tlists_int, lag: int, overlapping: bool) -> _ct.tmc_gen:
 
     size = len(possible_states)
 
     counts = _np.zeros((size, size), dtype=float)
 
     for states_current in states:
-        _np.add.at(counts, (states_current[:-1], states_current[1:]), 1.0)
+        counts += _n.count_transitions(states_current, size, lag, overlapping, True)
 
     if fitting_type == 'rmle':
 

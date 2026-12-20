@@ -97,10 +97,7 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
 
     def _change_point_statistic(cps_n, cps_sequence):
 
-        cps_transitions = _np.zeros((cps_n, cps_n), dtype=int)
-
-        for cps_i, cps_j in zip(cps_sequence[:-1], cps_sequence[1:]):
-            cps_transitions[cps_i, cps_j] += 1
+        cps_transitions = _n.count_transitions(cps_sequence, cps_n, 1, True, False)
 
         first = _np.zeros((cps_n, cps_n), dtype=int)
         second = _np.copy(cps_transitions)
@@ -294,10 +291,7 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
 
     for sequence in state_sequences:
 
-        f = _np.zeros((n, n), dtype=float)
-
-        for i, j in zip(sequence[:-1], sequence[1:]):
-            f[i, j] += 1.0
+        f = _n.count_transitions(sequence, n, 1, True, True)
 
         fs.append(f)
         f_pooled += f
@@ -374,11 +368,7 @@ def assess_independence(possible_states: _ct.tlist_str, states: _ct.tseq, method
 
     def _pearson_statistic(ps_n, ps_sequence):
 
-        counts = _np.zeros((ps_n, ps_n), dtype=int)
-
-        for i, j in zip(ps_sequence[:-1], ps_sequence[1:]):
-            counts[i, j] += 1
-
+        counts = _n.count_transitions(ps_sequence, ps_n, 1, True, False)
         counts = counts[_np.sum(counts, axis=1) > 0, :]
         counts = counts[:, _np.sum(counts, axis=0) > 0]
 
@@ -520,9 +510,7 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
         p_value = float(_sps.chi2.sf(statistic, dof))
     else:
 
-        transitions = _np.zeros((n, n), dtype=int)
-        _np.add.at(transitions, (states[:-1], states[1:]), 1)
-
+        transitions = _n.count_transitions(states, n, 1, True, False)
         total_transitions = _np.sum(transitions, axis=1)
 
         if _np.any(total_transitions[_np.unique(states)] == 0):
@@ -569,6 +557,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
     | **Notes:**
 
+    - Overlapping observation pairs advance by one step, whereas non-overlapping pairs advance by the lag.
     - The assessment uses a likelihood-ratio (G) statistic, with p-values estimated through Monte Carlo simulation under a fitted first-order Markov model and the transition matrix re-estimated from each simulated sequence.
     - The p-values are adjusted for multiple testing using the Holm-Bonferroni method.
     - The returned dictionary maps each lag to a tuple containing the null-hypothesis rejection decision, the adjusted p-value, and a dictionary containing the test statistic and unadjusted p-value under the keys **statistic** and **p_value_raw**, respectively.
@@ -584,7 +573,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
     :param possible_states: the possible states of the process.
     :param states: the observed sequence of states.
-    :param maximum_lag: the maximum investigated lag, inclusively (at least 2 and less than the sequence length).
+    :param maximum_lag: the largest lag between paired observations to investigate.
     :param overlapping: a boolean indicating whether to count overlapping lagged observations.
     :param significance: the significance level used to determine whether to reject the null hypotheses.
     :param simulations: the number of Monte Carlo simulations.
@@ -592,10 +581,10 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
     :raises ValidationError: if any input argument is not compliant.
     """
 
-    def _calculate_statistics(cs_sequence, cs_p, cs_observed):
+    def _calculate_statistics(cs_observed, cs_n, cs_maximum_lag, cs_overlapping, cs_sequence, cs_p):
 
-        cs_statistics = _np.zeros(maximum_lag - 1)
-        cs_informative = _np.ones(maximum_lag - 1, dtype=bool)
+        cs_statistics = _np.zeros(cs_maximum_lag - 1)
+        cs_informative = _np.ones(cs_maximum_lag - 1, dtype=bool)
 
         if _np.all(_np.count_nonzero(cs_p, axis=1) == 1):
             cs_informative.fill(False)
@@ -607,10 +596,10 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
         with _np.errstate(divide='ignore'):
             cs_log_p = _np.log(cs_p)
 
-        for cs_lag in range(2, maximum_lag + 1):
+        for cs_lag in range(2, cs_maximum_lag + 1):
 
-            cs_power = _n.normalize_matrix(cs_power @ cs_p)
-            cs_counts = _count_transitions(cs_sequence, cs_lag)
+            cs_counts = _n.count_transitions(cs_sequence, cs_n, cs_lag, cs_overlapping, False)
+            cs_power = _n.normalize_matrix(_np.dot(cs_power, cs_p))
 
             cs_totals = _np.sum(cs_counts, axis=1, keepdims=True)
             cs_expected = cs_totals * cs_power
@@ -662,14 +651,6 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
         return cs_statistics, cs_informative
 
-    def _count_transitions(ct_sequence, ct_lag):
-
-        ct_step = 1 if overlapping else ct_lag
-        ct_origins = ct_sequence[:-ct_lag:ct_step]
-        ct_destinations = ct_sequence[ct_lag::ct_step]
-
-        return _np.bincount(ct_origins * n + ct_destinations, minlength=n * n).reshape(n, n)
-
     try:
 
         rng = _u.create_rng(seed)
@@ -687,13 +668,13 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
     n, length = len(observed_states), len(sequence)
     lags = range(2, maximum_lag + 1)
 
-    transitions = _count_transitions(sequence, 1)
+    transitions = _n.count_transitions(sequence, n, 1, overlapping, False)
 
     if _np.any(_np.sum(transitions, axis=1) == 0):
         return {lag: (None, float('nan'), {'statistic': float('nan'), 'p_value_raw': float('nan')}) for lag in lags}
 
-    probabilities = _n.normalize_matrix(transitions.astype(float))
-    statistics, informative = _calculate_statistics(sequence, probabilities, True)
+    p = _n.normalize_matrix(transitions.astype(float))
+    statistics, informative = _calculate_statistics(True, n, maximum_lag, overlapping, sequence, p)
 
     raw = _np.ones(maximum_lag - 1, dtype=float)
 
@@ -701,8 +682,8 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
         batch_size = max(1, min(64, (2**20) // max(length, n)))
 
-        probabilities_cs = _np.cumsum(probabilities, axis=1)
-        probabilities_cs /= probabilities_cs[:, -1, _np.newaxis]
+        p_cs = _np.cumsum(p, axis=1)
+        p_cs /= p_cs[:, -1, _np.newaxis]
 
         exceedances = _np.zeros(maximum_lag - 1, dtype=int)
 
@@ -716,15 +697,16 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
             if size == 1:
                 for i, draw in enumerate(draws[0, :], 1):
-                    simulated_sequences[0, i] = _np.searchsorted(probabilities_cs[simulated_sequences[0, i - 1], :], draw, side='right')
+                    simulated_sequences[0, i] = _np.searchsorted(p_cs[simulated_sequences[0, i - 1], :], draw, side='right')
             else:
                 for i in range(1, length):
-                    simulated_sequences[:, i] = _np.sum(draws[:, i - 1, _np.newaxis] >= probabilities_cs[simulated_sequences[:, i - 1], :], axis=1)
+                    simulated_sequences[:, i] = _np.sum(draws[:, i - 1, _np.newaxis] >= p_cs[simulated_sequences[:, i - 1], :], axis=1)
 
             for simulated_sequence in simulated_sequences:
 
-                simulated_p = _n.normalize_matrix(_count_transitions(simulated_sequence, 1).astype(float), 'uniform')
-                simulated_statistics, _ = _calculate_statistics(simulated_sequence, simulated_p, False)
+                simulated_c = _n.count_transitions(simulated_sequence, n, 1, overlapping, True)
+                simulated_p = _n.normalize_matrix(simulated_c, 'uniform')
+                simulated_statistics, _ = _calculate_statistics(False, n, maximum_lag, overlapping, simulated_sequence, simulated_p)
 
                 informative &= _np.isfinite(simulated_statistics)
 
@@ -988,10 +970,8 @@ def assess_theoretical_compatibility(mc: _ct.tmc, states: _ct.tseq, significance
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
     p, n = mc.p, mc.size
-    f = _np.zeros((n, n), dtype=int)
 
-    for i, j in zip(states[:-1], states[1:]):
-        f[i, j] += 1
+    f = _n.count_transitions(states, n, 1, True, False)
 
     if _np.any(f[p == 0.0] > 0):
         return True, 0.0, {'statistic': float('inf'), 'dof': float('nan')}
@@ -1156,14 +1136,11 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
     n = len(possible_states)
+
     counts = _np.zeros((n, n), dtype=float)
 
     for sequence in state_sequences:
-
-        if len(sequence) <= lag:  # pragma: no cover
-            continue
-
-        _np.add.at(counts, (sequence[:-lag], sequence[lag:]), 1.0)
+        counts += _n.count_transitions(sequence, n, lag, True, True)
 
     total = _np.sum(counts)
 

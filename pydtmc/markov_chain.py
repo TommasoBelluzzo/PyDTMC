@@ -4099,15 +4099,16 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, states: _ct.tseqs_f, fitting_param: _ct.tany = None) -> _ct.tmc:
+    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, states: _ct.tseqs_f, lag: int = 1, overlapping: bool = True, fitting_param: _ct.tany = None) -> _ct.tmc:
 
         r"""
         | The method fits a Markov chain from one or more observed sequences of states using transition counts:
-        | :math:`c_{ij} = \sum_{t=0}^{T-1}\mathbb{1}_{\{X_t=i,\ X_{t+1}=j\}}` where :math:`c_{ij}` is the number of observed transitions from state :math:`i` to state :math:`j`.
+        | :math:`c_{ij}(\ell) = \sum_{t \in \mathcal{T}_{\ell}}\mathbb{1}_{\{X_t=i,\ X_{t+\ell}=j\}}` where :math:`\mathcal{T}_{\ell}` contains the valid origin indices for lag :math:`\ell`.
 
         | **Notes:**
 
-        - Transition counts are accumulated independently across sequences, without considering transitions between consecutive sequences.
+        - Overlapping observation pairs advance by one step, whereas non-overlapping pairs advance by the lag.
+        - Transition counts are accumulated independently across sequences, ignoring those whose length does not exceed the lag.
         - For **map** and **mle** approaches, transition probabilities are estimated independently for each origin state.
         - For the **map** approach, states with no observed outgoing transitions are assigned a transition distribution determined by the Dirichlet prior parameters.
         - For the **mle** approach, states with no observed outgoing transitions are assigned a uniform transition distribution.
@@ -4125,6 +4126,8 @@ class MarkovChain(_bc.Model):
          - **rmle** for reversible maximum-likelihood estimation.
         :param possible_states: the possible states of the process.
         :param states: the observed sequence(s) of states.
+        :param lag: the lag between paired observations.
+        :param overlapping: a boolean indicating whether to count overlapping lagged observations.
         :param fitting_param:
          - For **map**, a matrix of Dirichlet prior parameters (*if omitted, all entries are set to 1*).
          - For **mle**, a boolean indicating whether to apply additive smoothing (*if omitted, smoothing is disabled*).
@@ -4138,6 +4141,8 @@ class MarkovChain(_bc.Model):
             fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
             possible_states = _v.validate_labels_input(possible_states)
             states = _v.validate_sequences(states, possible_states, True)
+            lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, states)), True))
+            overlapping = _v.validate_boolean(overlapping)
 
             if fitting_param is not None:
                 if fitting_type == 'map':
@@ -4158,7 +4163,7 @@ class MarkovChain(_bc.Model):
             else:
                 fitting_param = 100000
 
-        p = _ft.mc_fit_sequence(fitting_type, fitting_param, possible_states, states)
+        p = _ft.mc_fit_sequence(fitting_type, fitting_param, possible_states, states, lag, overlapping)
         mc = MarkovChain(p, possible_states)
 
         return mc

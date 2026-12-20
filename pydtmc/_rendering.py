@@ -1503,7 +1503,7 @@ def plot_implied_timescales(lags: _ct.tlist_int, fitting_type: str, fitting_para
     for i, lag in enumerate(lags):
 
         try:
-            mc = _MarkovChain.fit_sequence(fitting_type, possible_states, states[::lag], fitting_param)
+            mc = _MarkovChain.fit_sequence(fitting_type, possible_states, states, lag, False, fitting_param)
         except ValueError:  # pragma: no cover
 
             if fitting_type != 'rmle':
@@ -1820,12 +1820,9 @@ def plot_sequence(plot_type: str, model: _ct.tmdl, steps: int, initial_state: _c
 
         for size, labels_name, labels, sequence in walks:
 
-            sequence_matrix = _np.zeros((size, size), dtype=float)
-
-            for i in range(1, steps + 1):
-                sequence_matrix[sequence[i - 1], sequence[i]] += 1.0
-
+            sequence_matrix = _n.count_transitions(sequence, size, 1, True, True)
             sequence_matrix /= _np.sum(sequence_matrix)
+
             panels.append((labels_name, labels, sequence_matrix))
 
         color_map = _get_colormap()
