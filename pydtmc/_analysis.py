@@ -1889,24 +1889,21 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
 
     if isinstance(time_points, int):
         time_points = [time_points]
-        time_points_integer = True
-        time_points_length = 1
-    else:
-        time_points_integer = False
-        time_points_length = len(time_points)
 
-    tcs = []
+    k = len(time_points)
+
+    tcs = _np.zeros(k, dtype=float)
 
     if time_points[-1] > size:
 
-        for i in range(time_points_length):
+        for i in range(k):
 
             p_times = _npl.matrix_power(p, time_points[i])
 
             m1 = _np.multiply(observations1, pi)
             m2 = _np.dot(p_times, observations2)
 
-            tcs.append(float(_np.dot(m1, m2)))
+            tcs[i] = _np.dot(m1, m2)
 
     else:
 
@@ -1914,7 +1911,7 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
 
         m = _np.multiply(observations1, pi)
 
-        for i in range(time_points_length):
+        for i in range(k):
 
             time_point = time_points[i]
 
@@ -1943,13 +1940,13 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
 
             start_values = (time_point, pk_i)
 
-            tcs.append(float(_np.dot(m, pk_i)))
+            tcs[i] = _np.dot(m, pk_i)
 
-    if time_points_integer:
-        return tcs[0]
+    evalues = mc.eigenvalues
+    left, right = _np.multiply(observations1, pi), observations2
+    amplitudes = _n.spectral_amplitudes(p, evalues, left, right)
 
-    return tcs
-
+    return tcs, amplitudes
 
 def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in) -> _ct.ttimes_out:
 
@@ -1962,25 +1959,22 @@ def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct
 
     if isinstance(time_points, int):
         time_points = [time_points]
-        time_points_integer = True
-        time_points_length = 1
-    else:
-        time_points_integer = False
-        time_points_length = len(time_points)
 
-    trs = []
+    k = len(time_points)
+
+    trs = _np.zeros(k, dtype=float)
 
     if time_points[-1] > size:
 
-        for i in range(time_points_length):
+        for i in range(k):
             p_times = _np.linalg.matrix_power(p, time_points[i])
-            trs.append(float(_np.dot(_np.dot(initial_distribution, p_times), observations)))
+            trs[i] = _np.dot(_np.dot(initial_distribution, p_times), observations)
 
     else:
 
         start_values = (None, None)
 
-        for i in range(time_points_length):
+        for i in range(k):
 
             time_point = time_points[i]
 
@@ -2009,12 +2003,13 @@ def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct
 
             start_values = (time_point, pk_i)
 
-            trs.append(float(_np.dot(pk_i, observations)))
+            trs[i] = _np.dot(pk_i, observations)
 
-    if time_points_integer:
-        return trs[0]
+    evalues = mc.eigenvalues
+    left, right = initial_distribution, observations
+    amplitudes = _n.spectral_amplitudes(p, evalues, left, right)
 
-    return trs
+    return trs, amplitudes
 
 
 # RECURRENCE & EXPECTATIONS
