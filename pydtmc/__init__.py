@@ -28,6 +28,7 @@ __all__ = [
     # Plotting
     'plot_comparison',
     'plot_convergence',
+    'plot_correlation_fingerprint',
     'plot_decoding',
     'plot_flow',
     'plot_graph',
@@ -35,6 +36,7 @@ __all__ = [
     'plot_matrix',
     'plot_posterior',
     'plot_redistributions',
+    'plot_relaxation_fingerprint',
     'plot_residuals',
     'plot_sequence',
     'plot_spectrum',
@@ -78,6 +80,7 @@ from pydtmc.comparisons import (
 from pydtmc.plotting import (
     plot_comparison,
     plot_convergence,
+    plot_correlation_fingerprint,
     plot_decoding,
     plot_flow,
     plot_graph,
@@ -85,6 +88,7 @@ from pydtmc.plotting import (
     plot_matrix,
     plot_posterior,
     plot_redistributions,
+    plot_relaxation_fingerprint,
     plot_residuals,
     plot_sequence,
     plot_spectrum,

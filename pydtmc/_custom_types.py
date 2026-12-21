@@ -83,9 +83,9 @@ __all__ = [
     'thmm_step', 'ohmm_step',
     'tmc_gen', 'omc_gen',
     'tmc_gen_x', 'omc_gen_x',
-    'tmc_msdec', 'omc_msdec',
-    'tmc_msdec_int', 'omc_msdec_int',
-    'tmc_msdec_str', 'omc_msdec_str',
+    'tmsdec', 'omsdec',
+    'tmsdec_int', 'omsdec_int',
+    'tmsdec_str', 'omsdec_str',
     'tobs', 'oobs',
     'tobsv', 'oobsv',
     'tpart', 'opart',
@@ -369,14 +369,14 @@ omc_gen = _tp.Optional[tmc_gen]
 tmc_gen_x = _tp.Tuple[tarray, tlist_str]
 omc_gen_x = _tp.Optional[tmc_gen_x]
 
-tmc_msdec = _tp.Tuple[tarray, _tp.Union[tlists_int, tlists_str]]
-omc_msdec = _tp.Optional[tmc_msdec]
+tmsdec = _tp.Tuple[tarray, _tp.Union[tlists_int, tlists_str]]
+omsdec = _tp.Optional[tmsdec]
 
-tmc_msdec_int = _tp.Tuple[tarray, tlists_int]
-omc_msdec_int = _tp.Optional[tmc_msdec_int]
+tmsdec_int = _tp.Tuple[tarray, tlists_int]
+omsdec_int = _tp.Optional[tmsdec_int]
 
-tmc_msdec_str = _tp.Tuple[tarray, tlists_str]
-omc_msdec_str = _tp.Optional[tmc_msdec_str]
+tmsdec_str = _tp.Tuple[tarray, tlists_str]
+omsdec_str = _tp.Optional[tmsdec_str]
 
 tobs = _tp.Union[str, tmat]
 oobs = _tp.Optional[tobs]
@@ -426,7 +426,7 @@ otfunc = _tp.Optional[ttfunc]
 ttimes_in = _tp.Union[int, tlist_int]
 otimes_in = _tp.Optional[ttimes_in]
 
-ttimes_out = _tp.Union[float, tlist_float]
+ttimes_out = _tp.Tuple[tarray, oarray]
 otimes_out = _tp.Optional[ttimes_out]
 
 twgts = _tp.Union[tnum, tvec]

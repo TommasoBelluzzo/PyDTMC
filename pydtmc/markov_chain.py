@@ -428,8 +428,8 @@ class MarkovChain(_bc.Model):
     def eigenvalue_moduli(self) -> _ct.tarray:
 
         r"""
-        | A property representing the moduli of the eigenvalues of the transition matrix of the Markov chain:
-        | :math:`|\lambda_i|` where :math:`\lambda_i` is an eigenvalue of the transition matrix.
+        | A property representing the eigenvalue moduli of the Markov chain's transition matrix:
+        | :math:`|\lambda_i|` where :math:`\lambda_i` is an eigenvalue of :math:`P`.
 
         | **Notes:**
 
@@ -437,7 +437,22 @@ class MarkovChain(_bc.Model):
         - Eigenvalues are counted according to their algebraic multiplicity.
         """
 
-        return _n.eigenvalues_sorted(self.__p)
+        return _np.abs(self.eigenvalues)
+
+    @_dc.cached_property
+    def eigenvalues(self) -> _ct.tarray:
+
+        r"""
+        | A property representing the eigenvalues of the Markov chain's transition matrix:
+        | :math:`\det(P - \lambda_i I) = 0` where :math:`I` is the identity matrix.
+
+        | **Notes:**
+
+        - The eigenvalues are sorted by ascending modulus, with ties resolved by ascending real and then imaginary components.
+        - Eigenvalues are counted according to their algebraic multiplicity.
+        """
+
+        return _n.calculate_eigenvalues(self.__p)
 
     @_dc.cached_property
     def entropy_production_rate(self) -> _ct.tlist_float:
@@ -1092,7 +1107,7 @@ class MarkovChain(_bc.Model):
         elif self.period > 1:
             slem = 1.0
         else:
-            slem = _n.slem(self.eigenvalue_moduli)
+            slem = _n.calculate_slem(self.eigenvalue_moduli)
 
         return slem
 
@@ -2285,7 +2300,7 @@ class MarkovChain(_bc.Model):
 
         return mc
 
-    def metastable_decomposition(self, s: int, robust: bool) -> _ct.omc_msdec_str:
+    def metastable_decomposition(self, s: int, robust: bool) -> _ct.omsdec_str:
 
         r"""
         | The method attempts to decompose the state space of the Markov chain into the given number of metastable sets using Perron Cluster Cluster Analysis (PCCA).
@@ -3264,12 +3279,22 @@ class MarkovChain(_bc.Model):
         - :math:`\pi` is the unique stationary distribution;
         - :math:`t` is the time lag.
 
+        | When a numerically reliable eigendecomposition :math:`P = V\Lambda V^{-1}` exists, the spectral amplitudes are given by:
+        | :math:`A_i = (f^\top D_\pi v_i)(\ell_i^\top g)`, so that :math:`\mathcal{C}_{fg}(t) = \sum_i A_i\lambda_i^t` where:
+
+        - :math:`\Lambda = \operatorname{diag}(\lambda_1,\ldots,\lambda_n)` is the diagonal matrix of eigenvalues;
+        - :math:`D_\pi = \operatorname{diag}(\pi)` is the diagonal matrix of stationary probabilities;
+        - :math:`v_i` is the :math:`i`-th column of :math:`V`;
+        - :math:`\ell_i^\top` is the :math:`i`-th row of :math:`V^{-1}`.
+
         | **Notes:**
 
-        - The input sequences define count-valued state observables; their ordering does not affect the computed correlations.
+        - The method returns a tuple containing the correlation values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
+        - The ordering of states within the input sequences does not affect the computed correlations.
         - If the second sequence is omitted, the autocorrelation of the first sequence is computed.
-        - The correlations are not centered or normalized.
-        - A single time point produces a :py:class:`float`; multiple time points produce a list of floating-point values.
+        - The correlations are neither centered nor normalized.
+        - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
+        - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
         - If the Markov chain has multiple stationary distributions, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **tc**.
 
@@ -3304,11 +3329,19 @@ class MarkovChain(_bc.Model):
         - :math:`f(j)` is the number of occurrences of state :math:`j` in the given sequence;
         - :math:`X_t` is the state occupied at time :math:`t`.
 
+        | When a numerically reliable eigendecomposition :math:`P = V\Lambda V^{-1}` exists, the spectral amplitudes are given by:
+        | :math:`A_i = (\mu v_i)(\ell_i^\top f)`, so that :math:`\mathbb{E}_{\mu}[f(X_t)] = \sum_i A_i\lambda_i^t` where:
+
+        - :math:`\Lambda = \operatorname{diag}(\lambda_1,\ldots,\lambda_n)` is the diagonal matrix of eigenvalues;
+        - :math:`v_i` is the :math:`i`-th column of :math:`V`;
+        - :math:`\ell_i^\top` is the :math:`i`-th row of :math:`V^{-1}`.
+
         | **Notes:**
 
-        - The input sequence defines a count-valued state observable; its ordering does not affect the computed expectations.
-        - The computation includes time 0 when requested.
-        - A single time point produces a :py:class:`float`; multiple time points produce a list of floating-point values.
+        - The method returns a tuple containing the expected values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
+        - The ordering of states within the input sequence does not affect the computed expectations.
+        - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
+        - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
         - The method can also be accessed through the alias **tr**.
 
         :param states: the observed sequence of states.
