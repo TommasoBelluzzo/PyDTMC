@@ -5,14 +5,15 @@ from __future__ import annotations
 __all__ = [
     'accessibility_matrix',
     'build_restricted_system',
+    'calculate_eigenvalues',
     'calculate_magnitude',
     'calculate_periods',
+    'calculate_slem',
     'clean_variance',
     'communication_matrix',
     'count_transitions',
     'density',
     'dirichlet_divergence',
-    'eigenvalues_sorted',
     'find_cyclic_classes',
     'find_lumping_partitions',
     'find_redundant_states',
@@ -28,8 +29,8 @@ __all__ = [
     'normalize_matrix',
     'randomized_quantile_residuals',
     'reversible_laplacian_eigenvalues',
-    'slem',
     'solve_restricted_system',
+    'spectral_amplitudes',
     'verify_reachability'
 ]
 
@@ -659,15 +660,27 @@ def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, reference: int) -> _ct
 
 # SPECTRAL ALGORITHMS
 
-def eigenvalues_sorted(m: _ct.tarray) -> _ct.tarray:
+def calculate_eigenvalues(m: _ct.tarray) -> _ct.tarray:
 
-    evalues = _npl.eigvals(m)
-    evalues = _np.sort(_np.abs(evalues))
+    evalues = _npl.eigvals(m).astype(complex)
+
+    indices = _np.lexsort((_np.imag(evalues), _np.real(evalues), _np.abs(evalues)))
+    evalues = evalues[indices]
 
     return evalues
 
 
-def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool) -> _ct.tmc_msdec_int:
+def calculate_slem(evalues: _ct.tarray) -> _ct.ofloat:
+
+    value = min(1.0, float(evalues[-2]))
+
+    if value <= _c.FTOL:
+        value = 0.0
+
+    return value
+
+
+def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool) -> _ct.tmsdec_int:
 
     def _memberships(m_flat, m_x, m_s):
 
@@ -887,14 +900,59 @@ def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarra
     return evalues
 
 
-def slem(evalues: _ct.tarray) -> _ct.ofloat:
+# noinspection PyBroadException
+def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, right: _ct.tarray) -> _ct.oarray:
 
-    value = min(1.0, float(evalues[-2]))
+    try:
+        values, vectors = _npl.eig(p)
+    except Exception:  # pragma: no cover
+        return None
 
-    if value <= _c.FTOL:
-        value = 0.0
+    if (not _np.all(_np.isfinite(values))) or (not _np.all(_np.isfinite(vectors))):
+        return None
 
-    return value
+    distances = _np.abs(evalues[:, _np.newaxis] - values[_np.newaxis, :])
+
+    if not _np.all(_np.isfinite(distances)):
+        return None
+
+    scale = max(1.0, _npl.norm(p, ord=_np.inf))
+
+    rows, columns = _spo.linear_sum_assignment(distances)
+
+    if _np.any(distances[rows, columns] > (_c.FTOL * scale)):
+        return None
+
+    vectors = vectors[:, columns]
+    residual = _npl.norm(_np.dot(p, vectors) - vectors * evalues, ord=_np.inf)
+
+    if (not _np.isfinite(residual)) or (residual > (_npl.norm(vectors, ord=_np.inf) * _c.FTOL * scale)):
+        return None
+
+    try:
+        condition = _npl.cond(vectors)
+    except Exception:  # pragma: no cover
+        return None
+
+    if (not _np.isfinite(condition)) or ((condition * _c.EPS) > _c.ETOL):
+        return None
+
+    try:
+        coefficients = _npl.solve(vectors, right)
+    except Exception:  # pragma: no cover
+        return None
+
+    if not _np.all(_np.isfinite(coefficients)):
+        return None
+
+    amplitudes = _np.dot(left, vectors) * coefficients
+
+    if not _np.all(_np.isfinite(amplitudes)):
+        return None
+
+    amplitudes = amplitudes.astype(complex, copy=False)
+
+    return amplitudes
 
 
 # STATISTICAL ALGORITHMS
