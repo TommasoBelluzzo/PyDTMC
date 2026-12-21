@@ -1987,7 +1987,7 @@ class MarkovChain(_bc.Model):
         try:
 
             criterion = _v.validate_enumerator(criterion, ['aic', 'bic'])
-            states = _v.validate_sequence(states, self.__states)
+            states = _v.validate_sequence(states, self.__states, 2)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -2873,7 +2873,7 @@ class MarkovChain(_bc.Model):
         try:
 
             rng = _u.create_rng(seed)
-            states = _v.validate_sequence(states, self.__states)
+            states = _v.validate_sequence(states, self.__states, 2)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -2993,7 +2993,7 @@ class MarkovChain(_bc.Model):
 
         try:
 
-            states = _v.validate_sequence(states, self.__states)
+            states = _v.validate_sequence(states, self.__states, 1)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -3306,10 +3306,10 @@ class MarkovChain(_bc.Model):
 
         try:
 
-            states1 = _v.validate_sequence(states1, self.__states)
+            states1 = _v.validate_sequence(states1, self.__states, 1)
 
             if states2 is not None:
-                states2 = _v.validate_sequence(states2, self.__states)
+                states2 = _v.validate_sequence(states2, self.__states, 1)
 
             time_points = _v.validate_time_points(time_points)
 
@@ -3352,7 +3352,7 @@ class MarkovChain(_bc.Model):
 
         try:
 
-            states = _v.validate_sequence(states, self.__states)
+            states = _v.validate_sequence(states, self.__states, 1)
             initial_distribution = _v.validate_vector_stochastic(initial_distribution, self.__size, True)
             time_points = _v.validate_time_points(time_points)
 
@@ -4173,7 +4173,7 @@ class MarkovChain(_bc.Model):
 
             fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
             possible_states = _v.validate_labels_input(possible_states)
-            states = _v.validate_sequences(states, possible_states, True)
+            states = _v.validate_sequences(states, possible_states, 1, True)
             lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, states)), True))
             overlapping = _v.validate_boolean(overlapping)
 

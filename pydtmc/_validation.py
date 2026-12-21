@@ -1001,13 +1001,13 @@ def validate_rewards(value: _ct.tany, size: int) -> _ct.tarray:
     return value
 
 
-def validate_sequence(value: _ct.tany, labels: _ct.tlist_str) -> _ct.tlist_int:
+def validate_sequence(value: _ct.tany, labels: _ct.tlist_str, minimum_length: int) -> _ct.tlist_int:
 
     if not _u.is_list(value):
         raise ValueError('The "@arg@" parameter must be a list.')
 
-    if len(value) < 2:
-        raise ValueError('The "@arg@" parameter must contain at least 2 elements.')
+    if len(value) < minimum_length:
+        raise ValueError(f'The "@arg@" parameter must contain at least {minimum_length:d} element{"s" if minimum_length != 1 else ""}.')
 
     if all(_u.is_integer(label) for label in value):
         value_type = 'integer'
@@ -1034,7 +1034,7 @@ def validate_sequence(value: _ct.tany, labels: _ct.tlist_str) -> _ct.tlist_int:
     return value
 
 
-def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _ct.tlists_int:
+def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, minimum_length: int, flex: bool) -> _ct.tlists_int:
 
     if not _u.is_list(value):
         raise ValueError('The "@arg@" parameter must be a list.')
@@ -1056,10 +1056,6 @@ def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _c
         raise TypeError('The "@arg@" parameter must be either a list of lists of integers or a list of lists of non-empty strings.')
 
     if value_type in ['integer', 'string']:
-
-        if len(value) < 2:
-            raise ValueError('The "@arg@" parameter must contain at least 2 elements.')
-
         value = [value]
 
     value_base = value
@@ -1067,7 +1063,7 @@ def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, flex: bool) -> _c
 
     for value_current in value_base:
         try:
-            value.append(validate_sequence(value_current, labels))
+            value.append(validate_sequence(value_current, labels, minimum_length))
         except Exception as ex:
             raise ValueError('The "@arg@" parameter contains invalid elements.') from ex
 

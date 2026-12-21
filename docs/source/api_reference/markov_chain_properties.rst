@@ -20,6 +20,7 @@ Properties
       dobrushin_coefficient,
       doeblin_coefficient,
       eigenvalue_moduli,
+      eigenvalues,
       entropy_production_rate,
       entropy_rate,
       entropy_rate_normalized,

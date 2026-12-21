@@ -38,9 +38,11 @@ Plotting functions should also be imported:
 
    from pydtmc.plotting import (
        plot_convergence,
+       plot_correlation_fingerprint,
        plot_graph,
        plot_matrix,
        plot_redistributions,
+       plot_relaxation_fingerprint,
        plot_sequence
    )
 
@@ -120,6 +122,23 @@ Simulated Sequences
 
 | The histogram displays the observed frequencies, not the exact stationary probabilities.
 | In a sufficiently long simulation, these frequencies tend to approach the stationary distribution.
+
+Dynamical Fingerprints
+----------------------
+
+| We may want to understand how weather conditions are related over time or how their probabilities evolve from a given starting point.
+| A **spectral fingerprint** helps explain these behaviors through the contributions associated with the eigenvalues of the Markov chain.
+| The input sequence defines an observable by counting state occurrences: ``['Sunny']`` assigns one to sunny weather and zero otherwise.
+
+.. code-block:: python
+
+   points = list(range(21))
+   plot_correlation_fingerprint(mc, ['Sunny'], time_points=points)
+   plot_relaxation_fingerprint(mc, ['Sunny'], [1.0, 0.0, 0.0], time_points=points)
+
+| The autocorrelation measures the probability of sunny weather both today and at a future time under stationary conditions, approaching ``0.25`` as the time lag increases.
+| The relaxation shows how the probability of sunny weather evolves from its initial value of ``1.0`` towards its stationary value of ``0.5``.
+| Both spectral panels display eigenvalues in the complex plane, with marker areas representing amplitude magnitudes and colors representing amplitude phases.
 
 Hidden Markov Models
 --------------------

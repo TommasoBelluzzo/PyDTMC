@@ -436,7 +436,7 @@ class HiddenMarkovModel(_bc.Model):
 
         try:
 
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 2)
             initial_status = _v.validate_status(initial_status, self.__states, True)
             use_scaling = _v.validate_boolean(use_scaling)
 
@@ -669,7 +669,7 @@ class HiddenMarkovModel(_bc.Model):
         try:
 
             criterion = _v.validate_enumerator(criterion, ['aic', 'bic'])
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 2)
             initial_status = _v.validate_status(initial_status, self.__states, True)
 
         except Exception as ex:  # pragma: no cover
@@ -768,7 +768,7 @@ class HiddenMarkovModel(_bc.Model):
 
         try:
 
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 1)
             initial_status = _v.validate_status(initial_status, self.__states, True)
 
         except Exception as ex:  # pragma: no cover
@@ -812,7 +812,7 @@ class HiddenMarkovModel(_bc.Model):
         try:
 
             prediction_type = _v.validate_enumerator(prediction_type, ['map', 'mle', 'vit'])
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 2)
             initial_status = _v.validate_status(initial_status, self.__states, True)
             output_indices = _v.validate_boolean(output_indices)
 
@@ -919,7 +919,7 @@ class HiddenMarkovModel(_bc.Model):
         try:
 
             rng = _u.create_rng(seed)
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 2)
             initial_status = _v.validate_status(initial_status, self.__states, True)
 
         except Exception as ex:  # pragma: no cover
@@ -979,7 +979,7 @@ class HiddenMarkovModel(_bc.Model):
 
         try:
 
-            symbols = _v.validate_sequence(symbols, self.__symbols)
+            symbols = _v.validate_sequence(symbols, self.__symbols, 1)
             initial_status = _v.validate_status(initial_status, self.__states, True)
 
         except Exception as ex:  # pragma: no cover
@@ -1421,8 +1421,8 @@ class HiddenMarkovModel(_bc.Model):
 
             possible_states = _v.validate_labels_input(possible_states)
             possible_symbols = _v.validate_labels_input(possible_symbols)
-            states = _v.validate_sequence(states, possible_states)
-            symbols = _v.validate_sequence(symbols, possible_symbols)
+            states = _v.validate_sequence(states, possible_states, 2)
+            symbols = _v.validate_sequence(symbols, possible_symbols, 2)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -1486,7 +1486,7 @@ class HiddenMarkovModel(_bc.Model):
             possible_symbols = _v.validate_labels_input(possible_symbols)
             p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
             e_guess = _v.validate_emission_matrix(e_guess, len(possible_states), len(possible_symbols))
-            symbols = _v.validate_sequences(symbols, possible_symbols, True)
+            symbols = _v.validate_sequences(symbols, possible_symbols, 1, True)
             initial_status = _v.validate_status(initial_status, possible_states, True)
             regularization = _v.validate_float(regularization, lower_limit=(0.0, False))
 
@@ -1501,6 +1501,9 @@ class HiddenMarkovModel(_bc.Model):
 
         if len(list(set(possible_states) & set(possible_symbols))) > 0:  # pragma: no cover
             raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
+
+        if max(map(len, symbols)) < 2:
+            raise _ValidationError('The "symbols" parameter must contain at least one sequence with 2 or more observations.')
 
         if fitting_param is None:
             if fitting_type == 'oem':
