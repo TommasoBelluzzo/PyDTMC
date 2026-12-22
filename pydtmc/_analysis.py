@@ -1732,7 +1732,7 @@ def mc_predictability_gain(mc: _ct.tmc) -> _ct.ofloat:
 
 def mc_topological_entropy(mc: _ct.tmc) -> float:
 
-    ev = _n.eigenvalues_sorted(mc.adjacency_matrix)
+    ev = _n.calculate_eigenvalues(mc.adjacency_matrix)
     ht = float(_np.log(ev[-1]))
 
     if ht < _c.FTOL:  # pragma: no cover
@@ -1947,6 +1947,7 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
     amplitudes = _n.spectral_amplitudes(p, evalues, left, right)
 
     return tcs, amplitudes
+
 
 def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in) -> _ct.ttimes_out:
 
