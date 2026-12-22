@@ -2044,9 +2044,11 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
     if discount_factor < 1.0:
 
         m = discount_factor * p
-        i = _np.eye(size, dtype=float)
 
-        ev = _npl.solve(i - m, m)
+        a = discount_factor * _n.build_restricted_system(p, _np.arange(size, dtype=int))
+        a += (1.0 - discount_factor) * _np.eye(size, dtype=float)
+
+        ev = _npl.solve(a, m)
 
         return ev
 
@@ -2061,8 +2063,8 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
     if len(transient_indices) > 0:
 
         a = _n.build_restricted_system(p, transient_indices)
-        i = _np.eye(len(transient_indices), dtype=float)
-        n = _npl.solve(a, i) - i
+        q = p[_np.ix_(transient_indices, transient_indices)]
+        n = _npl.solve(a, q)
 
         ev[_np.ix_(transient_indices, transient_indices)] = n
 

@@ -305,6 +305,26 @@ def test_expected_visits(p, steps, discount_factor, value):
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_expected_visits_discount_factor_close_to_one():
+
+    discount_factor = _np.nextafter(1.0, 0.0)
+    gap = 1.0 - discount_factor
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        denominator = gap + (discount_factor * epsilon)
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
+
+        actual = mc.expected_visits(discount_factor=discount_factor)
+        expected = _np.array([
+            [discount_factor * (1.0 - epsilon) / denominator, discount_factor * epsilon / (gap * denominator)],
+            [0.0, discount_factor / gap]
+        ])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_expected_visits_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
@@ -313,6 +333,29 @@ def test_expected_visits_small_escape_probability():
 
         actual = mc.expected_visits()
         expected = _np.array([[(1.0 / epsilon) - 1.0, _np.inf], [0.0, _np.inf]])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_expected_visits_small_return_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([[epsilon, 1.0 - epsilon], [0.0, 1.0]])
+
+        actual = mc.expected_visits()
+        expected = _np.array([[epsilon / (1.0 - epsilon), _np.inf], [0.0, _np.inf]])
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        mc = _MarkovChain([[0.0, 1.0, 0.0], [epsilon, 0.0, 1.0 - epsilon], [0.0, 0.0, 1.0]])
+
+        actual = mc.expected_visits()
+        expected = _np.array([
+            [epsilon / (1.0 - epsilon), 1.0 / (1.0 - epsilon), _np.inf],
+            [epsilon / (1.0 - epsilon), epsilon / (1.0 - epsilon), _np.inf],
+            [0.0, 0.0, _np.inf]
+        ])
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
