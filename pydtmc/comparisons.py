@@ -29,6 +29,7 @@ import scipy.special as _spc
 # Internal
 
 from . import _custom_types as _ct
+from . import _numerical as _n
 from . import _utilities as _u
 from . import _validation as _v
 
@@ -259,8 +260,8 @@ def calculate_transition_distance(distance_type: str, model1: _ct.tmdl, model2: 
     p1, p2 = _extract_transition_matrices(model1, model2)
 
     if steps != 1:
-        p1 = _npl.matrix_power(p1, steps)
-        p2 = _npl.matrix_power(p2, steps)
+        p1 = _n.stochastic_matrix_power(p1, steps)
+        p2 = _n.stochastic_matrix_power(p2, steps)
 
     if distance_type == 'f':
         d = _npl.norm(p1 - p2, ord='fro')
@@ -320,8 +321,8 @@ def calculate_transition_divergence(divergence_type: str, model1: _ct.tmdl, mode
     p1, p2 = _extract_transition_matrices(model1, model2)
 
     if steps != 1:
-        p1 = _npl.matrix_power(p1, steps)
-        p2 = _npl.matrix_power(p2, steps)
+        p1 = _n.stochastic_matrix_power(p1, steps)
+        p2 = _n.stochastic_matrix_power(p2, steps)
 
     if divergence_type == 'js':
         m = 0.5 * (p1 + p2)

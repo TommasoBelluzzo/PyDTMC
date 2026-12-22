@@ -40,7 +40,6 @@ __all__ = [
     'mc_merge',
     'mc_metastable_aggregation',
     'mc_metropolis_hastings',
-    'mc_nth',
     'mc_pattern_matching',
     'mc_population_genetics_model',
     'mc_random',
@@ -992,28 +991,6 @@ def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, is_irreducib
     states_final = _create_aggregated_labels(states, partition)
 
     return p, states_final
-
-
-def mc_nth(p: _ct.tarray, order: int) -> _ct.tarray:
-
-    base = _np.copy(p)
-    base /= _np.sum(base, axis=1, keepdims=True)
-
-    p = None
-
-    while order > 0:
-
-        if (order % 2) == 1:
-            p = _np.copy(base) if p is None else _np.matmul(p, base)
-            p /= _np.sum(p, axis=1, keepdims=True)
-
-        order //= 2
-
-        if order > 0:
-            base = _np.matmul(base, base)
-            base /= _np.sum(base, axis=1, keepdims=True)
-
-    return p
 
 
 def mc_reversibilize(p: _ct.tarray, recurrent_classes_indices: _ct.tlists_int, transient_states: _ct.tlist_str, pi: _ct.tlist_array, method: str) -> _ct.tarray:

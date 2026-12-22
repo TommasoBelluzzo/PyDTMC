@@ -1038,11 +1038,10 @@ def _get_polygons_bars(d: _ct.tarray, bb: _ct.tarray, bt: _ct.tarray, colors: _c
     return polygons
 
 
-def _get_polygons_flows(p: _ct.tarray, d: _ct.tarray, bb: _ct.tarray, colors: _ct.tlist_str, interval: int) -> _ct.tlist_any:
+def _get_polygons_flows(q: _ct.tarray, d: _ct.tarray, bb: _ct.tarray, colors: _ct.tlist_str) -> _ct.tlist_any:
 
     i, j = d.shape
     w = min(j / 40.0, 0.45)
-    q = _npl.matrix_power(p, interval)
 
     polygons = []
 
@@ -1104,7 +1103,9 @@ def _get_ticks_steps(length: int, interval: int = 1, offset: int = 0, cell_bound
     else:
         limits = (offset, length + offset - 1)
 
-    return ticks, ticks_minor, ticks * interval, limits
+    tick_labels = [str(int(tick) * interval) for tick in ticks]
+
+    return ticks, ticks_minor, tick_labels, limits
 
 
 def _is_graphviz_available(layout: _ct.ostr = None) -> bool:
@@ -1467,10 +1468,15 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _
 
 def plot_flow(mc: _ct.tmc, steps: int, interval: int, initial_status: _ct.oarray, dpi: int) -> _ct.tplot:
 
-    distributions = mc.propagate(steps * interval, initial_status=initial_status, output_last=False)
-    distributions = _np.transpose(_np.asarray(distributions, dtype=float)[::interval, :])
+    q = _n.stochastic_matrix_power(mc.p, interval)
 
-    p = mc.p
+    distributions = _np.zeros((mc.size, steps + 1), dtype=float)
+    distributions[:, 0] = _np.full(mc.size, 1.0 / mc.size, dtype=float) if initial_status is None else initial_status
+
+    for index in range(1, steps + 1):
+        distribution = _np.dot(distributions[:, index - 1], q)
+        distributions[:, index] = distribution / _np.sum(distribution)
+
     d = distributions * 0.9
 
     boundaries_bottom, boundaries_top = _get_boundaries(d)
@@ -1482,7 +1488,8 @@ def plot_flow(mc: _ct.tmc, steps: int, interval: int, initial_status: _ct.oarray
     legend_handlers = [_mplpc.Patch(color=colors[i], label=label) for i, label in enumerate(legend_labels)]
 
     polygons_bars = _get_polygons_bars(d, boundaries_bottom, boundaries_top, colors)
-    polygons_flows = _get_polygons_flows(p, d, boundaries_bottom, colors, interval)
+    polygons_flows = _get_polygons_flows(q, d, boundaries_bottom, colors)
+
     ann = []
 
     for ai in range(distributions.shape[0]):

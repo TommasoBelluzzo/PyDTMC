@@ -32,11 +32,43 @@ import numpy as _np
 
 from . import _custom_types as _ct
 from . import _inference as _i
+from . import _numerical as _n
 
 
 #############
 # FUNCTIONS #
 #############
+
+# PRIVATE HELPERS
+
+def _propagate(p: _ct.tarray, steps: int, initial_distribution: _ct.tarray, output_last: bool) -> _ct.tarray:
+
+    size = p.shape[0]
+    p = _n.normalize_matrix(p)
+
+    if output_last:
+
+        distribution = _np.copy(initial_distribution)
+
+        if steps > size * (steps.bit_length() + steps.bit_count()):
+            distribution = _np.dot(distribution, _n.stochastic_matrix_power(p, steps))
+            distribution /= _np.sum(distribution)
+        else:
+            for _ in range(steps):
+                distribution = _np.dot(distribution, p)
+                distribution /= _np.sum(distribution)
+
+        return distribution
+
+    distributions = _np.zeros((steps + 1, size), dtype=float)
+    distributions[0, :] = initial_distribution
+
+    for i in range(1, steps + 1):
+        distribution = _np.dot(distributions[i - 1, :], p)
+        distributions[i, :] = distribution / _np.sum(distribution)
+
+    return distributions
+
 
 # HMM PREDICTION
 
@@ -138,31 +170,13 @@ def hmm_predict_trajectory(hmm: _ct.thmm, steps, initial_state):
 
 def hmm_propagate(hmm: _ct.thmm, target: str, steps: int, initial_distribution: _ct.tarray, output_last: bool) -> _ct.tredists:
 
-    p, e = hmm.p, hmm.e
-
-    if output_last:
-
-        distribution = _np.copy(initial_distribution)
-
-        for _ in range(steps):
-            distribution = _np.dot(distribution, p)
-            distribution /= _np.sum(distribution)
-
-        if target == 'symbols':
-            distribution = _np.dot(distribution, e)
-
-        return distribution
-
-    distributions = _np.zeros((steps + 1, hmm.n), dtype=float)
-    distributions[0, :] = initial_distribution
-
-    for i in range(1, steps + 1):
-        distributions[i, :] = _np.dot(distributions[i - 1, :], p)
+    distributions = _propagate(hmm.p, steps, initial_distribution, output_last)
 
     if target == 'symbols':
-        distributions = _np.dot(distributions, e)
+        distributions = _np.dot(distributions, hmm.e)
 
-    distributions = list(distributions)
+    if not output_last:
+        distributions = list(distributions)
 
     return distributions
 
@@ -286,25 +300,10 @@ def mc_predict_trajectory(mc: _ct.tmc, steps: int, initial_state: int) -> _ct.ol
 
 def mc_propagate(mc: _ct.tmc, steps: int, initial_distribution: _ct.tarray, output_last: bool) -> _ct.tredists:
 
-    p = mc.p
+    distributions = _propagate(mc.p, steps, initial_distribution, output_last)
 
-    if output_last:
-
-        distribution = _np.copy(initial_distribution)
-
-        for _ in range(steps):
-            distribution = distribution.dot(p)
-            distribution /= _np.sum(distribution)
-
-        return distribution
-
-    distributions = _np.zeros((steps + 1, mc.size), dtype=float)
-    distributions[0, :] = initial_distribution
-
-    for i in range(1, steps + 1):
-        distributions[i, :] = _np.dot(distributions[i - 1, :], p)
-
-    distributions = list(distributions)
+    if not output_last:
+        distributions = list(distributions)
 
     return distributions
 

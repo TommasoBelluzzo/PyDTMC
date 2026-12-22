@@ -24,7 +24,6 @@ __all__ = [
     'is_stochastically_monotone',
     'kullback_leibler_divergence',
     'logsumexp',
-    'matrix_geometric_sum',
     'metastable_decomposition',
     'mutual_information',
     'normalize_matrix',
@@ -32,6 +31,8 @@ __all__ = [
     'reversible_laplacian_eigenvalues',
     'solve_restricted_system',
     'spectral_amplitudes',
+    'stochastic_matrix_geometric_sum',
+    'stochastic_matrix_power',
     'verify_reachability'
 ]
 
@@ -561,32 +562,6 @@ def logsumexp(values: _ct.tarray, axis: int | None = None) -> _ct.tarray:
     return lse
 
 
-def matrix_geometric_sum(m: _ct.tarray, terms: int) -> _ct.tarray:
-
-    m = _np.asarray(m, dtype=float)
-    size = m.shape[0]
-
-    result_power = _np.eye(size, dtype=float)
-    result_sum = _np.zeros_like(m)
-
-    block_power = _np.copy(m)
-    block_sum = _np.eye(size, dtype=float)
-
-    while terms > 0:
-
-        if terms & 1:
-            result_sum += _np.dot(result_power, block_sum)
-            result_power = _np.dot(result_power, block_power)
-
-        terms >>= 1
-
-        if terms > 0:
-            block_sum += _np.dot(block_power, block_sum)
-            block_power = _np.dot(block_power, block_power)
-
-    return result_sum
-
-
 def normalize_matrix(m: _ct.tarray, zero_policy: str = 'raise') -> _ct.tarray:
 
     with _np.errstate(over='ignore'):
@@ -648,6 +623,69 @@ def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, reference: int) -> _ct
         b[k, :] = (b[k, :] + _np.dot(q[k, k + 1:], b[k + 1:, :])) / pivots[k]
 
     return b
+
+
+def stochastic_matrix_geometric_sum(p: _ct.tarray, terms: int, discount_factor: float = 1.0) -> _ct.tarray:
+
+    size = p.shape[0]
+
+    result_sum = _np.zeros(p.shape, dtype=float)
+
+    if terms == 0:
+        return result_sum
+
+    result_power = _np.eye(size, dtype=float)
+
+    if discount_factor == 0.0:
+        return result_power
+
+    block_power = normalize_matrix(_np.array(p, dtype=float, copy=True))
+    block_sum = _np.eye(size, dtype=float)
+
+    result_discount = 1.0
+    block_discount = discount_factor
+    block_log_discount = _mt.log(discount_factor)
+
+    while terms > 0:
+
+        if terms & 1:
+            result_sum += result_discount * _np.dot(result_power, block_sum)
+            result_power = normalize_matrix(_np.dot(result_power, block_power))
+            result_discount *= block_discount
+
+        terms >>= 1
+
+        if terms > 0:
+            block_sum += block_discount * _np.dot(block_power, block_sum)
+            block_power = normalize_matrix(_np.dot(block_power, block_power))
+            block_log_discount *= 2.0
+            block_discount = _mt.exp(block_log_discount)
+
+    return result_sum
+
+
+def stochastic_matrix_power(p: _ct.tarray, exponent: int) -> _ct.tarray:
+
+    if exponent == 0:
+        return _np.eye(p.shape[0], dtype=float)
+
+    if exponent < 0:  # pragma: no cover
+        raise ValueError('The exponent must be non-negative.')
+
+    base = normalize_matrix(_np.array(p, dtype=float, copy=True))
+    result = None
+
+    while exponent > 0:
+
+        if exponent & 1:
+            result = _np.copy(base) if result is None else normalize_matrix(_np.matmul(result, base))
+
+        exponent >>= 1
+
+        if exponent > 0:
+            base = normalize_matrix(_np.matmul(base, base))
+
+    return result
 
 
 # SPECTRAL ALGORITHMS

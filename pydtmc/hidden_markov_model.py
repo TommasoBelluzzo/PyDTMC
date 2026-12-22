@@ -1254,7 +1254,7 @@ class HiddenMarkovModel(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        p = self.__p if steps == 1 else _npl.matrix_power(self.__p, steps)
+        p = self.__p if steps == 1 else _n.stochastic_matrix_power(self.__p, steps)
 
         return _np.copy(p[state, :])
 
@@ -1288,7 +1288,7 @@ class HiddenMarkovModel(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        p = self.__p if steps == 1 else _npl.matrix_power(self.__p, steps)
+        p = self.__p if steps == 1 else _n.stochastic_matrix_power(self.__p, steps)
         tp = float(p[state_origin, state_target])
 
         return tp

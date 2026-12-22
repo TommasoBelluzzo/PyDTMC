@@ -1259,7 +1259,7 @@ def hmm_excess_entropy(hmm: _ct.thmm, length: int) -> _ct.tarray:
 def hmm_mutual_information(hmm: _ct.thmm, process1: str, process2: str, steps: int) -> _ct.tarray:
 
     p, e, pi = hmm.p, hmm.e, hmm.pi
-    transition = _npl.matrix_power(p, steps)
+    transition = _n.stochastic_matrix_power(p, steps)
 
     mi = _np.zeros(len(pi), dtype=float)
 
@@ -1756,7 +1756,7 @@ def mc_mixing_time(mc: _ct.tmc, cutoff: float, maximum_iterations: int) -> _ct.o
     if not mc.is_ergodic:
         return None
 
-    p, pi = mc.p, mc.pi[0]
+    p, pi = _n.normalize_matrix(mc.p), mc.pi[0]
     pt = _np.copy(p)
 
     for t in range(1, maximum_iterations + 1):
@@ -1766,7 +1766,7 @@ def mc_mixing_time(mc: _ct.tmc, cutoff: float, maximum_iterations: int) -> _ct.o
         if _np.max(distances) <= cutoff:
             return t
 
-        pt = pt.dot(p)
+        pt = _n.normalize_matrix(pt.dot(p))
 
     return None  # pragma: no cover
 
@@ -1778,10 +1778,10 @@ def mc_mixing_time_from(mc: _ct.tmc, initial_distribution: _ct.tarray, jump: int
 
     p, pi = mc.p, mc.pi[0]
 
-    if jump > 1:
-        p = _npl.matrix_power(p, jump)
+    p = _n.stochastic_matrix_power(p, jump)
 
     d = initial_distribution.dot(p)
+    d /= _np.sum(d)
 
     tvd, mtf = 1.0, 0
     iterations = 0
@@ -1791,7 +1791,10 @@ def mc_mixing_time_from(mc: _ct.tmc, initial_distribution: _ct.tarray, jump: int
         iterations += 1
 
         tvd = 0.5 * _np.sum(_np.abs(d - pi))
+
         d = d.dot(p)
+        d /= _np.sum(d)
+
         mtf += jump
 
     if tvd > cutoff:  # pragma: no cover
@@ -1887,7 +1890,7 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
 
         for i in range(k):
 
-            p_times = _npl.matrix_power(p, time_points[i])
+            p_times = _n.stochastic_matrix_power(p, time_points[i])
 
             m1 = _np.multiply(observations1, pi)
             m2 = _np.dot(p_times, observations2)
@@ -1954,7 +1957,7 @@ def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct
     if time_points[-1] > size:
 
         for i in range(k):
-            p_times = _np.linalg.matrix_power(p, time_points[i])
+            p_times = _n.stochastic_matrix_power(p, time_points[i])
             trs[i] = _np.dot(_np.dot(initial_distribution, p_times), observations)
 
     else:
@@ -2005,7 +2008,7 @@ def mc_expected_rewards(mc: _ct.tmc, steps: int, rewards: _ct.tarray, discount_f
 
     p = mc.p
 
-    mg_sum = _n.matrix_geometric_sum(discount_factor * p, steps + 1)
+    mg_sum = _n.stochastic_matrix_geometric_sum(p, steps + 1, discount_factor)
     er = _np.dot(mg_sum, rewards)
 
     return er
@@ -2013,9 +2016,9 @@ def mc_expected_rewards(mc: _ct.tmc, steps: int, rewards: _ct.tarray, discount_f
 
 def mc_expected_transitions(mc: _ct.tmc, steps: int, initial_distribution: _ct.tarray) -> _ct.tarray:
 
-    p = mc.p
+    p = _n.normalize_matrix(mc.p)
 
-    mg_sum = _n.matrix_geometric_sum(p, steps)
+    mg_sum = _n.stochastic_matrix_geometric_sum(p, steps)
     idist_sum = _np.dot(initial_distribution, mg_sum)
     et = idist_sum[:, _np.newaxis] * p
 
@@ -2031,10 +2034,10 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
 
     if steps is not None:
 
-        m = discount_factor * p
-        mg_sum = _n.matrix_geometric_sum(m, steps)
+        p = _n.normalize_matrix(p)
+        mg_sum = _n.stochastic_matrix_geometric_sum(p, steps, discount_factor)
 
-        ev = _np.dot(m, mg_sum)
+        ev = discount_factor * _np.dot(p, mg_sum)
 
         return ev
 
