@@ -997,21 +997,30 @@ def test_time_correlations(p, states1, states2, time_points, value):
 
     mc = _MarkovChain(p)
 
-    actual = _np.array(mc.time_correlations(states1, states2, time_points))
-    expected = value
+    result = mc.time_correlations(states1, states2, time_points)
 
-    if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+    if value is None:
+        assert result is None
     else:
-        assert actual == expected
+        actual, amplitudes = result
+        _npt.assert_allclose(actual, value, rtol=1e-5, atol=1e-8)
+
+        if amplitudes is not None:
+            times = _np.sort(_np.atleast_1d(time_points))
+            reconstructed = _np.dot(mc.eigenvalues[_np.newaxis, :] ** times[:, _np.newaxis], amplitudes)
+            _npt.assert_allclose(reconstructed, _np.atleast_1d(actual), rtol=1e-5, atol=1e-8)
 
 
 def test_time_relaxations(p, states, initial_distribution, time_points, value):
 
     mc = _MarkovChain(p)
 
-    actual = _np.array(mc.time_relaxations(states, initial_distribution, time_points))
+    actual, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
     expected = _np.array(value)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    if amplitudes is not None:
+        times = _np.sort(_np.atleast_1d(time_points))
+        reconstructed = _np.dot(mc.eigenvalues[_np.newaxis, :] ** times[:, _np.newaxis], amplitudes)
+        _npt.assert_allclose(reconstructed, _np.atleast_1d(actual), rtol=1e-5, atol=1e-8)

@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     'plot_comparison',
     'plot_convergence',
+    'plot_correlation_fingerprint',
     'plot_decoding',
     'plot_flow',
     'plot_graph',
@@ -12,6 +13,7 @@ __all__ = [
     'plot_matrix',
     'plot_posterior',
     'plot_redistributions',
+    'plot_relaxation_fingerprint',
     'plot_residuals',
     'plot_sequence',
     'plot_spectrum',
@@ -49,6 +51,7 @@ except ImportError:  # pragma: no cover
 
 # Internal
 
+from . import _constants as _c
 from . import _custom_types as _ct
 from . import _numerical as _n
 
@@ -1257,6 +1260,14 @@ def plot_convergence(mc: _ct.tmc, steps: int, initial_status: _ct.oarray, dpi: i
     return figure, ax
 
 
+def plot_correlation_fingerprint(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.olist_int, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
+
+    values, amplitudes = mc.time_correlations(states1, states2, time_points)
+    evalues = None if amplitudes is None else mc.eigenvalues
+
+    return _plot_fingerprint(evalues, values, amplitudes, time_points, 'Correlation', dpi)
+
+
 def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _ct.tarray, dpi: int) -> _ct.tplot:
 
     decoding = hmm.decode(symbols, initial_status=initial_distribution)
@@ -1345,6 +1356,91 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _
         figure.get_layout_engine().set(rect=(0.0, legend_margin, 1.0, 1.0))
 
     figure.align_ylabels(axes)
+
+    return figure, axes
+
+
+def _plot_fingerprint(evalues: _ct.oarray, values: _ct.tarray, amplitudes: _ct.oarray, time_points: _ct.ttimes_in, fingerprint_type: str, dpi: int) -> _ct.tplot:
+
+    x = _np.atleast_1d(time_points)
+    y = values
+    spectral = amplitudes is not None
+    columns = 2 if spectral else 1
+    width = _FIGURE_WIDTH * 1.5 if spectral else _FIGURE_WIDTH
+
+    figure, axes = _mplp.subplots(ncols=columns, squeeze=False, figsize=(width, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
+    axes = list(axes.flat)
+    ax = axes[0]
+
+    ax.plot(x, y, color=_DEFAULT_COLOR_DATA, linewidth=_LINE_WIDTH, marker='o', markersize=_MARKER_SIZE)
+    ax.xaxis.set_major_locator(_mplt.MaxNLocator(integer=True, nbins=_MAXIMUM_TICKS - 1))
+    ax.set_xlabel('Time Lag' if fingerprint_type == 'Correlation' else 'Time', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+    ax.set_ylabel('Correlation' if fingerprint_type == 'Correlation' else 'Expectation', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+    ax.set_title('Time Domain', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+    ax.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+
+    figure.suptitle(f'{fingerprint_type} Fingerprint Plot', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
+
+    if not spectral:
+        return figure, ax
+
+    groups = []
+
+    for i, evalue in enumerate(evalues):
+
+        for group in groups:
+            if _np.all(_np.abs(evalues[group] - evalue) <= _c.FTOL):
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+
+    amplitude_scale = _np.max(_np.abs(amplitudes))
+    evalues = _np.array([_np.mean(evalues[group]) for group in groups])
+    amplitudes = _np.array([_np.sum(amplitudes[group]) for group in groups])
+    magnitudes = _np.abs(amplitudes)
+    maximum = _np.max(magnitudes)
+
+    zero = magnitudes <= _c.FTOL * max(maximum, amplitude_scale)
+    active = ~zero
+    phases = _np.angle(amplitudes[active])
+    marker_area = _NODE_SIZE / 2.0
+
+    ax = axes[1]
+    theta = _np.linspace(0.0, 2.0 * _np.pi, 200)
+    ax.plot(_np.cos(theta), _np.sin(theta), color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
+    ax.axhline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+    ax.axvline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+
+    if _np.any(active):
+
+        image = ax.scatter(_np.real(evalues[active]), _np.imag(evalues[active]), s=marker_area * (magnitudes[active] / maximum), c=phases, cmap='twilight', vmin=-_np.pi, vmax=_np.pi, zorder=3)
+        colorbar = figure.colorbar(image, ax=ax, ticks=[-_np.pi, -_np.pi / 2.0, 0.0, _np.pi / 2.0, _np.pi])
+        colorbar.ax.set_yticklabels([r'$-\pi$', r'$-\pi/2$', '0', r'$\pi/2$', r'$\pi$'])
+        colorbar.set_label('Amplitude Phase')
+
+        handles = [ax.scatter([], [], s=marker_area * fraction, facecolors='none', edgecolors=_DEFAULT_COLOR_EDGE, label=f'{maximum * fraction:.4g}') for fraction in (0.25, 0.5, 1.0)]
+
+    else:
+        handles = []
+
+    if _np.any(zero):
+        handle = ax.scatter(_np.real(evalues[zero]), _np.imag(evalues[zero]), s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', label='0', zorder=4)
+        handles.append(handle)
+
+    ticks = _np.linspace(-1.0, 1.0, 5)
+    ax.set_xlim(-1.15, 1.15)
+    ax.set_ylim(-1.15, 1.15)
+    ax.set_xticks(ticks)
+    ax.set_yticks(ticks)
+    ax.xaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+    ax.yaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+    ax.set_aspect('equal')
+    ax.set_xlabel('Real Part of Eigenvalue', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+    ax.set_ylabel('Imaginary Part of Eigenvalue', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+    ax.set_title('Spectral Fingerprint', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+    ax.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+    ax.legend(handles=handles, title='Amplitude Magnitude', loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=len(handles), fontsize=_FONT_SIZE_LEGEND)
 
     return figure, axes
 
@@ -1720,6 +1816,14 @@ def plot_redistributions(plot_type: str, mc: _ct.tmc, redistributions: int, init
         figure.subplots_adjust(bottom=legend_margin)
 
     return figure, ax
+
+
+def plot_relaxation_fingerprint(mc: _ct.tmc, states: _ct.tlist_int, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
+
+    values, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
+    evalues = None if amplitudes is None else mc.eigenvalues
+
+    return _plot_fingerprint(evalues, values, amplitudes, time_points, 'Relaxation', dpi)
 
 
 def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi: int) -> _ct.tplot:
