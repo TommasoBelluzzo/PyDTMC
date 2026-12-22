@@ -1291,7 +1291,7 @@ def plot_convergence(mc: _ct.tmc, steps: int, initial_status: _ct.oarray, dpi: i
     return figure, ax
 
 
-def plot_correlation_fingerprint(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.olist_int, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
+def plot_correlation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states1: _ct.tlist_int, states2: _ct.olist_int, dpi: int) -> _ct.tplot:
 
     values, amplitudes = mc.time_correlations(states1, states2, time_points)
 
@@ -1836,7 +1836,7 @@ def plot_redistributions(plot_type: str, mc: _ct.tmc, redistributions: int, init
     return figure, ax
 
 
-def plot_relaxation_fingerprint(mc: _ct.tmc, states: _ct.tlist_int, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
+def plot_relaxation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states: _ct.tlist_int, initial_distribution: _ct.tarray, dpi: int) -> _ct.tplot:
 
     values, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
 

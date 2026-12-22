@@ -132,9 +132,9 @@ Dynamical Fingerprints
 
 .. code-block:: python
 
-   points = list(range(21))
-   plot_correlation_fingerprint(mc, ['Sunny'], time_points=points)
-   plot_relaxation_fingerprint(mc, ['Sunny'], [1.0, 0.0, 0.0], time_points=points)
+   time_points = list(range(21))
+   plot_correlation_fingerprint(mc, time_points, ['Sunny'])
+   plot_relaxation_fingerprint(mc, time_points, ['Sunny'], [1.0, 0.0, 0.0])
 
 | The autocorrelation measures the probability of sunny weather both today and at a future time under stationary conditions, approaching ``0.25`` as the time lag increases.
 | The relaxation shows how the probability of sunny weather evolves from its initial value of ``1.0`` towards its stationary value of ``0.5``.

@@ -130,7 +130,7 @@ def plot_convergence(model: _ct.tmdl, steps: int, initial_status: _ct.ostatus = 
 
 
 @_dc.interactive_plot
-def plot_correlation_fingerprint(model: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq = None, time_points: _ct.ttimes_in = 1, dpi: int = 100) -> _ct.tplot:
+def plot_correlation_fingerprint(model: _ct.tmc, time_points: _ct.tlist_int, states1: _ct.tseq, states2: _ct.oseq = None, dpi: int = 100) -> _ct.tplot:
 
     r"""
     | The function plots the stationary time autocorrelations or cross-correlations of the given sequences of states, alongside the corresponding spectral fingerprint.
@@ -146,9 +146,9 @@ def plot_correlation_fingerprint(model: _ct.tmc, states1: _ct.tseq, states2: _ct
     - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
 
     :param model: the Markov chain.
+    :param time_points: a list of time points at which the computation is performed.
     :param states1: the first observed sequence of states.
     :param states2: the second observed sequence of states (*if omitted, the autocorrelation of the first sequence is computed*).
-    :param time_points: the time point or a list of time points at which the computation is performed.
     :param dpi: the resolution of the plot expressed in dots per inch.
     :raises ValidationError: if any input argument is not compliant.
     """
@@ -156,12 +156,12 @@ def plot_correlation_fingerprint(model: _ct.tmc, states1: _ct.tseq, states2: _ct
     try:
 
         model = _v.validate_markov_chain(model)
+        time_points = _v.validate_time_points(time_points, 2)
         states1 = _v.validate_sequence(states1, model.states, 1)
 
         if states2 is not None:
             states2 = _v.validate_sequence(states2, model.states, 1)
 
-        time_points = _v.validate_time_points(time_points)
         dpi = _v.validate_dpi(dpi)
 
     except Exception as ex:  # pragma: no cover
@@ -170,7 +170,7 @@ def plot_correlation_fingerprint(model: _ct.tmc, states1: _ct.tseq, states2: _ct
     if len(model.pi) > 1:
         raise _ValidationError('The Markov chain must have a unique stationary distribution.')
 
-    return _r.plot_correlation_fingerprint(model, states1, states2, time_points, dpi)
+    return _r.plot_correlation_fingerprint(model, time_points, states1, states2, dpi)
 
 
 @_dc.interactive_plot
@@ -443,7 +443,7 @@ def plot_redistributions(model: _ct.tmdl, redistributions: int, initial_status: 
 
 
 @_dc.interactive_plot
-def plot_relaxation_fingerprint(model: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.ovec = None, time_points: _ct.ttimes_in = 1, dpi: int = 100) -> _ct.tplot:
+def plot_relaxation_fingerprint(model: _ct.tmc, time_points: _ct.tlist_int, states: _ct.tseq, initial_distribution: _ct.ovec = None, dpi: int = 100) -> _ct.tplot:
 
     r"""
     | The function plots the time-dependent expected value of a state observable of the Markov chain, alongside the corresponding spectral fingerprint.
@@ -457,9 +457,9 @@ def plot_relaxation_fingerprint(model: _ct.tmc, states: _ct.tseq, initial_distri
     - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
 
     :param model: the Markov chain.
+    :param time_points: a list of time points at which the computation is performed.
     :param states: the observed sequence of states.
     :param initial_distribution: the initial distribution of the states (*if omitted, the states are assumed to be uniformly distributed*).
-    :param time_points: the time point or a list of time points at which the computation is performed.
     :param dpi: the resolution of the plot expressed in dots per inch.
     :raises ValidationError: if any input argument is not compliant.
     """
@@ -467,15 +467,15 @@ def plot_relaxation_fingerprint(model: _ct.tmc, states: _ct.tseq, initial_distri
     try:
 
         model = _v.validate_markov_chain(model)
+        time_points = _v.validate_time_points(time_points, 2)
         states = _v.validate_sequence(states, model.states, 1)
         initial_distribution = _v.validate_vector_stochastic(initial_distribution, model.size, True)
-        time_points = _v.validate_time_points(time_points)
         dpi = _v.validate_dpi(dpi)
 
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
-    return _r.plot_relaxation_fingerprint(model, states, initial_distribution, time_points, dpi)
+    return _r.plot_relaxation_fingerprint(model, time_points, states, initial_distribution, dpi)
 
 
 @_dc.interactive_plot

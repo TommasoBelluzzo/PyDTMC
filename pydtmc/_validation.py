@@ -1128,9 +1128,12 @@ def validate_strings(value: _ct.tany, excluded_chars: _ct.olist_str = None, size
     return value
 
 
-def validate_time_points(value: _ct.tany) -> _ct.ttimes_in:
+def validate_time_points(value: _ct.tany, minimum_length: int) -> _ct.ttimes_in:
 
     if _u.is_integer(value):
+
+        if minimum_length > 1:
+            raise ValueError(f'The "@arg@" parameter must contain at least {minimum_length:d} elements.')
 
         value = int(value)
 
@@ -1151,8 +1154,8 @@ def validate_time_points(value: _ct.tany) -> _ct.ttimes_in:
 
         time_points_length = len(value)
 
-        if time_points_length < 1:
-            raise ValueError('The "@arg@" parameter must contain at least an element.')
+        if time_points_length < minimum_length:
+            raise ValueError(f'The "@arg@" parameter must contain at least {minimum_length:d} element{"s" if minimum_length != 1 else ""}.')
 
         time_points_unique = len(set(value))
 

@@ -3308,7 +3308,7 @@ class MarkovChain(_bc.Model):
             if states2 is not None:
                 states2 = _v.validate_sequence(states2, self.__states, 1)
 
-            time_points = _v.validate_time_points(time_points)
+            time_points = _v.validate_time_points(time_points, 1)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -3351,7 +3351,7 @@ class MarkovChain(_bc.Model):
 
             states = _v.validate_sequence(states, self.__states, 1)
             initial_distribution = _v.validate_vector_stochastic(initial_distribution, self.__size, True)
-            time_points = _v.validate_time_points(time_points)
+            time_points = _v.validate_time_points(time_points, 1)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None

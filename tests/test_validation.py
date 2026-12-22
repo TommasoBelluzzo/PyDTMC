@@ -641,14 +641,14 @@ def test_validate_strings(value, excluded_chars, size, is_valid):
             _validate_strings(value, excluded_chars, size)
 
 
-def test_validate_time_points(value, is_valid):
+def test_validate_time_points(value, minimum_length, is_valid):
 
     if is_valid:
-        result = _validate_time_points(value)
-        assert isinstance(result, int) or (isinstance(result, list) and all(isinstance(v, int) for v in result))
+        result = _validate_time_points(value, minimum_length)
+        assert (isinstance(result, int) and (minimum_length == 1)) or (isinstance(result, list) and (len(result) >= minimum_length) and all(isinstance(v, int) for v in result))
     else:
         with _pt.raises(Exception):
-            _validate_time_points(value)
+            _validate_time_points(value, minimum_length)
 
 
 def test_validate_transition_function(value, is_valid):

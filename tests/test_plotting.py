@@ -182,24 +182,22 @@ def test_plot_correlation_fingerprint(seed, runs, maximum_size, maximum_steps):
 
         p_size = _rd.randint(2, maximum_size)
         p_zeros = _rd.randint(0, p_size)
+        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(2, maximum_steps + 1))
         p_states1 = _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))
         p_states2 = _rd.choice((None, _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))))
 
-        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(1, maximum_steps + 1))
-        p_time_points = _rd.choice((p_time_points[0], p_time_points))
-
-        yield from [p_size, p_zeros, p_states1, p_states2, p_time_points]
+        yield from [p_size, p_zeros, p_time_points, p_states1, p_states2]
 
     configs = _generate_configs(seed, runs, _params_generator)
 
-    for size, zeros, states1, states2, time_points in configs:
+    for size, zeros, time_points, states1, states2 in configs:
 
         mc = _MarkovChain.random(size, zeros=zeros, seed=seed)
 
         if len(mc.pi) > 1:
             continue
 
-        figure, _ = _plot_correlation_fingerprint(mc, states1, states2, time_points)
+        figure, _ = _plot_correlation_fingerprint(mc, time_points, states1, states2)
         figure.clear()
         _mplp.close(figure)
 
@@ -364,24 +362,22 @@ def test_plot_relaxation_fingerprint(seed, runs, maximum_size, maximum_steps):
 
         p_size = _rd.randint(2, maximum_size)
         p_zeros = _rd.randint(0, p_size)
+        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(2, maximum_steps + 1))
         p_states = _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))
 
         p_weights = [_rd.random() for _ in range(p_size)]
         p_weights_sum = sum(p_weights)
         p_initial_distribution = _rd.choice((None, [w / p_weights_sum for w in p_weights]))
 
-        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(1, maximum_steps + 1))
-        p_time_points = _rd.choice((p_time_points[0], p_time_points))
-
-        yield from [p_size, p_zeros, p_states, p_initial_distribution, p_time_points]
+        yield from [p_size, p_zeros, p_time_points, p_states, p_initial_distribution]
 
     configs = _generate_configs(seed, runs, _params_generator)
 
-    for size, zeros, states, initial_distribution, time_points in configs:
+    for size, zeros, time_points, states, initial_distribution in configs:
 
         mc = _MarkovChain.random(size, zeros=zeros, seed=seed)
 
-        figure, _ = _plot_relaxation_fingerprint(mc, states, initial_distribution, time_points)
+        figure, _ = _plot_relaxation_fingerprint(mc, time_points, states, initial_distribution)
         figure.clear()
         _mplp.close(figure)
 
