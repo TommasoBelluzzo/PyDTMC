@@ -323,8 +323,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -508,30 +508,66 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [0],
+        "states2": [1],
+        "time_points": [0, 1, 2],
+        "value_measures": [0.0, 0.5, 0.0],
+        "value_amplitudes": [
+          [-0.25, 0.00],
+          [ 0.25, 0.00]
+        ]
+      },
+      {
         "states1": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "states2": null,
         "time_points": 30,
-        "value": 25.0
+        "value_measures": [25.0],
+        "value_amplitudes": [
+          [ 0.0, 0.0],
+          [25.0, 0.0]
+        ]
       },
       {
         "states1": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "states2": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
         "time_points": [0, 1, 2],
-        "value": [25.0, 25.0, 25.0]
+        "value_measures": [25.0, 25.0, 25.0],
+        "value_amplitudes": [
+          [ 0.0, 0.0],
+          [25.0, 0.0]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [0],
+        "initial_distribution": [1.0, 0.0],
+        "time_points": 0,
+        "value_measures": [1.0],
+        "value_amplitudes": [
+          [0.5, 0.0],
+          [0.5, 0.0]
+        ]
+      },
+      {
         "states": [0, 1, 0, 1, 0, 1, 0],
         "initial_distribution": null,
         "time_points": [0, 100],
-        "value": [3.5, 3.5]
+        "value_measures": [3.5, 3.5],
+        "value_amplitudes": [
+          [0.0, 0.0],
+          [3.5, 0.0]
+        ]
       },
       {
         "states": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "initial_distribution": [0.1, 0.9],
         "time_points": 50,
-        "value": 11.9
+        "value_measures": [11.9],
+        "value_amplitudes": [
+          [ 0.4, 0.0],
+          [11.5, 0.0]
+        ]
       }
     ]
   },
@@ -953,8 +989,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -1146,30 +1182,66 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [1],
+        "states2": null,
+        "time_points": 0,
+        "value_measures": [0.73684211],
+        "value_amplitudes": [
+          [0.19390582, 0.00000000],
+          [0.54293629, 0.00000000]
+        ]
+      },
+      {
         "states1": [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
         "states2": null,
         "time_points": [0, 1],
-        "value": [60.736842, 51.710526]
+        "value_measures": [60.736842, 51.710526],
+        "value_amplitudes": [
+          [ 9.50138504, 0.00000000],
+          [51.23545706, 0.00000000]
+        ]
       },
       {
         "states1": [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
         "states2": [1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1],
         "time_points": 500,
-        "value": 95.313019
+        "value_measures": [95.313019],
+        "value_amplitudes": [
+          [19.00277008, 0.00000000],
+          [95.31301939, 0.00000000]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
-        "states": [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+        "states": [0],
+        "initial_distribution": [1.0, 0.0],
+        "time_points": [3, 0, 1],
+        "value_measures": [1.00000, 0.30000, 0.26325],
+        "value_amplitudes": [
+          [0.73684211, 0.00000000],
+          [0.26315789, 0.00000000]
+        ]
+      },
+      {
+        "states": [1],
         "initial_distribution": null,
-        "time_points": 75,
-        "value": 9.105263
+        "time_points": [0],
+        "value_measures": [0.5],
+        "value_amplitudes": [
+          [-0.23684211, 0.00000000],
+          [ 0.73684211, 0.00000000]
+        ]
       },
       {
         "states": [1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0],
         "initial_distribution": [0.75, 0.25],
         "time_points": [10, 10000],
-        "value": [14.631579, 14.631579]
+        "value_measures": [14.631579, 14.631579],
+        "value_amplitudes": [
+          [-4.38157895, 0.00000000],
+          [14.63157895, 0.00000000]
+        ]
       }
     ]
   },
@@ -1496,8 +1568,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -1656,30 +1728,54 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [0],
+        "states2": null,
+        "time_points": [0, 1, 2],
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [0, 0, 0, 0, 0, 0],
         "states2": null,
         "time_points": 0,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [0, 0, 0, 0, 0, 0],
         "states2": [2, 2, 2, 2, 2, 2],
         "time_points": 15,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [1],
+        "initial_distribution": null,
+        "time_points": 0,
+        "value_measures": [0.33333333],
+        "value_amplitudes": [
+          [0.33333333]
+        ]
+      },
+      {
         "states": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": null,
         "time_points": 0,
-        "value": 6.0
+        "value_measures": [6.0],
+        "value_amplitudes": [
+          [6.0, 0.0]
+        ]
       },
       {
         "states": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": [0.6, 0.1, 0.3],
         "time_points": [0, 1, 2],
-        "value": [1.8, 1.8, 1.8]
+        "value_measures": [1.8, 1.8, 1.8],
+        "value_amplitudes": [
+          [1.8, 0.0]
+        ]
       }
     ]
   },
@@ -2027,8 +2123,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -2218,30 +2314,72 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [2],
+        "states2": [0],
+        "time_points": [0, 1, 2],
+        "value_measures": [0.00000000, 0.33333333, 0.00000000],
+        "value_amplitudes": [
+          [-0.05555556,  0.09622504],
+          [-0.05555556, -0.09622504],
+          [ 0.11111111,  0.00000000]
+        ]
+      },
+      {
         "states1": [0, 1, 1, 1, 0, 0, 0, 1, 0, 1],
         "states2": null,
         "time_points": 5,
-        "value": 8.333333
+        "value_measures": [8.33333333],
+        "value_amplitudes": [
+          [ 2.77777778, 0.00000000],
+          [ 2.77777778, 0.00000000],
+          [11.11111111, 0.00000000]
+        ]
       },
       {
         "states1": [0, 1, 1, 1, 0, 1, 0, 1, 0, 1],
         "states2": [1, 0, 1, 0, 1, 1, 1, 1, 1, 0],
         "time_points": [0, 10, 20],
-        "value": [18.000000, 9.333333, 6.000000]
+        "value_measures": [18.00000000, 9.33333333, 6.00000000],
+        "value_amplitudes": [
+          [ 3.44444444,  0.96225045],
+          [ 3.44444444, -0.96225045],
+          [11.11111111,  0.00000000]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [2],
+        "initial_distribution": null,
+        "time_points": 0,
+        "value_measures": [0.33333333],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.33333333, 0.00000000]
+        ]
+      },
+      {
         "states": [1, 0, 0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": [10, 20],
-        "value": [2.333333, 2.333333]
+        "value_measures": [2.33333333, 2.33333333],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [2.33333333, 0.00000000]
+        ]
       },
       {
         "states": [1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1],
         "initial_distribution": null,
         "time_points": 50,
-        "value": 7.666667
+        "value_measures": [7.66666667],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [7.66666667, 0.00000000]
+        ]
       }
     ]
   },
@@ -2573,8 +2711,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -2733,30 +2871,48 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [0],
+        "states2": null,
+        "time_points": [0, 1, 10],
+        "value_measures": [1.0, 1.0, 1.0],
+        "value_amplitudes": null
+      },
+      {
         "states1": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "states2": null,
         "time_points": 30,
-        "value": 25.0
+        "value_measures": [25.0],
+        "value_amplitudes": null
       },
       {
         "states1": [0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "states2": [1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
         "time_points": [0, 1, 2],
-        "value": [25.0, 25.0, 25.0]
+        "value_measures": [25.0, 25.0, 25.0],
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [0],
+        "initial_distribution": [1.0, 0.0, 0.0],
+        "time_points": [0, 1, 2],
+        "value_measures": [1.0, 1.0, 1.0],
+        "value_amplitudes": null
+      },
+      {
         "states": [0, 1, 0, 1, 0, 1, 0],
         "initial_distribution": null,
         "time_points": [0, 100],
-        "value": [2.333333, 4.000000]
+        "value_measures": [2.333333, 4.0],
+        "value_amplitudes": null
       },
       {
         "states": [0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
         "initial_distribution": [0.0, 1.0, 0.0],
         "time_points": 50,
-        "value": 12.0
+        "value_measures": [12.0],
+        "value_amplitudes": null
       }
     ]
   },
@@ -3215,8 +3371,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -3417,30 +3573,72 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [1],
+        "states2": [2],
+        "time_points": [0, 2, 1],
+        "value_measures": [0.00000000, 0.11764706, 0.09882353],
+        "value_amplitudes": [
+          [-0.03806228,  0.14186851],
+          [-0.03806228, -0.14186851],
+          [ 0.07612457,  0.00000000]
+        ]
+      },
+      {
         "states1": [2, 2, 2, 0, 0, 1, 2, 2, 2, 0, 1, 0, 1, 2, 2],
         "states2": null,
         "time_points": [0, 1, 2],
-        "value": [29.882353, 26.529412, 25.623529]
+        "value_measures": [29.882353, 26.529412, 25.623529],
+        "value_amplitudes": [
+          [ 2.14532872,  0.19896194],
+          [ 2.14532872, -0.19896194],
+          [25.59169550,  0.00000000]
+        ]
       },
       {
         "states1": [2, 2, 2, 0, 0, 1, 2, 2, 2, 0, 1, 0, 1, 2, 2],
         "states2": [2, 1, 1, 0, 0, 0, 1, 2, 0, 0, 0, 1, 2, 2, 2, 2, 2, 1, 1, 2],
         "time_points": [0, 1, 2],
-        "value": [35.529412, 34.000000, 33.623529]
+        "value_measures": [35.529412, 34.000000, 33.623529],
+        "value_amplitudes": [
+          [ 0.95155709, -0.01730104],
+          [ 0.95155709,  0.01730104],
+          [33.62629758,  0.00000000]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [1, 1],
+        "initial_distribution": null,
+        "time_points": [0, 2],
+        "value_measures": [0.66666667, 0.45333333],
+        "value_amplitudes": [
+          [0.09803922, -0.10784314],
+          [0.09803922,  0.10784314],
+          [0.47058824,  0.00000000]
+        ]
+      },
+      {
         "states": [2, 0, 1, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 2],
         "initial_distribution": null,
         "time_points": [0, 2],
-        "value": [5.66666667, 6.58000000]
+        "value_measures": [5.66666667, 6.58000000],
+        "value_amplitudes": [
+          [-0.47549020, -0.23529412],
+          [-0.47549020,  0.23529412],
+          [ 6.61764706,  0.00000000]
+        ]
       },
       {
         "states": [2, 2, 2, 0, 2, 0, 0, 0, 1, 1, 1, 0, 1, 1, 2, 2, 0, 0, 0, 0, 1, 1],
         "initial_distribution": [0.1, 0.8, 0.1],
         "time_points": [0, 2],
-        "value": [7.100, 7.396]
+        "value_measures": [7.100, 7.396],
+        "value_amplitudes": [
+          [-0.22941176, -1.01764706],
+          [-0.22941176,  1.01764706],
+          [ 7.55882353,  0.00000000]
+        ]
       }
     ]
   },
@@ -3873,22 +4071,22 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": [
+        "value_memberships": [
           [1, 0],
           [1, 0],
           [0, 1]
         ],
-        "partition": [["1", "2"], ["3"]]
+        "value_partition": [["1", "2"], ["3"]]
       },
       {
         "s": 2,
         "robust": true,
-        "memberships": [
+        "value_memberships": [
           [1.0, 0.0],
           [0.5, 0.5],
           [0.0, 1.0]
         ],
-        "partition": [["1", "2"], ["3"]]
+        "value_partition": [["1", "2"], ["3"]]
       }
     ],
     "mixing_time_data": [
@@ -4083,30 +4281,72 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [0],
+        "states2": null,
+        "time_points": [10],
+        "value_measures": [0.06262207],
+        "value_amplitudes": [
+          [0.0625, 0.0000],
+          [0.1250, 0.0000],
+          [0.0625, 0.0000]
+        ]
+      },
+      {
         "states1": [2, 2, 2, 0, 0, 0, 2, 0, 1, 0, 2, 2, 2, 0, 0],
         "states2": null,
         "time_points": [0, 5, 10],
-        "value": [25.0, 16.0, 16.0]
+        "value_measures": [25.0, 16.0, 16.0],
+        "value_amplitudes": [
+          [ 9.0, 0.0],
+          [ 0.0, 0.0],
+          [16.0, 0.0]
+        ]
       },
       {
         "states1": [2, 1, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0],
         "states2": [0, 1, 0, 1, 2, 2, 0, 2, 2, 0, 0, 0],
         "time_points": [0, 5, 10],
-        "value": [15.500000, 12.281250, 12.250977]
+        "value_measures": [15.500000, 12.281250, 12.250977],
+        "value_amplitudes": [
+          [2.25,  0.00],
+          [1.00,  0.00],
+          [12.25, 0.00]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [0],
+        "initial_distribution": [1.0, 0.0, 0.0],
+        "time_points": [10],
+        "value_measures": [0.25048828],
+        "value_amplitudes": [
+          [0.25, 0.00],
+          [0.50, 0.00],
+          [0.25, 0.00]
+        ]
+      },
+      {
         "states": [0, 1, 2, 0, 1, 1, 2, 0, 2, 2, 2, 2],
         "initial_distribution": null,
         "time_points": [0, 10, 100],
-        "value": [4.00, 3.75, 3.75]
+        "value_measures": [4.0, 3.75, 3.75],
+        "value_amplitudes": [
+          [0.25, 0.0],
+          [0.0, 0.0],
+          [3.75, 0.0]
+        ]
       },
       {
         "states": [0, 1, 1, 1, 1, 0, 2, 0, 1, 1, 2, 2],
-        "initial_distribution": [0.05, 0.90, 0.05],
+        "initial_distribution": [0.05, 0.9, 0.05],
         "time_points": [0, 10, 100],
-        "value": [5.7, 4.5, 4.5]
+        "value_measures": [5.7, 4.5, 4.5],
+        "value_amplitudes": [
+          [1.2, 0.0],
+          [0.0, 0.0],
+          [4.5, 0.0]
+        ]
       }
     ]
   },
@@ -4558,22 +4798,22 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": [
+        "value_memberships": [
           [1, 0],
           [1, 0],
           [0, 1]
         ],
-        "partition": [["1", "2"], ["3"]]
+        "value_partition": [["1", "2"], ["3"]]
       },
       {
         "s": 2,
         "robust": true,
-        "memberships": [
+        "value_memberships": [
           [1.0, 0.0],
           [0.5, 0.5],
           [0.0, 1.0]
         ],
-        "partition": [["1", "2"], ["3"]]
+        "value_partition": [["1", "2"], ["3"]]
       }
     ],
     "mixing_time_data": [
@@ -4770,30 +5010,72 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [1],
+        "states2": [0],
+        "time_points": [0, 1, 2, 10],
+        "value_measures": [0.00000000, 0.10000000, 0.07500000, 0.07999992],
+        "value_amplitudes": [
+          [-0.08, 0.00],
+          [ 0.00, 0.00],
+          [ 0.08, 0.00]
+        ]
+      },
+      {
         "states1": [2, 1, 2, 2, 2, 1, 0, 2, 2, 2, 2, 1, 0, 0, 0, 0, 1],
         "states2": null,
         "time_points": [0, 1, 2, 10, 100, 1000],
-        "value": [38.800000, 36.200000, 36.175000, 36.000003, 36.000000, 36.000000]
+        "value_measures": [38.800000, 36.200000, 36.175000, 36.000003, 36.000000, 36.000000],
+        "value_amplitudes": [
+          [ 1.0, 0.0],
+          [ 1.8, 0.0],
+          [36.0, 0.0]
+        ]
       },
       {
         "states1": [2, 1, 2, 2, 2, 1, 0, 2, 2, 2, 2, 1, 0, 0, 0, 0, 1],
         "states2": [0, 1, 0, 0, 0, 2, 1, 0, 0, 0, 1, 2, 2, 1, 2, 1, 0],
         "time_points": [0, 1, 2, 10, 100, 1000],
-        "value": [32.800000, 34.100000, 34.675000, 34.799998, 34.800000, 34.800000]
+        "value_measures": [32.800000, 34.100000, 34.675000, 34.799998, 34.800000, 34.800000],
+        "value_amplitudes": [
+          [ 0.4, 0.0],
+          [-2.4, 0.0],
+          [34.8, 0.0]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [1],
+        "initial_distribution": [0.0, 0.0, 1.0],
+        "time_points": [0, 100],
+        "value_measures": [0.0, 0.2],
+        "value_amplitudes": [
+          [-0.19999999, 0.00000000],
+          [ 0.00000000, 0.00000000],
+          [ 0.19999999, 0.00000000]
+        ]
+      },
+      {
         "states": [0, 1, 2, 0, 2, 1, 2, 0, 1, 2, 2, 2, 2, 0, 0, 0, 1, 0, 0, 1, 2],
         "initial_distribution": null,
         "time_points": [0, 5, 10, 100],
-        "value": [7.000000, 7.400391, 7.400000, 7.400000]
+        "value_measures": [7.000000, 7.400391, 7.400000, 7.400000],
+        "value_amplitudes": [
+          [-0.4, 0.0],
+          [ 0.0, 0.0],
+          [ 7.4, 0.0]
+        ]
       },
       {
         "states": [2, 0, 2, 2, 2, 2, 0, 0, 0, 1],
         "initial_distribution": [0.4, 0.3, 0.3],
         "time_points": [1, 3, 6],
-        "value": [3.875000, 3.804687, 3.799902]
+        "value_measures": [3.875000, 3.804687, 3.799902],
+        "value_amplitudes": [
+          [-0.35, 0.00],
+          [-0.05, 0.00],
+          [ 3.80, 0.00]
+        ]
       }
     ]
   },
@@ -5131,8 +5413,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -5291,30 +5573,60 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [0],
+        "states2": null,
+        "time_points": [0, 1],
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [1, 0, 0, 0, 0, 0, 0, 0],
         "states2": null,
         "time_points": 45,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [1, 0, 0, 0, 0, 0, 0, 0],
         "states2": [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
         "time_points": [2, 20],
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [2],
+        "initial_distribution": [0.25, 0.25, 0.25, 0.25],
+        "time_points": 10,
+        "value_measures": [0.00024414],
+        "value_amplitudes": [
+          [0.00, 0.00],
+          [0.25, 0.00],
+          [0.00, 0.00]
+        ]
+      },
+      {
         "states": [2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 45,
-        "value": 13.0
+        "value_measures": [13.0],
+        "value_amplitudes": [
+          [ 0.0, 0.0],
+          [-6.0, 0.0],
+          [13.0, 0.0]
+        ]
       },
       {
         "states": [3, 3, 3, 3, 3, 3, 3],
         "initial_distribution": [0.2, 0.2, 0.4, 0.2],
         "time_points": [2, 20],
-        "value": [3.15000000, 3.73333111]
+        "value_measures": [3.15000000, 3.73333111],
+        "value_amplitudes": [
+          [-0.23333333, 0.00000000],
+          [-2.10000000, 0.00000000],
+          [ 3.73333333, 0.00000000]
+        ]
       }
     ]
   },
@@ -5778,8 +6090,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -5989,30 +6301,78 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [2],
+        "states2": null,
+        "time_points": [0],
+        "value_measures": [0.18691589],
+        "value_amplitudes": [
+          [-0.00199589, -0.00778364],
+          [-0.00199589,  0.00778364],
+          [ 0.15597011,  0.00000000],
+          [ 0.03493755,  0.00000000]
+        ]
+      },
+      {
         "states1": [0, 0, 0, 3, 1, 3, 2, 2, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2],
         "states2": null,
         "time_points": 5,
-        "value": 60.960640
+        "value_measures": [60.960640],
+        "value_amplitudes": [
+          [ 3.68490060,  3.87665469],
+          [ 3.68490060, -3.87665469],
+          [ 7.51691380,  0.00000000],
+          [60.89833173, 0.00000000]
+        ]
       },
       {
         "states1": [0, 0, 0, 3, 1, 3, 2, 2, 2, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2],
         "states2": [0, 0, 0, 3, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0],
         "time_points": [10, 100, 1000],
-        "value": [51.053037, 51.052494, 51.052494]
+        "value_measures": [51.053037, 51.052494, 51.052494],
+        "value_amplitudes": [
+          [ 4.12065139,  4.81521146],
+          [ 4.12065139, -4.81521146],
+          [ 7.90246523,  0.00000000],
+          [51.05249367,  0.00000000]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [2],
+        "initial_distribution": null,
+        "time_points": [0],
+        "value_measures": [0.25],
+        "value_amplitudes": [
+          [-0.02703610,  0.02738431],
+          [-0.02703610, -0.02738431],
+          [ 0.11715630,  0.00000000],
+          [ 0.18691589,  0.00000000]
+        ]
+      },
+      {
         "states": [2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0],
         "initial_distribution": null,
         "time_points": [0, 100],
-        "value": [4.500000, 7.635514]
+        "value_measures": [4.500000, 7.635514],
+        "value_amplitudes": [
+          [-1.10543468, -1.39846854],
+          [-1.10543468,  1.39846854],
+          [-0.92464465,  0.00000000],
+          [ 7.63551402,  0.00000000]
+        ]
       },
       {
         "states": [1, 0, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0],
-        "initial_distribution": [0.25, 0.00, 0.25, 0.50],
+        "initial_distribution": [0.25, 0.0, 0.25, 0.5],
         "time_points": 40,
-        "value": 11.915888
+        "value_measures": [11.915888],
+        "value_amplitudes": [
+          [-0.30708656, -8.76371557],
+          [-0.30708656,  8.76371557],
+          [-5.55171474,  0.00000000],
+          [11.91588785,  0.00000000]
+        ]
       }
     ]
   },
@@ -6474,8 +6834,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -6693,30 +7053,84 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [3],
+        "states2": [0],
+        "time_points": 10,
+        "value_measures": [0.0298049],
+        "value_amplitudes": [
+          [-0.01464609,  0.03212139],
+          [-0.01464609, -0.03212139],
+          [ 0.00000000,  0.00000000],
+          [ 0.00737837,  0.00000000],
+          [ 0.02191381,  0.00000000]
+        ]
+      },
+      {
         "states1": [0, 2, 4, 4, 0, 1, 3, 0, 2, 4, 4, 4],
         "states2": null,
         "time_points": [1, 2, 3],
-        "value": [10.513514, 9.891892, 10.450000]
+        "value_measures": [10.513514, 9.891892, 10.450000],
+        "value_amplitudes": [
+          [ 0.27072733,  0.13246108],
+          [ 0.27072733, -0.13246108],
+          [ 0.40540541,  0.00000000],
+          [ 1.53086089,  0.00000000],
+          [10.17092768,  0.00000000]
+        ]
       },
       {
         "states1": [0, 2, 4, 4, 0, 1, 3, 0, 2, 4, 4, 4],
         "states2": [0, 2, 4, 0, 1, 4, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 0, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4],
         "time_points": 3,
-        "value": 29.639189
+        "value_measures": [29.639189],
+        "value_amplitudes": [
+          [ 1.37007528,  0.02052717],
+          [ 1.37007528, -0.02052717],
+          [ 1.75675676,  0.00000000],
+          [ 7.53888524,  0.00000000],
+          [28.09934259,  0.00000000]
+        ]
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [3],
+        "initial_distribution": null,
+        "time_points": [10],
+        "value_measures": [0.08563313],
+        "value_amplitudes": [
+          [0.01046618,  0.01670912],
+          [0.01046618, -0.01670912],
+          [0.00000000,  0.00000000],
+          [0.09798655,  0.00000000],
+          [0.08108108,  0.00000000]
+        ]
+      },
+      {
         "states": [0, 1, 4, 4, 4, 0, 1, 3, 0, 1, 4, 0, 1, 4, 4, 4, 0, 2],
         "initial_distribution": null,
         "time_points": [1, 2, 3],
-        "value": [4.780, 4.670, 4.615]
+        "value_measures": [4.780, 4.670, 4.615],
+        "value_amplitudes": [
+          [-0.10173046,  0.11291324],
+          [-0.10173046, -0.11291324],
+          [ 0.00000000,  0.00000000],
+          [-0.95329584,  0.00000000],
+          [4.756756757,  0.00000000]
+        ]
       },
       {
         "states": [0, 1, 4, 0, 1, 4, 4, 0, 2, 4, 0, 1, 3, 0, 2, 3, 0, 2, 4, 4, 4, 4, 4],
-        "initial_distribution": [0.30, 0.05, 0.05, 0.20, 0.40],
+        "initial_distribution": [0.3, 0.05, 0.05, 0.2, 0.4],
         "time_points": 3,
-        "value": 6.3825
+        "value_measures": [6.3825],
+        "value_amplitudes": [
+          [ 0.39757367,  0.16149599],
+          [ 0.39757367, -0.16149599],
+          [ 0.00000000,  0.00000000],
+          [-0.69514734,  0.00000000],
+          [ 6.00000000,  0.00000000]
+        ]
       }
     ]
   },
@@ -7067,8 +7481,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -7227,16 +7641,25 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [2],
+        "states2": null,
+        "time_points": [0, 1, 2],
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [5, 4, 5, 4, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "states2": null,
         "time_points": [6, 18],
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [5, 4, 5, 4, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "states2": [2, 3, 2, 3, 2, 3, 2, 3, 4, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "time_points": [1, 2, 10, 25, 50, 100, 1000],
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
@@ -7244,13 +7667,40 @@
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": [0, 1, 2, 3, 4],
-        "value": [0.83333333, 1.33333333, 1.63333333, 1.93333333, 2.18533333]
+        "value_measures": [0.83333333, 1.33333333, 1.63333333, 1.93333333, 2.18533333],
+        "value_amplitudes": [
+          [ 0.01509977, 0.00000000],
+          [-0.16012269, 0.00000000],
+          [ 0.26133606, 0.00000000],
+          [-2.41489134, 0.00000000],
+          [ 3.13191153, 0.00000000]
+        ]
+      },
+      {
+        "states": [2, 2, 2, 2, 2],
+        "initial_distribution": null,
+        "time_points": [0, 1, 2, 3, 4],
+        "value_measures": [0.83333333, 0.50000000, 0.50000000, 0.42000000, 0.31200000],
+        "value_amplitudes": [
+          [-0.04511487, 0.00000000],
+          [ 0.34767267, 0.00000000],
+          [-0.30368400, 0.00000000],
+          [ 0.83445954, 0.00000000],
+          [ 0.00000000, 0.00000000]
+        ]
       },
       {
         "states": [3, 2, 0, 0, 0, 0, 0, 0, 0, 0],
         "initial_distribution": [0.25, 0.1, 0.25, 0.4, 0.0, 0.0],
         "time_points": 75,
-        "value": 6.44170607
+        "value_measures": [6.44170607],
+        "value_amplitudes": [
+          [ 0.22488763, 0.00000000],
+          [ 0.06089101, 0.00000000],
+          [-1.07593466, 0.00000000],
+          [-3.00155015, 0.00000000],
+          [ 6.44170616, 0.00000000]
+        ]
       }
     ]
   },
@@ -7601,8 +8051,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -7761,30 +8211,66 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [5],
+        "states2": [0],
+        "time_points": 100,
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [1, 1, 1, 1, 1],
         "states2": null,
         "time_points": 30,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [1, 1, 1, 1, 1],
         "states2": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         "time_points": 30,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [5],
+        "initial_distribution": null,
+        "time_points": 100,
+        "value_measures": [0.0],
+        "value_amplitudes": [
+          [0.00491149, 0.00000000],
+          [0.03784981, 0.00000000],
+          [0.03306093, 0.00000000],
+          [0.09084445, 0.00000000],
+          [0.00000000, 0.00000000]
+        ]
+      },
+      {
         "states": [4, 3, 4, 5, 4, 3, 4, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": null,
         "time_points": 30,
-        "value": 6.34994094
+        "value_measures": [6.34994094],
+        "value_amplitudes": [
+          [-0.02389848, 0.00000000],
+          [-0.30663910, 0.00000000],
+          [-0.21751761, 0.00000000],
+          [-1.63677894, 0.00000000],
+          [ 6.35150079, 0.00000000]
+        ]
       },
       {
         "states": [4, 5, 4, 5, 4, 3, 2, 3, 4, 3, 4, 5, 4, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
         "initial_distribution": [0.0, 0.2, 0.2, 0.2, 0.2, 0.2],
         "time_points": 30,
-        "value": 4.93211409
+        "value_measures": [4.93211409],
+        "value_amplitudes": [
+          [-0.02888233, 0.00000000],
+          [-0.22087856, 0.00000000],
+          [-0.09471501, 0.00000000],
+          [ 0.41272235, 0.00000000],
+          [ 4.93175355, 0.00000000]
+        ]
       }
     ]
   },
@@ -8161,8 +8647,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -8321,30 +8807,66 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [3],
+        "states2": null,
+        "time_points": [0, 10, 100, 1000],
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [0, 0, 0, 0, 0],
         "states2": null,
         "time_points": 5,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [0, 0, 0, 0, 0],
         "states2": [3, 3, 3, 3, 3],
         "time_points": [0, 1, 2],
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [0],
+        "initial_distribution": null,
+        "time_points": 5,
+        "value_measures": [0.16666667],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.16666667, 0.00000000]
+        ]
+      },
+      {
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 5,
-        "value": 0.83333333
+        "value_measures": [0.83333333],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.83333333, 0.00000000]
+        ]
       },
       {
         "states": [3, 3, 3, 3, 3],
         "initial_distribution": [0.5, 0.2, 0.0, 0.0, 0.2, 0.1],
         "time_points": [0, 1, 2],
-        "value": [0.000, 0.650, 0.475]
+        "value_measures": [0.00, 0.650, 0.475],
+        "value_amplitudes": [
+          [ 0.00000000,  0.00000000],
+          [ 0.00000000,  0.00000000],
+          [-0.25000000,  0.14433757],
+          [-0.25000000, -0.14433757],
+          [ 0.50000000,  0.00000000]
+        ]
       }
     ]
   },
@@ -8827,8 +9349,8 @@
       {
         "s": 2,
         "robust": false,
-        "memberships": null,
-        "partition": null
+        "value_memberships": null,
+        "value_partition": null
       }
     ],
     "mixing_time_data": [
@@ -8987,30 +9509,87 @@
     ],
     "time_correlations_data": [
       {
+        "states1": [9],
+        "states2": [0],
+        "time_points": [0, 5, 10],
+        "value_measures": null,
+        "value_amplitudes": null
+      },
+      {
         "states1": [0, 0, 0, 0, 0],
         "states2": null,
         "time_points": 5,
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       },
       {
         "states1": [0, 0, 0, 0, 0],
         "states2": [6, 6, 6, 6, 6],
         "time_points": [0, 1, 2],
-        "value": null
+        "value_measures": null,
+        "value_amplitudes": null
       }
     ],
     "time_relaxations_data": [
       {
+        "states": [7],
+        "initial_distribution": null,
+        "time_points": 5,
+        "value_measures": [0.07692308],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.07692308, 0.00000000]
+        ]
+      },
+      {
         "states": [0, 0, 0, 0, 0],
         "initial_distribution": null,
         "time_points": 5,
-        "value": 0.38461538
+        "value_measures": [0.38461538],
+        "value_amplitudes": [
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.38461538, 0.00000000]
+        ]
       },
       {
         "states": [6, 6, 6, 6, 6],
         "initial_distribution": [0.1, 0.1, 0.0, 0.1, 0.1, 0.1, 0.0, 0.1, 0.0, 0.1, 0.1, 0.1, 0.1],
         "time_points": [0, 1, 2],
-        "value": [0.0000, 0.3750, 0.3583]
+        "value_measures": [0.0000, 0.3750, 0.3583],
+        "value_amplitudes": [
+          [ 0.00000000,  0.00000000],
+          [-0.11596356, -0.05584511],
+          [-0.11596356,  0.05584511],
+          [ 0.00000000,  0.00000000],
+          [ 0.00000000,  0.00000000],
+          [-0.00707365,  0.03099170],
+          [-0.00707365, -0.03099170],
+          [-0.05553422, -0.06963771],
+          [-0.05553422,  0.06963771],
+          [ 0.00000000,  0.00000000],
+          [ 0.00000000,  0.00000000],
+          [ 0.35714286,  0.00000000]
+        ]
       }
     ]
   }

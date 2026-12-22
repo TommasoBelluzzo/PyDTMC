@@ -489,7 +489,7 @@ def test_hitting_times_small_escape_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = mc.hitting_times('variance', ['2'])
-        expected = _np.array([(1.0 - epsilon) / epsilon**2.0, 0.0])
+        expected = _np.array([(1.0 - epsilon) / epsilon**2.0, 0.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -553,18 +553,18 @@ def test_metastability(p, states, value):
         assert actual == expected
 
 
-def test_metastable_decomposition(p, s, robust, memberships, partition):
+def test_metastable_decomposition(p, s, robust, value_memberships, value_partition):
 
     mc = _MarkovChain(p)
 
-    decomposition = mc.metastable_decomposition(s, robust)
+    result = mc.metastable_decomposition(s, robust)
 
-    if decomposition is None:
-        assert memberships is None
-        assert partition is None
+    if result is None:
+        assert value_memberships is None
+        assert value_partition is None
     else:
 
-        mc_memberships, mc_partition = mc.metastable_decomposition(s, robust)
+        mc_memberships, mc_partition = result
 
         assert mc_memberships.shape == (mc.size, s)
         _assert_stochastic_matrix(mc_memberships)
@@ -574,19 +574,20 @@ def test_metastable_decomposition(p, s, robust, memberships, partition):
         assert sorted(state for block in mc_partition for state in block) == sorted(mc.states)
 
         actual = mc_memberships
-        expected = _np.array(memberships, dtype=float)
+        expected = _np.array(value_memberships, dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = mc_partition
-        expected = partition
+        expected = value_partition
 
         assert actual == expected
 
 
 def test_metastable_decomposition_degenerate():
 
-    mc = _MarkovChain(_np.full((3, 3), 1.0 / 3.0, dtype=float))
+    p = _np.full((3, 3), 1.0 / 3.0, dtype=float)
+    mc = _MarkovChain(p)
 
     for robust in [False, True]:
 
@@ -993,34 +994,63 @@ def test_stationary_perturbation_bound_small_escape_probability():
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Ratio: {ratio}')
 
 
-def test_time_correlations(p, states1, states2, time_points, value):
+def test_time_correlations(p, states1, states2, time_points, value_measures, value_amplitudes):
 
     mc = _MarkovChain(p)
 
     result = mc.time_correlations(states1, states2, time_points)
 
-    if value is None:
-        assert result is None
+    if result is None:
+        assert value_measures is None
+        assert value_amplitudes is None
     else:
-        actual, amplitudes = result
-        _npt.assert_allclose(actual, value, rtol=1e-5, atol=1e-8)
 
-        if amplitudes is not None:
-            times = _np.sort(_np.atleast_1d(time_points))
-            reconstructed = _np.dot(mc.eigenvalues[_np.newaxis, :] ** times[:, _np.newaxis], amplitudes)
-            _npt.assert_allclose(reconstructed, _np.atleast_1d(actual), rtol=1e-5, atol=1e-8)
+        mc_values, mc_amplitudes = result
+
+        actual = mc_values
+        expected = _np.array(value_measures)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+        actual = mc_amplitudes
+        expected = value_amplitudes
+
+        if (actual is not None) and (expected is not None):
+
+            evalues, indices = _np.unique(_np.round(mc.eigenvalues, 10), return_inverse=True)
+
+            actual = _np.zeros(evalues.size, dtype=complex)
+            _np.add.at(actual, indices, mc_amplitudes)
+            expected = _np.array([complex(*v) for v in value_amplitudes])
+
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+        else:
+            assert actual == expected
 
 
-def test_time_relaxations(p, states, initial_distribution, time_points, value):
+def test_time_relaxations(p, states, initial_distribution, time_points, value_measures, value_amplitudes):
 
     mc = _MarkovChain(p)
 
-    actual, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
-    expected = _np.array(value)
+    values, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
 
+    actual = values
+    expected = _np.array(value_measures)
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
-    if amplitudes is not None:
-        times = _np.sort(_np.atleast_1d(time_points))
-        reconstructed = _np.dot(mc.eigenvalues[_np.newaxis, :] ** times[:, _np.newaxis], amplitudes)
-        _npt.assert_allclose(reconstructed, _np.atleast_1d(actual), rtol=1e-5, atol=1e-8)
+    actual = amplitudes
+    expected = value_amplitudes
+
+    if (actual is not None) and (expected is not None):
+
+        evalues, indices = _np.unique(_np.round(mc.eigenvalues, 10), return_inverse=True)
+
+        actual = _np.zeros(evalues.size, dtype=complex)
+        _np.add.at(actual, indices, amplitudes)
+
+        expected = _np.array([complex(*v) for v in value_amplitudes])
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    else:
+        assert actual == expected

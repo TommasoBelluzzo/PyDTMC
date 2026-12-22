@@ -2294,8 +2294,7 @@ class MarkovChain(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.__states, self.is_irreducible,
-                                                         self.is_reversible, self.pi, s, robust)
+        p_out, states_out = _g.mc_metastable_aggregation(self.__p, self.__states, self.is_irreducible, self.is_reversible, self.pi, s, robust)
         mc = MarkovChain(p_out, states_out)
 
         return mc

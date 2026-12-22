@@ -97,3 +97,71 @@ from pydtmc.plotting import (
 
 from pydtmc import _custom_types as _ct
 _ct.initialize_library_types()
+
+
+from pathlib import Path
+import matplotlib.pyplot as plt
+
+OUTPUT_DIRECTORY = Path('fingerprint_plots')
+
+
+def run_examples():
+    OUTPUT_DIRECTORY.mkdir(exist_ok=True)
+    plt.ioff()
+
+    # 1. Weather: real eigenvalues and decaying transients.
+    weather = MarkovChain([
+        [0.8, 0.2, 0.0],
+        [0.3, 0.4, 0.3],
+        [0.0, 0.6, 0.4]
+    ], ['Sunny', 'Cloudy', 'Rainy'])
+
+    points = list(range(21))
+    figure, _ = plot_correlation_fingerprint(weather, ['Sunny'], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '01_weather_correlation.png')
+    figure, _ = plot_relaxation_fingerprint(weather, ['Sunny'], [1.0, 0.0, 0.0], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '02_weather_relaxation.png')
+
+    # 2. Cyclic process: damped oscillations from complex-conjugate eigenvalues.
+    cycle = MarkovChain([
+        [0.1, 0.9, 0.0],
+        [0.0, 0.1, 0.9],
+        [0.9, 0.0, 0.1]
+    ], ['A', 'B', 'C'])
+
+    points = list(range(31))
+    figure, _ = plot_correlation_fingerprint(cycle, ['A'], ['B'], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '03_cycle_correlation.png')
+    figure, _ = plot_relaxation_fingerprint(cycle, ['A'], [0.0, 0.0, 1.0], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '04_cycle_relaxation.png')
+
+    # 3. Absorbing process: a defective transition matrix.
+    absorbing = MarkovChain([
+        [0.5, 0.5, 0.0],
+        [0.0, 0.5, 0.5],
+        [0.0, 0.0, 1.0]
+    ], ['Start', 'Intermediate', 'Done'])
+
+    points = list(range(16))
+    figure, _ = plot_correlation_fingerprint(absorbing, ['Done'], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '05_absorbing_correlation.png')
+    figure, _ = plot_relaxation_fingerprint(absorbing, ['Done'], [1.0, 0.0, 0.0], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '06_absorbing_relaxation.png')
+
+
+    mc = MarkovChain([
+        [0.7, 0.1, 0.2],
+        [0.1, 0.7, 0.2],
+        [0.2, 0.2, 0.6]
+    ], ['A', 'B', 'C'])
+
+    points = list(range(21))
+
+    figure, _ = plot_correlation_fingerprint(mc, ['C'], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '07_abxxxon.png')
+    figure, _ = plot_relaxation_fingerprint(mc, ['C'], [0.0, 0.0, 1.0], time_points=points)
+    figure.savefig(OUTPUT_DIRECTORY / '08_xxxn.png')
+
+
+if __name__ == '__main__':
+    run_examples()

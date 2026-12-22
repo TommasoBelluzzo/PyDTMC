@@ -82,6 +82,7 @@ _DEFAULT_COLOR_GRID = _mplp.rcParams['grid.color']
 _COLORBAR_ASPECT = 20
 _COLORBAR_HEIGHT = 0.18
 _COLORBAR_TICKS_PROBABILITY = (0.0, 0.25, 0.5, 0.75, 1.0)
+_COLORBAR_TICKS_PHASE = (-_np.pi, -_np.pi / 2.0, 0.0, _np.pi / 2.0, _np.pi)
 _COLORBAR_TICKS_SIGNED = (-1.0, -0.5, 0.0, 0.5, 1.0)
 
 _FIGURE_WIDTH, _FIGURE_HEIGHT = tuple(_mplp.rcParams['figure.figsize'])
@@ -125,6 +126,25 @@ _PAD_LABEL_SIDE = 10.0
 # FUNCTIONS #
 #############
 
+def _aggregate_spectral_amplitudes(evalues: _ct.tarray, amplitudes: _ct.tarray) -> _ct.tpair_array:
+
+    groups = []
+
+    for i, evalue in enumerate(evalues):
+
+        for group in groups:
+            if _np.all(_np.abs(evalues[group] - evalue) <= _c.FTOL):
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+
+    evalues = _np.array([_np.mean(evalues[group]) for group in groups])
+    amplitudes = _np.array([_np.sum(amplitudes[group]) for group in groups])
+
+    return evalues, amplitudes
+
+
 # noinspection PyTypeChecker
 def _decode_graphviz_image(graph: _pyd.Dot, dpi: int, oversampling: int = 1) -> _ct.tarray:
 
@@ -159,7 +179,7 @@ def _decode_graphviz_image(graph: _pyd.Dot, dpi: int, oversampling: int = 1) -> 
     return img
 
 
-def _draw_colorbar(figure: _mplp.Figure, image: _ct.tany, axes: _ct.tany, orientation: str, signed: bool = False) -> None:
+def _draw_colorbar(figure: _mplp.Figure, image: _ct.tany, axes: _ct.tany, orientation: str, color_type: str) -> None:
 
     locator = None
 
@@ -177,13 +197,21 @@ def _draw_colorbar(figure: _mplp.Figure, image: _ct.tany, axes: _ct.tany, orient
 
         return bounds
 
-    ticks = _COLORBAR_TICKS_SIGNED if signed else _COLORBAR_TICKS_PROBABILITY
-    labels = [f'{value:.2f}'.rstrip('0').rstrip('.') if value % 1.0 else f'{value:.1f}' for value in ticks]
+    if color_type == 'phase':
 
-    fraction = 0.05 if orientation == 'vertical' else 0.06
+        ticks = _COLORBAR_TICKS_PHASE
+        labels = [r'$-\pi$', r'$-\pi/2$', '0', r'$\pi/2$', r'$\pi$']
+        fraction = 0.15
+
+    else:
+
+        ticks = _COLORBAR_TICKS_SIGNED if color_type == 'signed' else _COLORBAR_TICKS_PROBABILITY
+        labels = [f'{value:.2f}'.rstrip('0').rstrip('.') if value % 1.0 else f'{value:.1f}' for value in ticks]
+        fraction = 0.05 if orientation == 'vertical' else 0.06
+
     pad = 0.05
 
-    cb = figure.colorbar(image, ax=axes, orientation=orientation, ticks=ticks, drawedges=True, fraction=fraction, pad=pad, aspect=_COLORBAR_ASPECT)
+    cb = figure.colorbar(image, ax=axes, orientation=orientation, ticks=ticks, drawedges=(color_type != 'phase'), fraction=fraction, pad=pad, aspect=_COLORBAR_ASPECT)
     cb.set_ticklabels(labels)
 
     if orientation == 'horizontal':
@@ -507,7 +535,7 @@ def _generate_hmm_extended(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, 
 
                 if edges_label:
                     edge_attributes['label'] = _get_graphviz_edge_label(tp, magnitude)
-                    edge_attributes['fontsize'] = _FONT_SIZE_EDGE_LABEL
+                    edge_attributes['fontsize'] = str(_FONT_SIZE_EDGE_LABEL)
 
                 g.add_edge(_pyd.Edge(f'ST{i}', f'ST{j}', **edge_attributes))
 
@@ -524,7 +552,7 @@ def _generate_hmm_extended(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, 
 
                 if edges_label:
                     edge_attributes['label'] = _get_graphviz_edge_label(ep, magnitude)
-                    edge_attributes['fontsize'] = _FONT_SIZE_EDGE_LABEL
+                    edge_attributes['fontsize'] = str(_FONT_SIZE_EDGE_LABEL)
 
                 g.add_edge(_pyd.Edge(f'ST{i}', f'SY{j}', **edge_attributes))
 
@@ -660,7 +688,7 @@ def _generate_mc_extended(mc: _ct.tmc, nodes_color: bool, nodes_shape: bool, edg
 
                 if edges_label:
                     edge_attributes['label'] = _get_graphviz_edge_label(tp, magnitude)
-                    edge_attributes['fontsize'] = _FONT_SIZE_EDGE_LABEL
+                    edge_attributes['fontsize'] = str(_FONT_SIZE_EDGE_LABEL)
 
                 g.add_edge(_pyd.Edge(f'S{i}', f'S{j}', **edge_attributes))
 
@@ -890,12 +918,14 @@ def _get_boundaries(d: _ct.tarray) -> _ct.tpair_array:
     return bottom, top
 
 
-def _get_colormap(signed: bool = False, binary: bool = False) -> _mplcr.LinearSegmentedColormap:
+def _get_colormap(color_type) -> _mplcr.LinearSegmentedColormap:
 
-    if signed:
+    if color_type == 'phase':
+        colors, count = [_COLOR_GRAY, _DEFAULT_COLOR_POSITIVE, _COLOR_BLACK, _DEFAULT_COLOR_NEGATIVE, _COLOR_GRAY], 257
+    elif color_type == 'signed':
         colors, count = [_DEFAULT_COLOR_NEGATIVE, _COLOR_WHITE, _DEFAULT_COLOR_POSITIVE], 21
     else:
-        colors, count = [_COLOR_WHITE, _DEFAULT_COLOR_DATA], 2 if binary else 20
+        colors, count = [_COLOR_WHITE, _DEFAULT_COLOR_DATA], 2 if color_type == 'binary' else 20
 
     return _mplcr.LinearSegmentedColormap.from_list('ColorMap', colors, count)
 
@@ -922,7 +952,8 @@ def _get_colors(count: int) -> _ct.tlist_str:
             else:
                 color_rgb = base_color_rgb * (1.0 - variation)
 
-            color = _mplcr.to_hex(color_rgb).upper()
+            color_rgb_tuple = (float(color_rgb[0]), float(color_rgb[1]), float(color_rgb[2]))
+            color = _mplcr.to_hex(color_rgb_tuple).upper()
 
         colors.append(color)
 
@@ -1194,7 +1225,7 @@ def plot_comparison(models: _ct.tlist_mdl, underlying_matrices: str, names: _ct.
     space = len(models)
     rows = int(_mt.sqrt(space))
     columns = int(_mt.ceil(space / float(rows)))
-    color_map = _get_colormap()
+    color_map = _get_colormap('probability')
 
     figure, axes = _mplp.subplots(nrows=rows, ncols=columns, squeeze=False, figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
     axes = list(axes.flat)
@@ -1225,7 +1256,7 @@ def plot_comparison(models: _ct.tlist_mdl, underlying_matrices: str, names: _ct.
     for ax in axes[space:]:
         ax.set_visible(False)
 
-    _draw_colorbar(figure, ax_is, axes[:space], 'horizontal')
+    _draw_colorbar(figure, ax_is, axes[:space], 'horizontal', 'probability')
 
     figure.suptitle('Comparison Plot', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
 
@@ -1263,9 +1294,83 @@ def plot_convergence(mc: _ct.tmc, steps: int, initial_status: _ct.oarray, dpi: i
 def plot_correlation_fingerprint(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.olist_int, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
 
     values, amplitudes = mc.time_correlations(states1, states2, time_points)
-    evalues = None if amplitudes is None else mc.eigenvalues
 
-    return _plot_fingerprint(evalues, values, amplitudes, time_points, 'Correlation', dpi)
+    x = _np.atleast_1d(time_points)
+    ticks_data = _get_ticks_steps(int(x[-1]) - int(x[0]) + 1, offset=int(x[0]), cell_centered=False)
+    spectral = amplitudes is not None
+    columns = 2 if spectral else 1
+    width = _FIGURE_WIDTH * 1.5 if spectral else _FIGURE_WIDTH
+
+    figure, axes = _mplp.subplots(ncols=columns, squeeze=False, figsize=(width, _FIGURE_HEIGHT), layout='compressed' if spectral else 'constrained', gridspec_kw={'wspace': 0.08} if spectral else None, dpi=dpi)
+    axes = list(axes.flat)
+
+    ax_time = axes[0]
+
+    ax_time.plot(x, values, color=_DEFAULT_COLOR_DATA, linewidth=_LINE_WIDTH, marker='o', markersize=_MARKER_SIZE, clip_on=False)
+
+    _xticks_steps(ax_time, ticks_data, 'Time Lag')
+    ax_time.set_ylabel('Correlation', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+
+    ax_time.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+
+    if amplitudes is not None:
+
+        evalues = mc.eigenvalues
+        amplitude_scale = _np.max(_np.abs(amplitudes))
+        evalues, amplitudes = _aggregate_spectral_amplitudes(evalues, amplitudes)
+        magnitudes = _np.abs(amplitudes)
+        maximum = _np.max(magnitudes)
+
+        zero = magnitudes <= _c.FTOL * max(maximum, amplitude_scale)
+        active = ~zero
+
+        theta = _np.linspace(0.0, 2.0 * _np.pi, 200)
+        x_unit_circle = _np.cos(theta)
+        y_unit_circle = _np.sin(theta)
+        x_evalues, y_evalues = _np.real(evalues), _np.imag(evalues)
+        ticks = _np.linspace(-1.0, 1.0, 5)
+
+        ax_time.set_title('Time Domain', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+
+        ax_spectral = axes[1]
+
+        ax_spectral.plot(x_unit_circle, y_unit_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
+        ax_spectral.axhline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+        ax_spectral.axvline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+
+        image = None
+
+        if _np.any(active):
+
+            phases = _np.angle(amplitudes[active])
+            marker_sizes = (_NODE_SIZE / 2.0) * (magnitudes[active] / maximum)
+            color_map = _get_colormap('phase')
+
+            image = ax_spectral.scatter(x_evalues[active], y_evalues[active], s=marker_sizes, c=phases, cmap=color_map, vmin=-_np.pi, vmax=_np.pi, zorder=3)
+
+        if _np.any(zero):
+            ax_spectral.scatter(x_evalues[zero], y_evalues[zero], s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', zorder=4)
+
+        ax_spectral.set_xlim(-1.15, 1.15)
+        ax_spectral.set_xticks(ticks, minor=False)
+        ax_spectral.xaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+        ax_spectral.set_ylim(-1.15, 1.15)
+        ax_spectral.set_yticks(ticks, minor=False)
+        ax_spectral.yaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+        ax_spectral.set_aspect('equal')
+        ax_spectral.set_xlabel('Real Part', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+        ax_spectral.set_ylabel('Imaginary Part', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+
+        ax_spectral.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+
+        if image is not None:
+            _draw_colorbar(figure, image, ax_spectral, 'vertical', 'phase')
+
+        ax_spectral.set_title('Spectral Fingerprint', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+
+    figure.suptitle('Correlation Fingerprint Plot', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
+
+    return figure, axes if spectral else ax_time
 
 
 def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _ct.tarray, dpi: int) -> _ct.tplot:
@@ -1356,91 +1461,6 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tlist_int, initial_distribution: _
         figure.get_layout_engine().set(rect=(0.0, legend_margin, 1.0, 1.0))
 
     figure.align_ylabels(axes)
-
-    return figure, axes
-
-
-def _plot_fingerprint(evalues: _ct.oarray, values: _ct.tarray, amplitudes: _ct.oarray, time_points: _ct.ttimes_in, fingerprint_type: str, dpi: int) -> _ct.tplot:
-
-    x = _np.atleast_1d(time_points)
-    y = values
-    spectral = amplitudes is not None
-    columns = 2 if spectral else 1
-    width = _FIGURE_WIDTH * 1.5 if spectral else _FIGURE_WIDTH
-
-    figure, axes = _mplp.subplots(ncols=columns, squeeze=False, figsize=(width, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
-    axes = list(axes.flat)
-    ax = axes[0]
-
-    ax.plot(x, y, color=_DEFAULT_COLOR_DATA, linewidth=_LINE_WIDTH, marker='o', markersize=_MARKER_SIZE)
-    ax.xaxis.set_major_locator(_mplt.MaxNLocator(integer=True, nbins=_MAXIMUM_TICKS - 1))
-    ax.set_xlabel('Time Lag' if fingerprint_type == 'Correlation' else 'Time', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
-    ax.set_ylabel('Correlation' if fingerprint_type == 'Correlation' else 'Expectation', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
-    ax.set_title('Time Domain', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
-    ax.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
-
-    figure.suptitle(f'{fingerprint_type} Fingerprint Plot', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
-
-    if not spectral:
-        return figure, ax
-
-    groups = []
-
-    for i, evalue in enumerate(evalues):
-
-        for group in groups:
-            if _np.all(_np.abs(evalues[group] - evalue) <= _c.FTOL):
-                group.append(i)
-                break
-        else:
-            groups.append([i])
-
-    amplitude_scale = _np.max(_np.abs(amplitudes))
-    evalues = _np.array([_np.mean(evalues[group]) for group in groups])
-    amplitudes = _np.array([_np.sum(amplitudes[group]) for group in groups])
-    magnitudes = _np.abs(amplitudes)
-    maximum = _np.max(magnitudes)
-
-    zero = magnitudes <= _c.FTOL * max(maximum, amplitude_scale)
-    active = ~zero
-    phases = _np.angle(amplitudes[active])
-    marker_area = _NODE_SIZE / 2.0
-
-    ax = axes[1]
-    theta = _np.linspace(0.0, 2.0 * _np.pi, 200)
-    ax.plot(_np.cos(theta), _np.sin(theta), color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
-    ax.axhline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
-    ax.axvline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
-
-    if _np.any(active):
-
-        image = ax.scatter(_np.real(evalues[active]), _np.imag(evalues[active]), s=marker_area * (magnitudes[active] / maximum), c=phases, cmap='twilight', vmin=-_np.pi, vmax=_np.pi, zorder=3)
-        colorbar = figure.colorbar(image, ax=ax, ticks=[-_np.pi, -_np.pi / 2.0, 0.0, _np.pi / 2.0, _np.pi])
-        colorbar.ax.set_yticklabels([r'$-\pi$', r'$-\pi/2$', '0', r'$\pi/2$', r'$\pi$'])
-        colorbar.set_label('Amplitude Phase')
-
-        handles = [ax.scatter([], [], s=marker_area * fraction, facecolors='none', edgecolors=_DEFAULT_COLOR_EDGE, label=f'{maximum * fraction:.4g}') for fraction in (0.25, 0.5, 1.0)]
-
-    else:
-        handles = []
-
-    if _np.any(zero):
-        handle = ax.scatter(_np.real(evalues[zero]), _np.imag(evalues[zero]), s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', label='0', zorder=4)
-        handles.append(handle)
-
-    ticks = _np.linspace(-1.0, 1.0, 5)
-    ax.set_xlim(-1.15, 1.15)
-    ax.set_ylim(-1.15, 1.15)
-    ax.set_xticks(ticks)
-    ax.set_yticks(ticks)
-    ax.xaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
-    ax.yaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
-    ax.set_aspect('equal')
-    ax.set_xlabel('Real Part of Eigenvalue', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
-    ax.set_ylabel('Imaginary Part of Eigenvalue', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
-    ax.set_title('Spectral Fingerprint', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
-    ax.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
-    ax.legend(handles=handles, title='Amplitude Magnitude', loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=len(handles), fontsize=_FONT_SIZE_LEGEND)
 
     return figure, axes
 
@@ -1661,7 +1681,7 @@ def plot_matrix(model: _ct.tmdl, underlying_matrix: str, dpi: int) -> _ct.tplot:
     labels_x = model.symbols if underlying_matrix == 'emission' else model.states
     labels_y = model.states
     labels_name = 'Symbols' if underlying_matrix == 'emission' else 'States'
-    color_map = _get_colormap()
+    color_map = _get_colormap('probability')
 
     figure, ax = _mplp.subplots(figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
 
@@ -1671,8 +1691,7 @@ def plot_matrix(model: _ct.tmdl, underlying_matrix: str, dpi: int) -> _ct.tplot:
     _yticks_labels(ax, 'States', labels_y)
 
     _draw_matrix_grid(ax)
-
-    _draw_colorbar(figure, ax_is, ax, 'horizontal')
+    _draw_colorbar(figure, ax_is, ax, 'horizontal', 'probability')
 
     figure.suptitle(f'Matrix Plot ({underlying_matrix.capitalize()})', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
 
@@ -1696,7 +1715,7 @@ def plot_posterior(plot_type: str, hmm: _ct.thmm, symbols: _ct.tlist_int, initia
     if plot_type == 'heatmap':
 
         ticks_data = _get_ticks_steps(size, cell_boundaries=True)
-        color_map = _get_colormap()
+        color_map = _get_colormap('probability')
         panels = [('Filtering', forward), ('Smoothing', posterior)]
 
         figure, axes = _mplp.subplots(nrows=2, figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
@@ -1715,7 +1734,7 @@ def plot_posterior(plot_type: str, hmm: _ct.thmm, symbols: _ct.tlist_int, initia
 
             ax.set_title(name, fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
 
-        _draw_colorbar(figure, is_axes[0], axes, 'vertical')
+        _draw_colorbar(figure, is_axes[0], axes, 'vertical', 'probability')
 
     else:
 
@@ -1768,7 +1787,7 @@ def plot_redistributions(plot_type: str, mc: _ct.tmc, redistributions: int, init
 
         matrix = _np.transpose(distributions)
         ticks_data = _get_ticks_steps(distributions_length, cell_boundaries=True)
-        color_map = _get_colormap()
+        color_map = _get_colormap('probability')
 
         figure, ax = _mplp.subplots(figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
 
@@ -1778,8 +1797,7 @@ def plot_redistributions(plot_type: str, mc: _ct.tmc, redistributions: int, init
         _yticks_labels(ax, None, labels)
 
         _draw_matrix_grid(ax, distributions_length)
-
-        _draw_colorbar(figure, ax_is, ax, 'horizontal')
+        _draw_colorbar(figure, ax_is, ax, 'horizontal', 'probability')
 
     else:
 
@@ -1821,9 +1839,83 @@ def plot_redistributions(plot_type: str, mc: _ct.tmc, redistributions: int, init
 def plot_relaxation_fingerprint(mc: _ct.tmc, states: _ct.tlist_int, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in, dpi: int) -> _ct.tplot:
 
     values, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
-    evalues = None if amplitudes is None else mc.eigenvalues
 
-    return _plot_fingerprint(evalues, values, amplitudes, time_points, 'Relaxation', dpi)
+    x = _np.atleast_1d(time_points)
+    ticks_data = _get_ticks_steps(int(x[-1]) - int(x[0]) + 1, offset=int(x[0]), cell_centered=False)
+    spectral = amplitudes is not None
+    columns = 2 if spectral else 1
+    width = _FIGURE_WIDTH * 1.5 if spectral else _FIGURE_WIDTH
+
+    figure, axes = _mplp.subplots(ncols=columns, squeeze=False, figsize=(width, _FIGURE_HEIGHT), layout='compressed' if spectral else 'constrained', gridspec_kw={'wspace': 0.08} if spectral else None, dpi=dpi)
+    axes = list(axes.flat)
+
+    ax_time = axes[0]
+
+    ax_time.plot(x, values, color=_DEFAULT_COLOR_DATA, linewidth=_LINE_WIDTH, marker='o', markersize=_MARKER_SIZE, clip_on=False)
+
+    _xticks_steps(ax_time, ticks_data, 'Time')
+    ax_time.set_ylabel('Expectation', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+
+    ax_time.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+
+    if amplitudes is not None:
+
+        evalues = mc.eigenvalues
+        amplitude_scale = _np.max(_np.abs(amplitudes))
+        evalues, amplitudes = _aggregate_spectral_amplitudes(evalues, amplitudes)
+        magnitudes = _np.abs(amplitudes)
+        maximum = _np.max(magnitudes)
+
+        zero = magnitudes <= _c.FTOL * max(maximum, amplitude_scale)
+        active = ~zero
+
+        theta = _np.linspace(0.0, 2.0 * _np.pi, 200)
+        x_unit_circle = _np.cos(theta)
+        y_unit_circle = _np.sin(theta)
+        x_evalues, y_evalues = _np.real(evalues), _np.imag(evalues)
+        ticks = _np.linspace(-1.0, 1.0, 5)
+
+        ax_time.set_title('Time Domain', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+
+        ax_spectral = axes[1]
+
+        ax_spectral.plot(x_unit_circle, y_unit_circle, color=_DEFAULT_COLOR_REFERENCE, linestyle='--', linewidth=_LINE_WIDTH_REFERENCE)
+        ax_spectral.axhline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+        ax_spectral.axvline(0.0, color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH)
+
+        image = None
+
+        if _np.any(active):
+
+            phases = _np.angle(amplitudes[active])
+            marker_sizes = (_NODE_SIZE / 2.0) * (magnitudes[active] / maximum)
+            color_map = _get_colormap('phase')
+
+            image = ax_spectral.scatter(x_evalues[active], y_evalues[active], s=marker_sizes, c=phases, cmap=color_map, vmin=-_np.pi, vmax=_np.pi, zorder=3)
+
+        if _np.any(zero):
+            ax_spectral.scatter(x_evalues[zero], y_evalues[zero], s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', zorder=4)
+
+        ax_spectral.set_xlim(-1.15, 1.15)
+        ax_spectral.set_xticks(ticks, minor=False)
+        ax_spectral.xaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+        ax_spectral.set_ylim(-1.15, 1.15)
+        ax_spectral.set_yticks(ticks, minor=False)
+        ax_spectral.yaxis.set_major_formatter(_mplt.FormatStrFormatter('%g'))
+        ax_spectral.set_aspect('equal')
+        ax_spectral.set_xlabel('Real Part', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+        ax_spectral.set_ylabel('Imaginary Part', fontsize=_FONT_SIZE_AXES_LABEL, fontweight=_FONT_WEIGHT_AXES_LABEL, labelpad=_PAD_LABEL)
+
+        ax_spectral.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
+
+        if image is not None:
+            _draw_colorbar(figure, image, ax_spectral, 'vertical', 'phase')
+
+        ax_spectral.set_title('Spectral Fingerprint', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
+
+    figure.suptitle('Relaxation Fingerprint Plot', fontsize=_FONT_SIZE_FIGURE_TITLE, fontweight=_FONT_WEIGHT_FIGURE_TITLE)
+
+    return figure, axes if spectral else ax_time
 
 
 def plot_residuals(model: _ct.tmdl, sequence: _ct.tlist_int, seed: _ct.oint, dpi: int) -> _ct.tplot:
@@ -1929,7 +2021,7 @@ def plot_sequence(plot_type: str, model: _ct.tmdl, steps: int, initial_state: _c
 
             panels.append((labels_name, labels, sequence_matrix))
 
-        color_map = _get_colormap()
+        color_map = _get_colormap('probability')
 
         figure, axes = _mplp.subplots(nrows=plots_count, squeeze=False, figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), constrained_layout=True, dpi=dpi)
         axes = list(axes.flat)
@@ -1945,7 +2037,7 @@ def plot_sequence(plot_type: str, model: _ct.tmdl, steps: int, initial_state: _c
 
             _draw_matrix_grid(ax)
 
-        _draw_colorbar(figure, is_axes[0], axes, 'vertical')
+        _draw_colorbar(figure, is_axes[0], axes, 'vertical', 'probability')
 
     elif plot_type == 'histogram':
 
@@ -1977,7 +2069,7 @@ def plot_sequence(plot_type: str, model: _ct.tmdl, steps: int, initial_state: _c
             panels.append((labels_name, labels, sequence_matrix))
 
         ticks_data = _get_ticks_steps(steps + 1, cell_boundaries=True)
-        color_map = _get_colormap(binary=True)
+        color_map = _get_colormap('binary')
 
         figure, axes = _mplp.subplots(nrows=plots_count, squeeze=False, figsize=(_FIGURE_WIDTH, _FIGURE_HEIGHT), tight_layout=True, dpi=dpi)
         axes = list(axes.flat)
@@ -2039,7 +2131,7 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
     ticks = _np.linspace(-1.0, 1.0, 9)
     labels_x = [str(i + 1) for i in range(mc.size)]
     labels_y = mc.states
-    color_map = _get_colormap(signed=True)
+    color_map = _get_colormap('signed')
 
     figure, axes = _mplp.subplots(ncols=2, figsize=(_FIGURE_WIDTH * 1.5, _FIGURE_HEIGHT), dpi=dpi)
     axes = list(axes.flat)
@@ -2077,7 +2169,6 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
     ax_evalues.set_aspect('equal')
 
     ax_evalues.grid(which='major', color=_DEFAULT_COLOR_GRID, linewidth=_GRID_LINE_WIDTH, alpha=_GRID_ALPHA)
-
     ax_evalues.legend(handles[::-1], labels[::-1], ncol=len(handles), loc='upper center', bbox_to_anchor=(0.5, -0.1), bbox_transform=ax_evalues.transAxes, fontsize=_FONT_SIZE_LEGEND)
 
     ax_evalues.set_title('Eigenvalues', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
@@ -2088,8 +2179,7 @@ def plot_spectrum(mc: _ct.tmc, dpi: int) -> _ct.tplot:
     _yticks_labels(ax_evectors, None, labels_y)
 
     _draw_matrix_grid(ax_evectors)
-
-    _draw_colorbar(figure, ax_is, ax_evectors, 'vertical', signed=True)
+    _draw_colorbar(figure, ax_is, ax_evectors, 'vertical', 'signed')
 
     ax_evectors.set_title('Eigenvectors By State', fontsize=_FONT_SIZE_AXES_TITLE, fontweight=_FONT_WEIGHT_AXES_TITLE, pad=_PAD_AXES_TITLE)
 
