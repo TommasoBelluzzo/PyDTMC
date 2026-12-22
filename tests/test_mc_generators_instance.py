@@ -13,13 +13,13 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
-    MarkovChain as _MarkovChain
-)
-
 # noinspection PyProtectedMember
 from pydtmc._constants import (
     FTOL as _FTOL
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
 )
 
 from tests.utilities import (

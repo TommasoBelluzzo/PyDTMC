@@ -13,11 +13,6 @@ import typing as _tp
 
 # Internal
 
-from pydtmc import (
-    HiddenMarkovModel as _HiddenMarkovModel,
-    MarkovChain as _MarkovChain
-)
-
 # noinspection PyProtectedMember
 from pydtmc._analysis import (
     hmm_mutual_information as _hmm_mutual_information,
@@ -31,6 +26,14 @@ from pydtmc._custom_types import (
     thmm as _thmm,
     tlist_mdl as _tlist_mdl,
     tmc as _tmc
+)
+
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
 )
 
 

@@ -37,6 +37,31 @@ ILOCK = _th.Lock()
 # CLASSES #
 ###########
 
+class cache_lock:
+
+    """
+    A reentrant cache lock that is recreated when deep-copied or unpickled.
+    """
+
+    def __init__(self):
+
+        self._lock = _th.RLock()
+
+    def __enter__(self):
+
+        self._lock.acquire()
+
+        return self
+
+    def __exit__(self, *_):
+
+        self._lock.release()
+
+    def __reduce__(self):
+
+        return type(self), ()
+
+
 # noinspection PyPep8Naming
 class cached_property(property):
 
@@ -78,7 +103,7 @@ class cached_property(property):
         except KeyError:
 
             with ILOCK:
-                lock = cache.setdefault('__pydtmc_cache_lock__', _th.RLock())
+                lock = cache.setdefault('__pydtmc_cache_lock__', cache_lock())
 
             with lock:
                 try:
@@ -235,7 +260,7 @@ def cached_method(func):
         except KeyError:
 
             with ILOCK:
-                lock = cache.setdefault('__pydtmc_cache_lock__', _th.RLock())
+                lock = cache.setdefault('__pydtmc_cache_lock__', cache_lock())
 
             with lock:
 

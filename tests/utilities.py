@@ -36,10 +36,16 @@ from pydtmc._constants import (
     FTOL as _FTOL
 )
 
-from pydtmc import (
-    HiddenMarkovModel as _HiddenMarkovModel,
-    MarkovChain as _MarkovChain,
+from pydtmc.exceptions import (
     ValidationError as _ValidationError
+)
+
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
 )
 
 

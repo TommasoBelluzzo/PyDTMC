@@ -20,11 +20,6 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
-    HiddenMarkovModel as _HiddenMarkovModel,
-    MarkovChain as _MarkovChain
-)
-
 # noinspection PyProtectedMember
 from pydtmc._validation import (
     validate_attention_component as _validate_attention_component,
@@ -75,6 +70,14 @@ from pydtmc._validation import (
     validate_vector_birth_death as _validate_vector_birth_death,
     validate_vector_reweighting as _validate_vector_reweighting,
     validate_vector_stochastic as _validate_vector_stochastic
+)
+
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
 )
 
 from tests.utilities import (

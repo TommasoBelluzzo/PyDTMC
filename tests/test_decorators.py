@@ -10,6 +10,8 @@
 # Standard
 
 import concurrent.futures as _cf
+import copy as _cp
+import pickle as _pk
 import threading as _th
 
 # Libraries
@@ -28,10 +30,68 @@ from pydtmc._decorators import (
     object_mark as _object_mark
 )
 
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
+)
+
 
 #########
 # TESTS #
 #########
+
+def _assert_cached_model_copy(copy_model):
+
+    p = [[0.7, 0.3], [0.2, 0.8]]
+    e = [[1.0, 0.0], [0.0, 1.0]]
+
+    cases = [
+        (_MarkovChain(p), 'recurrence_times', 'mean', 'variance'),
+        (_HiddenMarkovModel(p, e), 'entropy', 'states', 'symbols')
+    ]
+
+    lock_key = '__pydtmc_cache_lock__'
+
+    for model, method_name, cached_argument, uncached_argument in cases:
+
+        uncached_copy = copy_model(model)
+
+        assert uncached_copy == model
+        assert lock_key not in uncached_copy.__dict__
+
+        expected_pi = model.pi
+        property_cached_copy = copy_model(model)
+
+        assert property_cached_copy == model
+        assert property_cached_copy.__dict__[lock_key] is not model.__dict__[lock_key]
+        assert 'pi' in property_cached_copy.__dict__
+
+        _npt.assert_allclose(property_cached_copy.pi, expected_pi, rtol=1e-5, atol=1e-8)
+
+        model_method = getattr(model, method_name)
+        method_cache_key = f'__pydtmc_cached_method_{method_name}__'
+
+        expected_cached = model_method(cached_argument)
+        method_cached_copy = copy_model(model)
+
+        assert method_cached_copy == model
+        assert method_cached_copy.__dict__[lock_key] is not model.__dict__[lock_key]
+
+        original_cache = model.__dict__[method_cache_key]
+        copied_cache = method_cached_copy.__dict__[method_cache_key]
+
+        assert copied_cache is not original_cache
+        assert copied_cache.keys() == original_cache.keys()
+
+        copied_method = getattr(method_cached_copy, method_name)
+
+        _npt.assert_allclose(method_cached_copy.pi, expected_pi, rtol=1e-5, atol=1e-8)
+        _npt.assert_allclose(copied_method(cached_argument), expected_cached)
+        _npt.assert_allclose(copied_method(uncached_argument), model_method(uncached_argument))
+
 
 def test_cached_method_arguments():
 
@@ -351,6 +411,17 @@ def test_cached_property_readonly():
 
     with _pt.raises(AttributeError):
         del sample.value
+
+
+def test_model_serialization_deepcopy():
+
+    _assert_cached_model_copy(_cp.deepcopy)
+
+
+def test_model_serialization_pickle():
+
+    for protocol in range(_pk.HIGHEST_PROTOCOL + 1):
+        _assert_cached_model_copy(lambda model, protocol=protocol: _pk.loads(_pk.dumps(model, protocol=protocol)))
 
 
 def test_object_mark_invalid():
