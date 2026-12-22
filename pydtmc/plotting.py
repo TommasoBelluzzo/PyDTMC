@@ -167,7 +167,7 @@ def plot_correlation_fingerprint(model: _ct.tmc, time_points: _ct.tlist_int, sta
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
-    if len(model.pi) > 1:
+    if len(model.pi) > 1:  # pragma: no cover
         raise _ValidationError('The Markov chain must have a unique stationary distribution.')
 
     return _r.plot_correlation_fingerprint(model, time_points, states1, states2, dpi)

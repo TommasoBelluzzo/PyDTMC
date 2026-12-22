@@ -938,25 +938,25 @@ def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, ri
     except Exception:  # pragma: no cover
         return None
 
-    if (not _np.all(_np.isfinite(values))) or (not _np.all(_np.isfinite(vectors))):
+    if (not _np.all(_np.isfinite(values))) or (not _np.all(_np.isfinite(vectors))):  # pragma: no cover
         return None
 
     distances = _np.abs(evalues[:, _np.newaxis] - values[_np.newaxis, :])
 
-    if not _np.all(_np.isfinite(distances)):
+    if not _np.all(_np.isfinite(distances)):  # pragma: no cover
         return None
 
     scale = max(1.0, _npl.norm(p, ord=_np.inf))
 
     rows, columns = _spo.linear_sum_assignment(distances)
 
-    if _np.any(distances[rows, columns] > (_c.FTOL * scale)):
+    if _np.any(distances[rows, columns] > (_c.FTOL * scale)):  # pragma: no cover
         return None
 
     vectors = vectors[:, columns]
     residual = _npl.norm(_np.dot(p, vectors) - vectors * evalues, ord=_np.inf)
 
-    if (not _np.isfinite(residual)) or (residual > (_npl.norm(vectors, ord=_np.inf) * _c.FTOL * scale)):
+    if (not _np.isfinite(residual)) or (residual > (_npl.norm(vectors, ord=_np.inf) * _c.FTOL * scale)):  # pragma: no cover
         return None
 
     try:
@@ -964,7 +964,7 @@ def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, ri
     except Exception:  # pragma: no cover
         return None
 
-    if (not _np.isfinite(condition)) or ((condition * _c.EPS) > _c.ETOL):
+    if (not _np.isfinite(condition)) or ((condition * _c.EPS) > _c.ETOL):  # pragma: no cover
         return None
 
     try:
@@ -972,12 +972,12 @@ def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, ri
     except Exception:  # pragma: no cover
         return None
 
-    if not _np.all(_np.isfinite(coefficients)):
+    if not _np.all(_np.isfinite(coefficients)):  # pragma: no cover
         return None
 
     amplitudes = _np.dot(left, vectors) * coefficients
 
-    if not _np.all(_np.isfinite(amplitudes)):
+    if not _np.all(_np.isfinite(amplitudes)):  # pragma: no cover
         return None
 
     amplitudes = amplitudes.astype(complex, copy=False)

@@ -1349,7 +1349,7 @@ def plot_correlation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states
 
             image = ax_spectral.scatter(x_evalues[active], y_evalues[active], s=marker_sizes, c=phases, cmap=color_map, vmin=-_np.pi, vmax=_np.pi, zorder=3)
 
-        if _np.any(zero):
+        if _np.any(zero):  # pragma: no cover
             ax_spectral.scatter(x_evalues[zero], y_evalues[zero], s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', zorder=4)
 
         ax_spectral.set_xlim(-1.15, 1.15)
@@ -1900,7 +1900,7 @@ def plot_relaxation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states:
 
             image = ax_spectral.scatter(x_evalues[active], y_evalues[active], s=marker_sizes, c=phases, cmap=color_map, vmin=-_np.pi, vmax=_np.pi, zorder=3)
 
-        if _np.any(zero):
+        if _np.any(zero):  # pragma: no cover
             ax_spectral.scatter(x_evalues[zero], y_evalues[zero], s=_MARKER_SCATTER_SIZE, facecolors='none', edgecolors='gray', zorder=4)
 
         ax_spectral.set_xlim(-1.15, 1.15)

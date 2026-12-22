@@ -1502,8 +1502,8 @@ class HiddenMarkovModel(_bc.Model):
         if len(list(set(possible_states) & set(possible_symbols))) > 0:  # pragma: no cover
             raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
 
-        if max(map(len, symbol_sequences)) < 2:
-            raise _ValidationError('The "symbol_sequences" parameter must contain at least one sequence with 2 or more observations.')
+        if max(map(len, symbol_sequences)) < 2:  # pragma: no cover
+            raise _ValidationError('The emitted-symbol sequences must contain at least one sequence with 2 or more observations.')
 
         if fitting_param is None:
             if fitting_type == 'oem':

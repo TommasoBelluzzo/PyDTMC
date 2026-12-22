@@ -883,6 +883,75 @@ def test_reactive_paths(p, states1, states2, maximum_paths, output_indices, valu
         assert actual == expected
 
 
+def test_reactive_paths_tie_breaking_length():
+
+    mc = _MarkovChain([
+        [0.25, 0.50, 0.25, 0.00, 0.00, 0.00, 0.00, 0.00],
+        [0.00, 0.50, 0.50, 0.00, 0.00, 0.00, 0.00, 0.00],
+        [0.00, 0.00, 0.25, 0.25, 0.25, 0.25, 0.00, 0.00],
+        [0.00, 0.00, 0.00, 0.75, 0.00, 0.00, 0.25, 0.00],
+        [0.00, 0.00, 0.00, 0.00, 0.75, 0.00, 0.25, 0.00],
+        [0.00, 0.00, 0.00, 0.00, 0.00, 0.75, 0.25, 0.00],
+        [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.25, 0.75],
+        [0.75, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.25]
+    ])
+
+    paths = [(0, 2, 3, 6, 7), (0, 1, 2, 4, 6, 7), (0, 1, 2, 5, 6, 7)]
+
+    reactive_paths = mc.reactive_paths(0, 7, output_indices=True)
+    assert [path for path, _ in reactive_paths] == paths
+
+    actual = [flux for _, flux in reactive_paths]
+    expected = 0.03125
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+    reactive_paths = mc.reactive_paths(0, 7, maximum_paths=1, output_indices=True)
+    assert [path for path, _ in reactive_paths] == paths[:1]
+
+    actual = mc.reactive_flux_dominant(0, 7, 0.25)
+
+    expected = _np.zeros((8, 8), dtype=float)
+
+    for i, j in zip(paths[0][:-1], paths[0][1:]):
+        expected[i, j] = 0.03125
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+
+def test_reactive_paths_tie_breaking_lexicographic():
+
+    mc = _MarkovChain([
+        [0.25, 0.25, 0.50, 0.00, 0.00, 0.00, 0.00, 0.0],
+        [0.00, 0.75, 0.00, 0.25, 0.00, 0.00, 0.00, 0.00],
+        [0.00, 0.00, 0.50, 0.50, 0.00, 0.00, 0.00, 0.00],
+        [0.00, 0.00, 0.00, 0.25, 0.25, 0.25, 0.25, 0.00],
+        [0.00, 0.00, 0.00, 0.00, 0.75, 0.00, 0.00, 0.25],
+        [0.00, 0.00, 0.00, 0.00, 0.00, 0.75, 0.00, 0.25],
+        [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.75, 0.25],
+        [0.75, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.25]
+    ])
+
+    paths = [(0, 1, 3, 4, 7), (0, 2, 3, 5, 7), (0, 2, 3, 6, 7)]
+
+    reactive_paths = mc.reactive_paths(0, 7, output_indices=True)
+    assert [path for path, _ in reactive_paths] == paths
+
+    actual = [flux for _, flux in reactive_paths]
+    expected = 0.03125
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+    actual = mc.reactive_flux_dominant(0, 7, 0.25)
+
+    expected = _np.zeros((8, 8), dtype=float)
+
+    for i, j in zip(paths[0][:-1], paths[0][1:]):
+        expected[i, j] = 0.03125
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+
 def test_recurrence_times(p, value_mean, value_variance):
 
     mc = _MarkovChain(p)

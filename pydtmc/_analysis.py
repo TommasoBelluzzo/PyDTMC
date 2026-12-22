@@ -86,6 +86,7 @@ __all__ = [
 
 # Standard
 
+import collections as _cl
 import heapq as _hq
 import itertools as _it
 import math as _mt
@@ -146,7 +147,7 @@ def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct
 
     size = rf.shape[0]
 
-    sources = set(states1)
+    sources = sorted(set(states1))
     targets = set(states2)
 
     rf[:, states1] = 0.0
@@ -154,54 +155,58 @@ def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct
 
     while True:
 
-        queue = [(-float('inf'), 1, (i,)) for i in sorted(sources)]
-        _hq.heapify(queue)
+        heap = [(-float('inf'), i) for i in sources]
+        _hq.heapify(heap)
 
-        best = {i: (float('inf'), 1, (i,)) for i in sources}
+        best = {i: float('inf') for i in sources}
+        maximum_flux = 0.0
 
-        selected = None
+        while heap:
 
-        while queue:
-
-            negative_flux, length, path = _hq.heappop(queue)
-
-            i = path[-1]
+            negative_flux, i = _hq.heappop(heap)
             flux = -negative_flux
 
-            if best.get(i) != (flux, length, path):  # pragma: no cover
+            if best.get(i) != flux:  # pragma: no cover
                 continue
 
             if i in targets:
-                selected = (path, flux)
+                maximum_flux = flux
                 break
 
             for j in range(size):
 
-                capacity = float(rf[i, j])
+                next_flux = min(flux, float(rf[i, j]))
 
-                if (capacity <= 0.0) or (j in path):
-                    continue
+                if next_flux > best.get(j, 0.0):
 
-                next_flux = min(flux, capacity)
-                next_path = path + (j,)
-                next_key = (-next_flux, len(next_path), next_path)
+                    best[j] = next_flux
+                    _hq.heappush(heap, (-next_flux, j))
 
-                previous = best.get(j)
-
-                if (previous is None) or (next_key < (-previous[0], previous[1], previous[2])):
-
-                    best[j] = (next_flux, len(next_path), next_path)
-                    _hq.heappush(queue, next_key)
-
-        if selected is None:
+        if maximum_flux == 0.0:
             break
 
-        path, flux = selected
+        queue = _cl.deque((i,) for i in sources)
+        visited = set(sources)
+
+        while True:
+
+            path = queue.popleft()
+            i = path[-1]
+
+            if i in targets:
+                break
+
+            for j in range(size):
+
+                if (j not in visited) and (rf[i, j] >= maximum_flux):
+
+                    visited.add(j)
+                    queue.append(path + (j,))
+
+        flux = maximum_flux
 
         for i, j in zip(path[:-1], path[1:]):
-            rf[i, j] = max(0.0, rf[i, j] - flux)
-
-        flux = float(flux)
+            rf[i, j] = max(0.0, float(rf[i, j]) - flux)
 
         yield path, flux
 
