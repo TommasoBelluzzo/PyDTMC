@@ -732,7 +732,7 @@ def validate_labels_input(value: _ct.tany, size: _ct.oint = None) -> _ct.tlist_s
     return value
 
 
-def validate_lags(value: _ct.tany, size: int) -> _ct.tlist_int:
+def validate_lags(value: _ct.tany) -> _ct.tlist_int:
 
     if not _u.is_list(value):
         raise TypeError('The "@arg@" parameter must be a list.')
@@ -749,8 +749,8 @@ def validate_lags(value: _ct.tany, size: int) -> _ct.tlist_int:
     if len(set(value)) < value_length:
         raise ValueError('The "@arg@" parameter must contain only unique values.')
 
-    if any((lag < 1) or (lag >= size) for lag in value):
-        raise ValueError(f'The "@arg@" parameter must contain only values between 1 and {size - 1:d}.')
+    if any(lag < 1 for lag in value):
+        raise ValueError('The "@arg@" parameter must contain only positive integers.')
 
     value = sorted(value)
 
@@ -1034,29 +1034,23 @@ def validate_sequence(value: _ct.tany, labels: _ct.tlist_str, minimum_length: in
     return value
 
 
-def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, minimum_length: int, flex: bool) -> _ct.tlists_int:
+def validate_sequences(value: _ct.tany, labels: _ct.tlist_str, minimum_count: int, minimum_length: int) -> _ct.tlists_int:
 
     if not _u.is_list(value):
         raise ValueError('The "@arg@" parameter must be a list.')
 
-    if len(value) == 0:
-        raise ValueError('The "@arg@" parameter must contain at least an element.')
+    if not all(_u.is_list(sequence) for sequence in value):
 
-    if all(_u.is_list(state) for state in value):
-        value_type = 'list'
-    elif flex and all(_u.is_integer(label) for label in value):
-        value_type = 'integer'
-    elif flex and all(_u.is_string(label) for label in value):
-        value_type = 'string'
-    else:
+        if minimum_count > 1:
+            raise TypeError('The "@arg@" parameter must be either a list of lists of integers or a list of lists of non-empty strings.')
 
-        if flex:
+        if all(_u.is_integer(label) for label in value) or all(_u.is_string(label) for label in value):
+            value = [value]
+        else:
             raise TypeError('The "@arg@" parameter must be either a list of integers, a list of non-empty strings, a list of lists of integers or a list of lists of non-empty strings.')
 
-        raise TypeError('The "@arg@" parameter must be either a list of lists of integers or a list of lists of non-empty strings.')
-
-    if value_type in ['integer', 'string']:
-        value = [value]
+    if len(value) < minimum_count:
+        raise ValueError(f'The "@arg@" parameter must contain at least {minimum_count:d} sequence{"s" if minimum_count != 1 else ""}.')
 
     value_base = value
     value = []

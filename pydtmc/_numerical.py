@@ -670,9 +670,9 @@ def calculate_eigenvalues(m: _ct.tarray) -> _ct.tarray:
     return evalues
 
 
-def calculate_slem(evalues: _ct.tarray) -> _ct.ofloat:
+def calculate_slem(evalues_moduli: _ct.tarray) -> _ct.ofloat:
 
-    value = min(1.0, float(evalues[-2]))
+    value = min(1.0, float(evalues_moduli[-2]))
 
     if value <= _c.FTOL:
         value = 0.0
@@ -901,7 +901,7 @@ def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarra
 
 
 # noinspection PyBroadException
-def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, right: _ct.tarray) -> _ct.oarray:
+def spectral_amplitudes(p: _ct.tarray, evalues: _ct.tarray, left: _ct.tarray, right: _ct.tarray) -> _ct.oarray:  # pylint: disable=too-many-return-statements
 
     try:
         values, vectors = _npl.eig(p)

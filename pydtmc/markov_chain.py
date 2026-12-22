@@ -3290,8 +3290,6 @@ class MarkovChain(_bc.Model):
         | **Notes:**
 
         - The method returns a tuple containing the correlation values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
-        - The ordering of states within the input sequences does not affect the computed correlations.
-        - If the second sequence is omitted, the autocorrelation of the first sequence is computed.
         - The correlations are neither centered nor normalized.
         - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
         - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
@@ -3299,7 +3297,7 @@ class MarkovChain(_bc.Model):
         - The method can also be accessed through the alias **tc**.
 
         :param states1: the first observed sequence of states.
-        :param states2: the second observed sequence of states.
+        :param states2: the second observed sequence of states (*if omitted, the autocorrelation of the first sequence is computed*).
         :param time_points: the time point or a list of time points at which the computation is performed.
         :raises ValidationError: if any input argument is not compliant.
         """
@@ -4173,7 +4171,7 @@ class MarkovChain(_bc.Model):
 
             fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
             possible_states = _v.validate_labels_input(possible_states)
-            states = _v.validate_sequences(states, possible_states, 1, True)
+            states = _v.validate_sequences(states, possible_states, 1, 1)
             lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, states)), True))
             overlapping = _v.validate_boolean(overlapping)
 

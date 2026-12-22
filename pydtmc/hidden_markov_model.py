@@ -1486,7 +1486,7 @@ class HiddenMarkovModel(_bc.Model):
             possible_symbols = _v.validate_labels_input(possible_symbols)
             p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
             e_guess = _v.validate_emission_matrix(e_guess, len(possible_states), len(possible_symbols))
-            symbols = _v.validate_sequences(symbols, possible_symbols, 1, True)
+            symbols = _v.validate_sequences(symbols, possible_symbols, 1, 1)
             initial_status = _v.validate_status(initial_status, possible_states, True)
             regularization = _v.validate_float(regularization, lower_limit=(0.0, False))
 

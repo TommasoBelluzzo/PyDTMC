@@ -5,6 +5,7 @@ from __future__ import annotations
 __all__ = [
     'plot_comparison',
     'plot_convergence',
+    'plot_correlation_fingerprint',
     'plot_decoding',
     'plot_flow',
     'plot_graph',
@@ -12,6 +13,7 @@ __all__ = [
     'plot_matrix',
     'plot_posterior',
     'plot_redistributions',
+    'plot_relaxation_fingerprint',
     'plot_residuals',
     'plot_sequence',
     'plot_spectrum',
@@ -122,9 +124,53 @@ def plot_convergence(model: _ct.tmdl, steps: int, initial_status: _ct.ostatus = 
     mc = model if model.__class__.__name__ == 'MarkovChain' else _MarkovChain(model.p, model.states)
 
     if not mc.is_ergodic:  # pragma: no cover
-        raise _ValidationError('The underlying Markov chain must be ergodic in order to plot convergence.')
+        raise _ValidationError('The underlying Markov chain must be ergodic.')
 
     return _r.plot_convergence(mc, steps, initial_status, dpi, full_scale)
+
+
+@_dc.interactive_plot
+def plot_correlation_fingerprint(model: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq = None, time_points: _ct.ttimes_in = 1, dpi: int = 100) -> _ct.tplot:
+
+    r"""
+    | The function plots the stationary time autocorrelations or cross-correlations of the given sequences of states, alongside the corresponding spectral fingerprint.
+
+    | **Notes:**
+
+    - The Markov chain must have a unique stationary distribution.
+    - The correlations are neither centered nor normalized.
+    - The spectral fingerprint displays eigenvalues in the complex plane, with marker areas representing amplitude magnitudes and colors representing amplitude phases.
+    - Spectral amplitudes associated with numerically coincident eigenvalues are summed for visualization purposes only.
+    - Numerically zero spectral amplitudes are represented by hollow markers.
+    - If the spectral amplitudes cannot be computed reliably, only the time-domain plot is displayed.
+    - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
+
+    :param model: the Markov chain.
+    :param states1: the first observed sequence of states.
+    :param states2: the second observed sequence of states (*if omitted, the autocorrelation of the first sequence is computed*).
+    :param time_points: the time point or a list of time points at which the computation is performed.
+    :param dpi: the resolution of the plot expressed in dots per inch.
+    :raises ValidationError: if any input argument is not compliant.
+    """
+
+    try:
+
+        model = _v.validate_markov_chain(model)
+        states1 = _v.validate_sequence(states1, model.states, 1)
+
+        if states2 is not None:
+            states2 = _v.validate_sequence(states2, model.states, 1)
+
+        time_points = _v.validate_time_points(time_points)
+        dpi = _v.validate_dpi(dpi)
+
+    except Exception as ex:  # pragma: no cover
+        raise _u.create_validation_error(ex, _ins.trace()) from None
+
+    if len(model.pi) > 1:
+        raise _ValidationError('The Markov chain must have a unique stationary distribution.')
+
+    return _r.plot_correlation_fingerprint(model, states1, states2, time_points, dpi)
 
 
 @_dc.interactive_plot
@@ -150,7 +196,7 @@ def plot_decoding(hmm: _ct.thmm, symbols: _ct.tseq, initial_status: _ct.ostatus 
     try:
 
         hmm = _v.validate_hidden_markov_model(hmm)
-        symbols = _v.validate_sequence(symbols, hmm.symbols)
+        symbols = _v.validate_sequence(symbols, hmm.symbols, 2)
         initial_status = _v.validate_status(initial_status, hmm.states, True)
         dpi = _v.validate_dpi(dpi)
 
@@ -266,9 +312,11 @@ def plot_implied_timescales(lags: _ct.tlist_int, fitting_type: str, possible_sta
 
     try:
 
+        lags = _v.validate_lags(lags)
+
         fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
         possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
+        states = _v.validate_sequence(states, possible_states, max(lags) + 1)
 
         if fitting_param is not None:  # pragma: no cover
             if fitting_type == 'map':
@@ -277,8 +325,6 @@ def plot_implied_timescales(lags: _ct.tlist_int, fitting_type: str, possible_sta
                 fitting_param = _v.validate_boolean(fitting_param)
             else:
                 fitting_param = _v.validate_integer(fitting_param, lower_limit=(1000, False))
-
-        lags = _v.validate_lags(lags, len(states))
 
         dpi = _v.validate_dpi(dpi)
 
@@ -348,7 +394,7 @@ def plot_posterior(hmm: _ct.thmm, symbols: _ct.tseq, initial_status: _ct.ostatus
     try:
 
         hmm = _v.validate_hidden_markov_model(hmm)
-        symbols = _v.validate_sequence(symbols, hmm.symbols)
+        symbols = _v.validate_sequence(symbols, hmm.symbols, 2)
         initial_status = _v.validate_status(initial_status, hmm.states, True)
         plot_type = _v.validate_enumerator(plot_type, ['heatmap', 'projection'])
         dpi = _v.validate_dpi(dpi)
@@ -397,6 +443,42 @@ def plot_redistributions(model: _ct.tmdl, redistributions: int, initial_status: 
 
 
 @_dc.interactive_plot
+def plot_relaxation_fingerprint(model: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.ovec = None, time_points: _ct.ttimes_in = 1, dpi: int = 100) -> _ct.tplot:
+
+    r"""
+    | The function plots the time-dependent expected value of a state observable of the Markov chain, alongside the corresponding spectral fingerprint.
+
+    | **Notes:**
+
+    - The spectral fingerprint displays eigenvalues in the complex plane, with marker areas representing amplitude magnitudes and colors representing amplitude phases.
+    - Spectral amplitudes associated with numerically coincident eigenvalues are summed for visualization purposes only.
+    - Numerically zero spectral amplitudes are represented by hollow markers.
+    - If the spectral amplitudes cannot be computed reliably, only the time-domain plot is displayed.
+    - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
+
+    :param model: the Markov chain.
+    :param states: the observed sequence of states.
+    :param initial_distribution: the initial distribution of the states (*if omitted, the states are assumed to be uniformly distributed*).
+    :param time_points: the time point or a list of time points at which the computation is performed.
+    :param dpi: the resolution of the plot expressed in dots per inch.
+    :raises ValidationError: if any input argument is not compliant.
+    """
+
+    try:
+
+        model = _v.validate_markov_chain(model)
+        states = _v.validate_sequence(states, model.states, 1)
+        initial_distribution = _v.validate_vector_stochastic(initial_distribution, model.size, True)
+        time_points = _v.validate_time_points(time_points)
+        dpi = _v.validate_dpi(dpi)
+
+    except Exception as ex:  # pragma: no cover
+        raise _u.create_validation_error(ex, _ins.trace()) from None
+
+    return _r.plot_relaxation_fingerprint(model, states, initial_distribution, time_points, dpi)
+
+
+@_dc.interactive_plot
 def plot_residuals(model: _ct.tmdl, sequence: _ct.tseq, seed: _ct.oint = None, dpi: int = 100) -> _ct.tplot:
 
     r"""
@@ -421,7 +503,7 @@ def plot_residuals(model: _ct.tmdl, sequence: _ct.tseq, seed: _ct.oint = None, d
     try:
 
         model = _v.validate_model(model)
-        sequence = _v.validate_sequence(sequence, model.states if model.__class__.__name__ == 'MarkovChain' else model.symbols)
+        sequence = _v.validate_sequence(sequence, model.states if model.__class__.__name__ == 'MarkovChain' else model.symbols, 2)
         seed = None if seed is None else _v.validate_integer(seed, lower_limit=(0, False), upper_limit=(2**32 - 1, False))
         dpi = _v.validate_dpi(dpi)
 

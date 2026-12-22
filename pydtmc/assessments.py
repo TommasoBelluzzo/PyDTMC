@@ -43,10 +43,6 @@ from . import _numerical as _n
 from . import _utilities as _u
 from . import _validation as _v
 
-from .exceptions import (
-    ValidationError as _ValidationError
-)
-
 from .hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
@@ -79,7 +75,6 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
     :param simulations: the number of Monte Carlo simulations.
     :param seed: a seed to be used as RNG initializer for reproducibility purposes.
     :raises ValidationError: if any input argument is not compliant.
-    :raises ValueError: if fewer than three observations are provided.
     """
 
     def _log_likelihood(ll_counts):
@@ -128,7 +123,7 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
 
         rng = _u.create_rng(seed)
         possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
+        states = _v.validate_sequence(states, possible_states, 3)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
         simulations = _v.validate_integer(simulations, lower_limit=(10, False))
 
@@ -136,9 +131,6 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
     n, length = len(possible_states), len(states)
-
-    if length < 3:  # pragma: no cover
-        raise ValueError('The sequence must contain at least 3 observations.')
 
     statistic, change_point, transitions = _change_point_statistic(n, states)
 
@@ -209,7 +201,7 @@ def assess_hidden_states(possible_symbols: _ct.tlist_str, symbols: _ct.tseq, max
 
         rng = _u.create_rng(seed)
         possible_symbols = _v.validate_labels_input(possible_symbols)
-        symbols = _v.validate_sequence(symbols, possible_symbols)
+        symbols = _v.validate_sequence(symbols, possible_symbols, 2)
         maximum_hidden_states = _v.validate_integer(maximum_hidden_states, lower_limit=(3, False))
         restarts = _v.validate_integer(restarts, lower_limit=(1, False))
         criterion = _v.validate_enumerator(criterion, ['aic', 'bic'])
@@ -218,6 +210,7 @@ def assess_hidden_states(possible_symbols: _ct.tlist_str, symbols: _ct.tseq, max
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
     k = len(possible_symbols)
+
     scores = {}
 
     for n in range(2, maximum_hidden_states + 1):
@@ -276,14 +269,11 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
     try:
 
         possible_states = _v.validate_labels_input(possible_states)
-        state_sequences = _v.validate_sequences(state_sequences, possible_states, False)
+        state_sequences = _v.validate_sequences(state_sequences, possible_states, 2, 2)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
 
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
-
-    if len(state_sequences) < 2:  # pragma: no cover
-        raise _ValidationError('The "state_sequences" parameter must contain at least 2 observed sequences.')
 
     n = len(possible_states)
 
@@ -391,7 +381,7 @@ def assess_independence(possible_states: _ct.tlist_str, states: _ct.tseq, method
 
         rng = _u.create_rng(seed)
         possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
+        states = _v.validate_sequence(states, possible_states, 2)
         method = _v.validate_enumerator(method, ['asymptotic', 'simulation'])
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
         simulations = _v.validate_integer(simulations, lower_limit=(10, False))
@@ -492,7 +482,7 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
 
         rng = _u.create_rng(seed)
         possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
+        states = _v.validate_sequence(states, possible_states, 2)
         method = _v.validate_enumerator(method, ['asymptotic', 'simulation'])
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
         simulations = _v.validate_integer(simulations, lower_limit=(10, False))
@@ -654,9 +644,11 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
     try:
 
         rng = _u.create_rng(seed)
+
+        maximum_lag = _v.validate_integer(maximum_lag, lower_limit=(2, False))
+
         possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
-        maximum_lag = _v.validate_integer(maximum_lag, lower_limit=(2, False), upper_limit=(len(states), True))
+        states = _v.validate_sequence(states, possible_states, maximum_lag + 1)
         overlapping = _v.validate_boolean(overlapping)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
         simulations = _v.validate_integer(simulations, lower_limit=(10, False))
@@ -757,26 +749,21 @@ def assess_order(possible_states: _ct.tlist_str, states: _ct.tseq, maximum_order
      - **aic** for the Akaike information criterion;
      - **bic** for the Bayesian information criterion.
     :raises ValidationError: if any input argument is not compliant.
-    :raises ValueError: if fewer than two observations remain beyond the maximum order.
     """
 
     try:
 
-        possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
         maximum_order = _v.validate_integer(maximum_order, lower_limit=(1, False))
+
+        possible_states = _v.validate_labels_input(possible_states)
+        states = _v.validate_sequence(states, possible_states, maximum_order + 2)
         criterion = _v.validate_enumerator(criterion, ['aic', 'bic'])
 
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
-    length = len(states)
+    n, length = len(possible_states), len(states)
     observations = length - maximum_order
-
-    if observations < 2:  # pragma: no cover
-        raise ValueError('The sequence must contain at least 2 observations beyond the maximum order.')
-
-    n = len(possible_states)
 
     penalty = 2.0 if criterion == 'aic' else _np.log(observations)
 
@@ -866,15 +853,10 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
 
         mc = _v.validate_markov_chain(mc)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
-        state_sequences = _v.validate_sequences(state_sequences, mc.states, False)
+        state_sequences = _v.validate_sequences(state_sequences, mc.states, 2, 1)
 
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
-
-    lengths = len(state_sequences)
-
-    if lengths < 2:  # pragma: no cover
-        raise _ValidationError('The "state_sequences" parameter must contain at least 2 observed sequences.')
 
     stationary_distributions = mc.pi
 
@@ -894,6 +876,7 @@ def assess_stationarity(mc: _ct.tmc, state_sequences: _ct.tseqs, significance: f
     if _np.any(counts[~positive_probabilities] > 0):
         return True, 0.0, {'statistic': float('inf'), 'dof': dof}
 
+    lengths = len(state_sequences)
     probabilities = probabilities[positive_probabilities]
     counts = counts[positive_probabilities]
     expected = lengths * probabilities
@@ -963,7 +946,7 @@ def assess_theoretical_compatibility(mc: _ct.tmc, states: _ct.tseq, significance
     try:
 
         mc = _v.validate_markov_chain(mc)
-        states = _v.validate_sequence(states, mc.states)
+        states = _v.validate_sequence(states, mc.states, 2)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
 
     except Exception as ex:  # pragma: no cover
@@ -1032,9 +1015,10 @@ def assess_time_homogeneity(possible_states: _ct.tlist_str, states: _ct.tseq, bl
 
     try:
 
-        possible_states = _v.validate_labels_input(possible_states)
-        states = _v.validate_sequence(states, possible_states)
         blocks = _v.validate_integer(blocks, lower_limit=(2, False))
+
+        possible_states = _v.validate_labels_input(possible_states)
+        states = _v.validate_sequence(states, possible_states, blocks + 1)
         significance = _v.validate_float(significance, lower_limit=(0.0, True), upper_limit=(0.2, False))
 
     except Exception as ex:  # pragma: no cover
@@ -1128,7 +1112,7 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
 
         method = _v.validate_enumerator(method, ['vamp1', 'vamp2'])
         possible_states = _v.validate_labels_input(possible_states)
-        state_sequences = _v.validate_sequences(state_sequences, possible_states, True)
+        state_sequences = _v.validate_sequences(state_sequences, possible_states, 1, 1)
         lag = _v.validate_integer(lag, lower_limit=(1, False))
         center = _v.validate_boolean(center)
 
