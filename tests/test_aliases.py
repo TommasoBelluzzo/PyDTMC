@@ -66,6 +66,9 @@ def _compare_values_npt_loop(actual, expected):
 
 def _compare_values(actual, expected):
 
+    if isinstance(actual, tuple) and isinstance(expected, tuple):
+        return len(actual) == len(expected) and all(_compare_values(a, e) for a, e in zip(actual, expected))
+
     actual_comparison = _get_comparison(actual)
     expected_comparison = _get_comparison(expected)
 
