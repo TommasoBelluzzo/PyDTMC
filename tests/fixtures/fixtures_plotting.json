@@ -11,6 +11,12 @@
     "maximum_size": 10,
     "maximum_steps": 20
   },
+  "plot_correlation_fingerprint_data": {
+    "seed": 7331,
+    "runs": 20,
+    "maximum_size": 10,
+    "maximum_steps": 20
+  },
   "plot_decoding_data": {
     "seed": 7331,
     "runs": 20,
@@ -51,6 +57,12 @@
     "runs": 20,
     "maximum_size": 10,
     "maximum_redistributions": 20
+  },
+  "plot_relaxation_fingerprint_data": {
+    "seed": 7331,
+    "runs": 20,
+    "maximum_size": 10,
+    "maximum_steps": 20
   },
   "plot_residuals_data": {
     "seed": 7331,

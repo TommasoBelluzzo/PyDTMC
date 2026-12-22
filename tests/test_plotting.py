@@ -21,6 +21,7 @@ from pydtmc import (
     MarkovChain as _MarkovChain,
     plot_comparison as _plot_comparison,
     plot_convergence as _plot_convergence,
+    plot_correlation_fingerprint as _plot_correlation_fingerprint,
     plot_decoding as _plot_decoding,
     plot_flow as _plot_flow,
     plot_graph as _plot_graph,
@@ -28,6 +29,7 @@ from pydtmc import (
     plot_matrix as _plot_matrix,
     plot_posterior as _plot_posterior,
     plot_redistributions as _plot_redistributions,
+    plot_relaxation_fingerprint as _plot_relaxation_fingerprint,
     plot_residuals as _plot_residuals,
     plot_sequence as _plot_sequence,
     plot_spectrum as _plot_spectrum,
@@ -169,6 +171,35 @@ def test_plot_convergence(seed, runs, maximum_size, maximum_steps):
             continue
 
         figure, _ = _plot_convergence(model, maximum_steps, full_scale=bool(full_scale))
+        figure.clear()
+        _mplp.close(figure)
+
+
+@_pt.mark.slow
+def test_plot_correlation_fingerprint(seed, runs, maximum_size, maximum_steps):
+
+    def _params_generator():
+
+        p_size = _rd.randint(2, maximum_size)
+        p_zeros = _rd.randint(0, p_size)
+        p_states1 = _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))
+        p_states2 = _rd.choice((None, _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))))
+
+        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(1, maximum_steps + 1))
+        p_time_points = _rd.choice((p_time_points[0], p_time_points))
+
+        yield from [p_size, p_zeros, p_states1, p_states2, p_time_points]
+
+    configs = _generate_configs(seed, runs, _params_generator)
+
+    for size, zeros, states1, states2, time_points in configs:
+
+        mc = _MarkovChain.random(size, zeros=zeros, seed=seed)
+
+        if len(mc.pi) > 1:
+            continue
+
+        figure, _ = _plot_correlation_fingerprint(mc, states1, states2, time_points)
         figure.clear()
         _mplp.close(figure)
 
@@ -322,6 +353,35 @@ def test_plot_redistributions(seed, runs, maximum_size, maximum_redistributions)
 
     for model, (redistributions, plot_type) in zip(models, configs):
         figure, _ = _plot_redistributions(model, redistributions, plot_type=plot_type)
+        figure.clear()
+        _mplp.close(figure)
+
+
+@_pt.mark.slow
+def test_plot_relaxation_fingerprint(seed, runs, maximum_size, maximum_steps):
+
+    def _params_generator():
+
+        p_size = _rd.randint(2, maximum_size)
+        p_zeros = _rd.randint(0, p_size)
+        p_states = _rd.choices(range(p_size), k=_rd.randint(1, maximum_steps))
+
+        p_weights = [_rd.random() for _ in range(p_size)]
+        p_weights_sum = sum(p_weights)
+        p_initial_distribution = _rd.choice((None, [w / p_weights_sum for w in p_weights]))
+
+        p_time_points = _rd.sample(range(maximum_steps + 1), _rd.randint(1, maximum_steps + 1))
+        p_time_points = _rd.choice((p_time_points[0], p_time_points))
+
+        yield from [p_size, p_zeros, p_states, p_initial_distribution, p_time_points]
+
+    configs = _generate_configs(seed, runs, _params_generator)
+
+    for size, zeros, states, initial_distribution, time_points in configs:
+
+        mc = _MarkovChain.random(size, zeros=zeros, seed=seed)
+
+        figure, _ = _plot_relaxation_fingerprint(mc, states, initial_distribution, time_points)
         figure.clear()
         _mplp.close(figure)
 
