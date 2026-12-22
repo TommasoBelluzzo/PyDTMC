@@ -2186,6 +2186,7 @@ class MarkovChain(_bc.Model):
         - The partition must satisfy the ordinary lumpability criterion within numerical tolerance.
         - Each block of the partition corresponds to a state of the reduced Markov chain.
         - The resulting Markov chain preserves the aggregated transition probabilities within numerical tolerance, independently of the initial state within each block.
+        - Reduced states are named by joining the original state labels with commas, or by using sequential labels if the resulting names are not unique.
 
         :param partition: the partition of the state space.
         :raises ValidationError: if any input argument is not compliant.
@@ -2279,6 +2280,7 @@ class MarkovChain(_bc.Model):
 
         - The aggregation is based on the membership matrix and the corresponding hard partition obtained through metastable decomposition.
         - PCCA+ uses fuzzy memberships, whereas standard PCCA uses binary memberships.
+        - Reduced states are named by joining the original state labels with commas, or by using sequential labels if the resulting names are not unique.
 
         :param s: the number of states of the reduced Markov chain.
         :param robust: a boolean indicating whether to use PCCA+ instead of standard PCCA.

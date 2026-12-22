@@ -204,6 +204,34 @@ def test_lump(p, partition, value):
         _assert_stochastic_matrix(actual)
 
 
+def test_lump_state_names():
+
+    cases = [
+        (['A', 'B', 'C'], [[0, 1], [2]], ['A,B', 'C']),
+        (['A', 'B', 'C,D'], [[0, 1], [2]], ['A,B', 'C,D']),
+        (['A', 'B', 'A,B'], [[0, 1], [2]], ['A1', 'A2']),
+        (['A', 'B,C', 'A,B', 'C', 'A1'], [[0, 1], [2, 3], [4]], ['A1', 'A2', 'A3'])
+    ]
+
+    for states, partition, expected in cases:
+
+        size = len(states)
+        size_f = float(size)
+
+        p = _np.full((size, size), 1.0 / size)
+
+        mc = _MarkovChain(p, states)
+        mc_lump = mc.lump(partition)
+
+        assert mc_lump.states == expected
+        assert mc_lump.to_graph().number_of_nodes() == len(partition)
+
+        actual = mc_lump.p
+        expected = _np.tile([len(block) / size_f for block in partition], (len(partition), 1))
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
 def test_merge_with(p, p_other, gamma, value):
 
     mc_current = _MarkovChain(p)
@@ -235,6 +263,36 @@ def test_metastable_aggregation(p, s, robust, value):
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+
+
+def test_metastable_aggregation_state_names():
+
+    p = [
+        [0.70, 0.25, 0.05],
+        [0.25, 0.70, 0.05],
+        [0.05, 0.05, 0.90]
+    ]
+
+    cases = [
+        (['A', 'B', 'C'], ['A,B', 'C']),
+        (['A', 'B', 'A,B'], ['A1', 'A2'])
+    ]
+
+    for states, aggregated_states in cases:
+
+        mc = _MarkovChain(p, states)
+
+        for robust in (False, True):
+
+            mc_aggregated = mc.metastable_aggregation(2, robust)
+
+            assert mc_aggregated.states == aggregated_states
+            assert mc_aggregated.to_graph().number_of_nodes() == 2
+
+            actual = mc_aggregated.p
+            expected = [[0.95, 0.05], [0.10, 0.90]]
+
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_nth_order(p, order, value):

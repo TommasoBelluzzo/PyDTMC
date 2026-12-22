@@ -110,6 +110,16 @@ def _combination_index(combination: tuple, n: int) -> int:
     return index
 
 
+def _create_aggregated_labels(states: _ct.tlist_str, partition: _ct.tlists_int) -> _ct.tlist_str:
+
+    labels = [','.join(map(states.__getitem__, block)) for block in partition]
+
+    if len(set(labels)) < len(labels):
+        labels = _u.create_labels(len(partition), prefix='A')
+
+    return labels
+
+
 def _permutation_index(permutation: tuple) -> int:
 
     size = len(permutation)
@@ -943,7 +953,7 @@ def mc_lump(p: _ct.tarray, states: _ct.tlist_str, partition: _ct.tlists_int) -> 
 
     p_lump = _np.dot(k, aggregated)
 
-    states_final = [','.join(map(states.__getitem__, block)) for block in partition]
+    states_final = _create_aggregated_labels(states, partition)
 
     return p_lump, states_final
 
@@ -979,7 +989,7 @@ def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, is_irreducib
     p = _np.dot(_np.dot(weights, p), memberships)
     p = _n.normalize_matrix(p)
 
-    states_final = [','.join(map(states.__getitem__, block)) for block in partition]
+    states_final = _create_aggregated_labels(states, partition)
 
     return p, states_final
 
