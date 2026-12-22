@@ -858,10 +858,13 @@ def mc_conductance(mc: _ct.tmc, states: _ct.tlist_int) -> _ct.ofloat:
     complement = _np.ones(mc.size, dtype=bool)
     complement[states] = False
 
-    pi = mc.pi[0]
-    sf = mc.stationary_flux[0]
+    p, pi = mc.p, mc.pi[0]
 
-    value = float(_np.sum(sf[_np.ix_(states, complement)]) / _np.sum(pi[states]))
+    weights = pi[states]
+    weights /= _np.sum(weights)
+
+    exits = _np.sum(p[_np.ix_(states, complement)], axis=1)
+    value = float(_np.dot(weights, exits))
 
     return value
 
@@ -871,15 +874,13 @@ def mc_global_conductance(mc: _ct.tmc) -> _ct.ofloat:
     if not mc.is_irreducible:
         return None
 
-    size, pi, sf = mc.size, mc.pi[0], mc.stationary_flux[0]
+    size, p, pi = mc.size, mc.p, mc.pi[0]
 
     gc = float('inf')
 
     if size <= 12:
 
         selected = _np.zeros(size, dtype=bool)
-        mass = 0.0
-        flow = 0.0
         previous = 0
 
         for i in range(1, 1 << size):
@@ -888,38 +889,33 @@ def mc_global_conductance(mc: _ct.tmc) -> _ct.ofloat:
             changed = current ^ previous
             index = changed.bit_length() - 1
 
-            if current & changed:
-
-                flow -= _np.sum(sf[selected, index])
-                selected[index] = True
-                flow += _np.sum(sf[index, ~selected])
-                mass += pi[index]
-
-            else:
-
-                flow -= _np.sum(sf[index, ~selected])
-                selected[index] = False
-                flow += _np.sum(sf[selected, index])
-                mass -= pi[index]
-
+            selected[index] = bool(current & changed)
             previous = current
 
             if current == ((1 << size) - 1):
                 continue
 
+            weights = pi[selected]
+            mass = _np.sum(weights)
+
             if mass > (0.5 + _c.FTOL):
                 continue
 
-            conductance = flow / mass
+            exits = _np.sum(p[_np.ix_(selected, ~selected)], axis=1)
+            conductance = _np.dot(weights / mass, exits)
+
             gc = min(gc, float(conductance))
 
     else:
 
-        flow = 0.5 * (sf + _np.transpose(sf))
+        exits = _state_exit_probabilities(p)
         pi_root = _np.sqrt(pi)
-        normalized = flow / _np.outer(pi_root, pi_root)
 
-        laplacian = _np.eye(size) - normalized
+        normalized = p * (pi_root[:, _np.newaxis] / pi_root[_np.newaxis, :])
+
+        laplacian = -0.5 * (normalized + _np.transpose(normalized))
+        _np.fill_diagonal(laplacian, exits)
+
         _, evectors = _npl.eigh(laplacian)
 
         fiedler = evectors[:, 1] / pi_root
@@ -927,33 +923,29 @@ def mc_global_conductance(mc: _ct.tmc) -> _ct.ofloat:
 
         for i in range(size):
 
-            mass = pi[i]
-
-            if mass > (0.5 + _c.FTOL):
+            if pi[i] > (0.5 + _c.FTOL):
                 continue
 
-            cut = _np.sum(sf[i, :]) - sf[i, i]
-            conductance = cut / mass
-
-            gc = min(gc, float(conductance))
+            gc = min(gc, float(exits[i]))
 
         for ordering in (order, order[::-1]):
 
-            selected = _np.zeros(size, dtype=bool)
-            cut, mass = 0.0, 0.0
+            p_ordered = p[_np.ix_(ordering, ordering)]
+            pi_ordered = pi[ordering]
 
-            for index in ordering[:-1]:
+            suffix_exits = _np.cumsum(p_ordered[:, ::-1], axis=1)[:, ::-1]
+            masses = _np.cumsum(pi_ordered)
 
-                cut -= _np.sum(sf[selected, index])
-                selected[index] = True
+            for i in range(1, size):
 
-                cut += _np.sum(sf[index, ~selected])
-                mass += pi[index]
+                mass = masses[i - 1]
 
                 if mass > (0.5 + _c.FTOL):
                     continue
 
-                conductance = cut / mass
+                weights = pi_ordered[:i] / mass
+                conductance = _np.dot(weights, suffix_exits[:i, i])
+
                 gc = min(gc, float(conductance))
 
     return gc

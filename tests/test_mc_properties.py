@@ -400,6 +400,48 @@ def test_global_conductance_metastability(p, global_conductance, global_metastab
         assert actual == expected
 
 
+def test_global_conductance_small_stationary_mass():
+
+    for epsilon in [1e-10, 1e-14, 1e-16, 1e-18, 1e-30]:
+
+        mc = _MarkovChain([[1.0 - epsilon, epsilon, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+
+        with _np.errstate(divide='raise', invalid='raise'):
+            actual = mc.global_conductance
+
+        _npt.assert_allclose(actual, 0.5, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_global_conductance_heterogeneous_transition_probabilities():
+
+    for epsilon in [1e-10, 1e-14, 1e-16, 1e-18, 1e-30]:
+
+        p = [
+            [0.5, 0.5 - epsilon, epsilon, 0.0],
+            [0.5 - epsilon, 0.5, 0.0, epsilon],
+            [epsilon, 0.0, 0.5, 0.5 - epsilon],
+            [0.0, epsilon, 0.5 - epsilon, 0.5]
+        ]
+
+        mc = _MarkovChain(p)
+
+        _npt.assert_allclose(mc.global_conductance, epsilon, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_global_conductance_small_escape_probability():
+
+    for size in (12, 13, 20):
+        for epsilon in [1e-10, 1e-14, 1e-16, 1e-18, 1e-30]:
+
+            p = _np.full((size, size), epsilon / (size - 1))
+            _np.fill_diagonal(p, 1.0 - epsilon)
+
+            mc = _MarkovChain(p)
+            expected = epsilon * (size - size // 2) / (size - 1)
+
+            _npt.assert_allclose(mc.global_conductance, expected, rtol=1e-8, atol=0.0, err_msg=f'Size: {size}, epsilon: {epsilon}')
+
+
 def test_hash_equality_matrix_preservation():
 
     mc = _MarkovChain([[1.00, -0.00], [0.25, 0.75]])

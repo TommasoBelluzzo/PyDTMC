@@ -227,6 +227,24 @@ def test_conductance(p, states, value):
         assert actual == expected
 
 
+def test_conductance_small_stationary_flux():
+
+    a, b = 1e-175, 1e-30
+    mc = _MarkovChain([[1.0, a, 0.0], [1.0, 0.0, a], [b, 0.0, 1.0]])
+
+    assert mc.pi[0][2] > 0.0
+
+    actual = mc.conductance(2)
+    expected = b
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+    actual = mc.global_conductance
+    expected = b
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+
 def test_cumulants(p, order, observable, observable_param, value):
 
     mc = _MarkovChain(p)
