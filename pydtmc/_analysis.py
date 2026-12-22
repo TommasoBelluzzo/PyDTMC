@@ -1732,8 +1732,8 @@ def mc_predictability_gain(mc: _ct.tmc) -> _ct.ofloat:
 
 def mc_topological_entropy(mc: _ct.tmc) -> float:
 
-    ev = _n.calculate_eigenvalues(mc.adjacency_matrix)
-    ht = float(_np.log(ev[-1]))
+    evalues = _n.calculate_eigenvalues(mc.adjacency_matrix)
+    ht = float(_np.log(_np.max(_np.abs(evalues))))
 
     if ht < _c.FTOL:  # pragma: no cover
         ht = 0.0

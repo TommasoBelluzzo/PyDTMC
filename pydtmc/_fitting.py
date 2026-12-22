@@ -27,7 +27,6 @@ from scipy.sparse.csgraph import (
 from . import _constants as _c
 from . import _custom_types as _ct
 from . import _dynamics as _d
-from . import _generators as _g
 from . import _inference as _i
 from . import _numerical as _n
 from . import _utilities as _u
@@ -208,7 +207,8 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
         fp_n, fp_k = fp_p_guess.shape[0], fp_e_guess.shape[1]
         fp_log_prob, fp_states = fp_prediction
-        fp_pc, fp_ec = _g.hmm_estimate(fp_n, fp_k, fp_states, fp_symbols, False)
+        fp_pc = _n.count_transitions(fp_states, fp_n, 1, True, True)
+        fp_ec = _n.count_emissions(fp_states, fp_symbols, fp_n, fp_k)
 
         return fp_log_prob, fp_pc, fp_ec
 

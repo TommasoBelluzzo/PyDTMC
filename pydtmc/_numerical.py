@@ -11,6 +11,7 @@ __all__ = [
     'calculate_slem',
     'clean_variance',
     'communication_matrix',
+    'count_emissions',
     'count_transitions',
     'density',
     'dirichlet_divergence',
@@ -962,6 +963,17 @@ def clean_variance(variance: _ct.tarray) -> _ct.tarray:
     variance = _np.where(variance < -_c.FTOL, _np.nan, _np.maximum(variance, 0.0))
 
     return variance
+
+
+def count_emissions(states: _ct.tlist_int, symbols: _ct.tlist_int, n: int, k: int) -> _ct.tarray:
+
+    state_indices = _np.asarray(states, dtype=int)
+    symbol_indices = _np.asarray(symbols, dtype=int)
+
+    counts = _np.zeros((n, k), dtype=float)
+    _np.add.at(counts, (state_indices, symbol_indices), 1.0)
+
+    return counts
 
 
 def count_transitions(sequence: _ct.tlist_int | _ct.tarray, size: int, lag: int, overlapping: bool, as_float: bool) -> _ct.tarray:

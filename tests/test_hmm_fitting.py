@@ -143,7 +143,7 @@ def test_fit_extreme_regularization_support():
 
     symbols = ['X', 'Y', 'X', 'Y']
 
-    for fitting_type in ('bw', 'oem', 'vb'):
+    for fitting_type in ['bw', 'oem', 'vb']:
 
         hmm = _HiddenMarkovModel.fit(
             fitting_type, possible_states, possible_symbols,
@@ -155,6 +155,63 @@ def test_fit_extreme_regularization_support():
 
         _assert_stochastic_matrix(hmm.p)
         _assert_stochastic_matrix(hmm.e)
+
+
+def test_fit_hard_assignment_counts():
+
+    p_guess = [[0.5, 0.5], [0.5, 0.5]]
+    e_guess = [[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]]
+
+    cases = [
+        (
+            [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.0,
+            [
+                [0.57142857, 0.42857143],
+                [0.50000000, 0.50000000]
+            ],
+            [
+                [0.42857143, 0.57142857, 0.00000000],
+                [0.00000000, 0.00000000, 1.00000000]
+            ]
+        ),
+        (
+            [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.5,
+            [
+                [0.5625, 0.4375],
+                [0.5000, 0.5000]
+            ],
+            [
+                [0.4375, 0.5625, 0.0000],
+                [0.0000, 0.0000, 1.0000]
+            ]
+        ),
+        (
+            [0, 0, 0, 1, 1, 2, 2], 0.5,
+            [
+                [0.75, 0.25],
+                [0.25, 0.75]
+            ],
+            [
+                [0.58333333, 0.41666667, 0.00000000],
+                [0.00000000, 0.00000000, 1.00000000]
+            ]
+        )
+    ]
+
+    for symbols, regularization, p_expected, e_expected in cases:
+
+        for fitting_type in ['map', 'mle', 'vit']:
+
+            hmm = _HiddenMarkovModel.fit(
+                fitting_type, ['P1', 'P2'], ['E1', 'E2', 'E3'],
+                p_guess, e_guess, symbols, regularization=regularization
+            )
+
+            _npt.assert_allclose(hmm.p, p_expected, rtol=1e-5, atol=1e-8)
+            _npt.assert_allclose(hmm.e, e_expected, rtol=1e-5, atol=1e-8)
+
+            _assert_stochastic_matrix(hmm.p)
+            _assert_stochastic_matrix(hmm.e)
 
 
 def test_fit_oem_small_transition_emission_probability():

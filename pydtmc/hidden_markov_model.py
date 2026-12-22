@@ -1433,7 +1433,7 @@ class HiddenMarkovModel(_bc.Model):
         if len(states) != len(symbols):
             raise ValueError('The observed sequence of states and the observed sequence of symbols must have the same length.')
 
-        p, e = _g.hmm_estimate(len(possible_states), len(possible_symbols), states, symbols, True)
+        p, e = _g.hmm_estimate(len(possible_states), len(possible_symbols), states, symbols)
         hmm = HiddenMarkovModel(p, e, possible_states, possible_symbols)
 
         return hmm
