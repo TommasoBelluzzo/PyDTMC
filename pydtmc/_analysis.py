@@ -1864,7 +1864,7 @@ def mc_relaxation_rate(mc: _ct.tmc) -> _ct.ofloat:
     return rr
 
 
-def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time_points: _ct.ttimes_in) -> _ct.otimes_out:
+def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time_points: _ct.tlist_int) -> _ct.otimes_out:
 
     p, size, pi = mc.p, mc.size, mc.pi
 
@@ -1886,9 +1886,6 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
 
         for state in states2:
             observations2[state] += 1.0
-
-    if isinstance(time_points, int):
-        time_points = [time_points]
 
     k = len(time_points)
 
@@ -1949,7 +1946,7 @@ def mc_time_correlations(mc: _ct.tmc, states1: _ct.tseq, states2: _ct.oseq, time
     return tcs, amplitudes
 
 
-def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.ttimes_in) -> _ct.ttimes_out:
+def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct.tarray, time_points: _ct.tlist_int) -> _ct.ttimes_out:
 
     p, size = mc.p, mc.size
 
@@ -1957,9 +1954,6 @@ def mc_time_relaxations(mc: _ct.tmc, states: _ct.tseq, initial_distribution: _ct
 
     for state in states:
         observations[state] += 1.0
-
-    if isinstance(time_points, int):
-        time_points = [time_points]
 
     k = len(time_points)
 

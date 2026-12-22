@@ -1128,7 +1128,7 @@ def validate_strings(value: _ct.tany, excluded_chars: _ct.olist_str = None, size
     return value
 
 
-def validate_time_points(value: _ct.tany, minimum_length: int) -> _ct.ttimes_in:
+def validate_time_points(value: _ct.tany, minimum_length: int) -> _ct.tlist_int:
 
     if _u.is_integer(value):
 
@@ -1140,12 +1140,14 @@ def validate_time_points(value: _ct.tany, minimum_length: int) -> _ct.ttimes_in:
         if value < 0:
             raise ValueError('The "@arg@" parameter, when specified as an integer, must be greater than or equal to 0.')
 
+        value = [value]
+
         return value
 
     if _u.is_list(value):
 
         if not all(_u.is_integer(time_point) for time_point in value):
-            raise TypeError('The "@arg@" parameter must be either an integer or an array_like object of integers.')
+            raise TypeError('The "@arg@" parameter must be either an integer or a list of integers.')
 
         value = [int(time_point) for time_point in value]
 

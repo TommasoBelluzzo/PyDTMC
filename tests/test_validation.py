@@ -645,7 +645,7 @@ def test_validate_time_points(value, minimum_length, is_valid):
 
     if is_valid:
         result = _validate_time_points(value, minimum_length)
-        assert (isinstance(result, int) and (minimum_length == 1)) or (isinstance(result, list) and (len(result) >= minimum_length) and all(isinstance(v, int) for v in result))
+        assert isinstance(result, list) and (len(result) >= minimum_length) and all(isinstance(v, int) for v in result)
     else:
         with _pt.raises(Exception):
             _validate_time_points(value, minimum_length)

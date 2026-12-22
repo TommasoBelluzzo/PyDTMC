@@ -1295,7 +1295,7 @@ def plot_correlation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states
 
     values, amplitudes = mc.time_correlations(states1, states2, time_points)
 
-    x = _np.atleast_1d(time_points)
+    x = _np.array(time_points, dtype=int)
     ticks_data = _get_ticks_steps(int(x[-1]) - int(x[0]) + 1, offset=int(x[0]), cell_centered=False)
     spectral = amplitudes is not None
     columns = 2 if spectral else 1
@@ -1840,7 +1840,7 @@ def plot_relaxation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states:
 
     values, amplitudes = mc.time_relaxations(states, initial_distribution, time_points)
 
-    x = _np.atleast_1d(time_points)
+    x = _np.array(time_points, dtype=int)
     ticks_data = _get_ticks_steps(int(x[-1]) - int(x[0]) + 1, offset=int(x[0]), cell_centered=False)
     spectral = amplitudes is not None
     columns = 2 if spectral else 1
