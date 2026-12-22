@@ -408,14 +408,14 @@ def test_validate_labels_pair(value, labels, is_valid):
             _validate_labels_pair(value, labels)
 
 
-def test_validate_lags(value, size, is_valid):
+def test_validate_lags(value, is_valid):
 
     if is_valid:
-        result = _validate_lags(value, size)
+        result = _validate_lags(value)
         assert isinstance(result, list) and all(isinstance(v, int) for v in result) and (result == sorted(result))
     else:
         with _pt.raises(Exception):
-            _validate_lags(value, size)
+            _validate_lags(value)
 
 
 def test_validate_markov_chain(value, size, is_valid):
@@ -575,24 +575,24 @@ def test_validate_rewards(value, size, is_valid):
             _validate_rewards(value, size)
 
 
-def test_validate_sequence(value, labels, is_valid):
+def test_validate_sequence(value, labels, minimum_length, is_valid):
 
     if is_valid:
-        result = _validate_sequence(value, labels)
-        assert isinstance(result, list) and all(isinstance(v, int) for v in result)
+        result = _validate_sequence(value, labels, minimum_length)
+        assert isinstance(result, list) and (len(result) >= minimum_length) and all(isinstance(v, int) for v in result)
     else:
         with _pt.raises(Exception):
-            _validate_sequence(value, labels)
+            _validate_sequence(value, labels, minimum_length)
 
 
-def test_validate_sequences(value, labels, flex, is_valid):
+def test_validate_sequences(value, labels, minimum_count, minimum_length, is_valid):
 
     if is_valid:
-        result = _validate_sequences(value, labels, flex)
-        assert isinstance(result, list) and all(isinstance(v, list) and all(isinstance(s, int) for s in v) for v in result)
+        result = _validate_sequences(value, labels, minimum_count, minimum_length)
+        assert isinstance(result, list) and (len(result) >= minimum_count) and all(isinstance(v, list) and (len(v) >= minimum_length) and all(isinstance(s, int) for s in v) for v in result)
     else:
         with _pt.raises(Exception):
-            _validate_sequences(value, labels, flex)
+            _validate_sequences(value, labels, minimum_count, minimum_length)
 
 
 def test_validate_sorting_function(value, is_valid):
