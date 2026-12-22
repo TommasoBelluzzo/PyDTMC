@@ -47,7 +47,6 @@ import math as _mt
 
 # Libraries
 
-import networkx as _nx
 import numpy as _np
 import numpy.linalg as _npl
 import scipy.linalg as _spl
@@ -80,7 +79,7 @@ def accessibility_matrix(adm: _ct.tarray) -> _ct.tarray:
     return acm
 
 
-def calculate_periods(graph: _ct.tgraph) -> _ct.tlist_int:
+def calculate_periods(graph: _ct.tgraph, communicating_classes: _ct.tlists_str) -> _ct.tlist_int:
 
     def _calculate_period(subgraph, component):
 
@@ -126,18 +125,10 @@ def calculate_periods(graph: _ct.tgraph) -> _ct.tlist_int:
 
         return gcd
 
-    sccs = list(_nx.strongly_connected_components(graph))
-
-    classes = [sorted(scc) for scc in sccs]
-    indices = sorted(classes, key=lambda x: (-len(x), x[0]))
-
-    indices_map = {tuple(scc): index for index, scc in enumerate(indices)}
-
-    periods = [0] * len(indices)
-
-    for scc in sccs:
-        index = indices_map[tuple(sorted(scc))]
-        periods[index] = _calculate_period(graph.subgraph(scc), scc)
+    periods = [
+        _calculate_period(graph.subgraph(component), component)
+        for component in communicating_classes
+    ]
 
     return periods
 

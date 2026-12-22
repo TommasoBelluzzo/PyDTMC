@@ -698,6 +698,59 @@ def test_periodicity(p, period):
     assert actual == expected
 
 
+def test_periodicity_custom_labels():
+
+    mc = _MarkovChain([[0.0, 1.0], [0.0, 1.0]], ['Z', 'A'])
+
+    assert mc.communicating_classes == [['Z'], ['A']]
+    assert mc.periods == [0, 1]
+    assert mc.period == 1
+    assert mc.is_aperiodic
+
+
+def test_periodicity_equal_size_classes():
+
+    p = [
+        [0.0, 1.0, 0.0, 0.0],
+        [1.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.5, 0.5],
+        [0.0, 0.0, 0.5, 0.5]
+    ]
+
+    mc = _MarkovChain(p, ['Z', 'Y', 'A', 'B'])
+
+    assert mc.communicating_classes == [['Z', 'Y'], ['A', 'B']]
+    assert mc.periods == [2, 1]
+    assert mc.period == 2
+    assert not mc.is_aperiodic
+
+
+def test_periodicity_default_labels():
+
+    p = _np.zeros((12, 12))
+    p[:, -1] = 1.0
+
+    mc = _MarkovChain(p)
+
+    assert mc.communicating_classes == [[str(i)] for i in range(1, 13)]
+    assert mc.periods == [0] * 11 + [1]
+    assert mc.period == 1
+    assert mc.is_aperiodic
+
+
+def test_periodicity_multiple_recurrent_classes():
+
+    p = _np.zeros((7, 7))
+    p[_np.arange(7), [1, 0, 3, 4, 2, 0, 6]] = 1.0
+
+    mc = _MarkovChain(p, ['G', 'F', 'E', 'D', 'C', 'Z', 'A'])
+
+    assert mc.communicating_classes == [['E', 'D', 'C'], ['G', 'F'], ['Z'], ['A']]
+    assert mc.periods == [3, 2, 0, 1]
+    assert mc.period == 6
+    assert not mc.is_aperiodic
+
+
 def test_pi(p, stationary_distributions):
 
     mc = _MarkovChain(p)

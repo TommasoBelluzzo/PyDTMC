@@ -957,7 +957,7 @@ class MarkovChain(_bc.Model):
         - A class containing no directed cycle has a period equal to 0.
         """
 
-        return _n.calculate_periods(self.__digraph)
+        return _n.calculate_periods(self.__digraph, self.communicating_classes)
 
     @_dc.cached_property
     @_dc.object_mark(aliases=['stationary_distributions', 'steady_states'])
