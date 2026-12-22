@@ -2,7 +2,7 @@ Assessments
 ===========
 
 | An observed sequence may resemble a Markov chain without following its assumptions exactly.
-| Statistical assessments help us examine those assumptions and compare observations with a proposed model.
+| Statistical assessments help us examine those assumptions, compare observations with a proposed model, and quantify estimation uncertainty.
 | This guide introduces the assessment functions available in PyDTMC using a simple weather process.
 
 Model Construction
@@ -181,8 +181,8 @@ Theoretical Model Compatibility
 | A rejection provides evidence that the observed transitions differ from the proposed model.
 | A non-rejection means that the observed differences are not sufficient to reject it at the chosen significance level.
 
-Assessing Stationary Initialization
------------------------------------
+Stationary Initialization
+-------------------------
 
 | Time homogeneity means that transition probabilities remain constant over time.
 | Stationarity means that the distribution of the states remains constant over time.
@@ -212,3 +212,25 @@ We can generate independent sequences with initial states drawn from the station
 | This assessment compares the initial states of the sequences with the model's stationary distribution.
 | It does not test whether one observed sequence has constant transition probabilities.
 | As with the other assessments, a non-rejection does not prove that the starting distribution is stationary.
+
+Transition Probability Uncertainty
+----------------------------------
+
+| Transition probabilities estimated from a finite sequence of observations are subject to uncertainty.
+| The ``assess_transition_covariance`` function quantifies this uncertainty using a Dirichlet distribution, updated with the observed transition counts.
+| By default, a uniform prior is used for the transition probabilities associated with each originating state.
+
+.. code-block:: python
+
+   from pydtmc import assess_transition_covariance
+
+   covariances = assess_transition_covariance(states, observations)
+   print(covariances)
+
+   covariance_dry = assess_transition_covariance(states, observations, state='Dry')
+   print(covariance_dry)
+
+| The first computation returns a covariance matrix for each weather state, while the second considers only transitions originating from ``Dry``.
+| The diagonal entries represent the variances of the transition probabilities, while the off-diagonal entries describe how their uncertainties are related.
+| For example, a higher probability of remaining ``Dry`` necessarily implies a lower probability of moving to ``Wet``.
+| Unlike hypothesis tests, this assessment quantifies uncertainty without returning a rejection decision or a p-value.

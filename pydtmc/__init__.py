@@ -18,6 +18,7 @@ __all__ = [
     'assess_stationarity',
     'assess_theoretical_compatibility',
     'assess_time_homogeneity',
+    'assess_transition_covariance',
     'assess_vamp_score',
     # Comparisons
     'calculate_first_passage_distance',
@@ -66,6 +67,7 @@ from pydtmc.assessments import (
     assess_stationarity,
     assess_theoretical_compatibility,
     assess_time_homogeneity,
+    assess_transition_covariance,
     assess_vamp_score
 )
 

@@ -1440,7 +1440,7 @@ class HiddenMarkovModel(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbols: _ct.tseqs_f, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
+    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbol_sequences: _ct.tseqs_f, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
 
         r"""
         | The method fits a hidden Markov model from initial transition and emission matrices and one or more observed sequences of emitted symbols.
@@ -1467,7 +1467,7 @@ class HiddenMarkovModel(_bc.Model):
         :param possible_symbols: the possible emitted symbols of the model.
         :param p_guess: the initial hidden-state transition matrix.
         :param e_guess: the initial emission matrix.
-        :param symbols: the observed sequence(s) of emitted symbols.
+        :param symbol_sequences: the observed sequence(s) of emitted symbols.
         :param initial_status: the initial hidden state or initial hidden-state distribution (*if omitted, the hidden states are assumed to be uniformly distributed*).
         :param regularization:
          - For **vb**, the strength of the Dirichlet priors, restricted to the support of the initial matrices.
@@ -1486,7 +1486,7 @@ class HiddenMarkovModel(_bc.Model):
             possible_symbols = _v.validate_labels_input(possible_symbols)
             p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
             e_guess = _v.validate_emission_matrix(e_guess, len(possible_states), len(possible_symbols))
-            symbols = _v.validate_sequences(symbols, possible_symbols, 1, 1)
+            symbol_sequences = _v.validate_sequences(symbol_sequences, possible_symbols, 1, 1)
             initial_status = _v.validate_status(initial_status, possible_states, True)
             regularization = _v.validate_float(regularization, lower_limit=(0.0, False))
 
@@ -1502,8 +1502,8 @@ class HiddenMarkovModel(_bc.Model):
         if len(list(set(possible_states) & set(possible_symbols))) > 0:  # pragma: no cover
             raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
 
-        if max(map(len, symbols)) < 2:
-            raise _ValidationError('The "symbols" parameter must contain at least one sequence with 2 or more observations.')
+        if max(map(len, symbol_sequences)) < 2:
+            raise _ValidationError('The "symbol_sequences" parameter must contain at least one sequence with 2 or more observations.')
 
         if fitting_param is None:
             if fitting_type == 'oem':
@@ -1511,7 +1511,7 @@ class HiddenMarkovModel(_bc.Model):
             else:
                 fitting_param = 500
 
-        p, e = _ft.hmm_fit(fitting_type, p_guess, e_guess, initial_status, symbols, regularization, fitting_param)
+        p, e = _ft.hmm_fit(fitting_type, p_guess, e_guess, initial_status, symbol_sequences, regularization, fitting_param)
         hmm = HiddenMarkovModel(p, e, possible_states, possible_symbols)
 
         return hmm

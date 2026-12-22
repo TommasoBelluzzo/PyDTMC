@@ -2711,7 +2711,7 @@ class MarkovChain(_bc.Model):
         if len(intersection) > 0:  # pragma: no cover
             raise _ValidationError(f'The subset of states must be disjoint. An intersection has been detected: {", ".join([str(i) for i in intersection])}.')
 
-        if partition is not None:
+        if partition is not None:  # pragma: no cover
 
             source, target = set(states1), set(states2)
 
@@ -3288,9 +3288,9 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The method returns a tuple containing the correlation values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - The correlations are neither centered nor normalized.
         - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
+        - The method returns a tuple containing the correlation values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
         - If the Markov chain has multiple stationary distributions, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **tc**.
@@ -3335,9 +3335,9 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The method returns a tuple containing the expected values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - The ordering of states within the input sequence does not affect the computed expectations.
         - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
+        - The method returns a tuple containing the expected values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
         - The method can also be accessed through the alias **tr**.
 
@@ -4129,7 +4129,7 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, states: _ct.tseqs_f, lag: int = 1, overlapping: bool = True, fitting_param: _ct.tany = None) -> _ct.tmc:
+    def fit_sequence(fitting_type: str, possible_states: _ct.tlist_str, state_sequences: _ct.tseqs_f, lag: int = 1, overlapping: bool = True, fitting_param: _ct.tany = None) -> _ct.tmc:
 
         r"""
         | The method fits a Markov chain from one or more observed sequences of states using transition counts:
@@ -4137,8 +4137,8 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - Overlapping observation pairs advance by one step, whereas non-overlapping pairs advance by the lag.
         - Transition counts are accumulated independently across sequences, ignoring those whose length does not exceed the lag.
+        - Overlapping observation pairs advance by one step, whereas non-overlapping pairs advance by the lag.
         - For **map** and **mle** approaches, transition probabilities are estimated independently for each origin state.
         - For the **map** approach, states with no observed outgoing transitions are assigned a transition distribution determined by the Dirichlet prior parameters.
         - For the **mle** approach, states with no observed outgoing transitions are assigned a uniform transition distribution.
@@ -4155,7 +4155,7 @@ class MarkovChain(_bc.Model):
          - **mle** for maximum-likelihood estimation;
          - **rmle** for reversible maximum-likelihood estimation.
         :param possible_states: the possible states of the process.
-        :param states: the observed sequence(s) of states.
+        :param state_sequences: the observed sequence(s) of states.
         :param lag: the lag between paired observations.
         :param overlapping: a boolean indicating whether to count overlapping lagged observations.
         :param fitting_param:
@@ -4170,8 +4170,8 @@ class MarkovChain(_bc.Model):
 
             fitting_type = _v.validate_enumerator(fitting_type, ['map', 'mle', 'rmle'])
             possible_states = _v.validate_labels_input(possible_states)
-            states = _v.validate_sequences(states, possible_states, 1, 1)
-            lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, states)), True))
+            state_sequences = _v.validate_sequences(state_sequences, possible_states, 1, 1)
+            lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, state_sequences)), True))
             overlapping = _v.validate_boolean(overlapping)
 
             if fitting_param is not None:
@@ -4193,7 +4193,7 @@ class MarkovChain(_bc.Model):
             else:
                 fitting_param = 100000
 
-        p = _ft.mc_fit_sequence(fitting_type, fitting_param, possible_states, states, lag, overlapping)
+        p = _ft.mc_fit_sequence(fitting_type, fitting_param, possible_states, state_sequences, lag, overlapping)
         mc = MarkovChain(p, possible_states)
 
         return mc

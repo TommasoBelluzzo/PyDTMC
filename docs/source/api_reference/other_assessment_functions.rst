@@ -13,4 +13,5 @@ Assessment Functions
 .. autofunction:: assess_stationarity
 .. autofunction:: assess_theoretical_compatibility
 .. autofunction:: assess_time_homogeneity
+.. autofunction:: assess_transition_covariance
 .. autofunction:: assess_vamp_score

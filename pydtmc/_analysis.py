@@ -2730,7 +2730,7 @@ def mc_reactive_flux_dominant(mc: _ct.tmc, states1: _ct.tlist_int, states2: _ct.
 
     total = float(_np.sum(rf[states1, :]))
 
-    if total == 0.0:
+    if total == 0.0:  # pragma: no cover
         return rfd
 
     threshold = fraction * total

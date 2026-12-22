@@ -12,6 +12,8 @@ import math as _mt
 # Libraries
 
 import numpy as _np
+import numpy.linalg as _npl
+import numpy.testing as _npt
 
 # Internal
 
@@ -26,6 +28,7 @@ from pydtmc.assessments import (
     assess_stationarity as _assess_stationarity,
     assess_theoretical_compatibility as _assess_theoretical_compatibility,
     assess_time_homogeneity as _assess_time_homogeneity,
+    assess_transition_covariance as _assess_transition_covariance,
     assess_vamp_score as _assess_vamp_score
 )
 
@@ -215,6 +218,23 @@ def test_assess_time_homogeneity(possible_states, states, blocks, significance, 
     actual, expected = _extract_data_statistic(result, value)
 
     assert actual == expected
+
+
+def test_assess_transition_covariance(possible_states, state_sequences, prior, state, lag, overlapping, value):
+
+    actual = _assess_transition_covariance(possible_states, state_sequences, prior, state, lag, overlapping)
+    expected = _np.array(value)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    matrices = actual if state is None else actual[_np.newaxis, :, :]
+
+    for matrix in matrices:
+
+        _npt.assert_array_equal(matrix, _np.transpose(matrix))
+        _npt.assert_allclose(_np.sum(matrix, axis=1), 0.0, rtol=0.0, atol=1e-12)
+        assert _np.all(_np.diag(matrix) >= 0.0)
+        assert _np.all(_npl.eigvalsh(matrix) >= -1e-12)
 
 
 def test_assess_vamp_score(method, possible_states, state_sequences, lag, center, value):

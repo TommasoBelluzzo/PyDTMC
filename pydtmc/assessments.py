@@ -13,6 +13,7 @@ __all__ = [
     'assess_stationarity',
     'assess_theoretical_compatibility',
     'assess_time_homogeneity',
+    'assess_transition_covariance',
     'assess_vamp_score'
 ]
 
@@ -92,32 +93,31 @@ def assess_change_point(possible_states: _ct.tlist_str, states: _ct.tseq, signif
 
     def _change_point_statistic(cps_n, cps_sequence):
 
-        cps_transitions = _n.count_transitions(cps_sequence, cps_n, 1, True, False)
+        cps_counts = _n.count_transitions(cps_sequence, cps_n, 1, True, False)
+        cps_pooled_likelihood = _log_likelihood(cps_counts)
 
-        first = _np.zeros((cps_n, cps_n), dtype=int)
-        second = _np.copy(cps_transitions)
+        cps_first = _np.zeros((cps_n, cps_n), dtype=int)
+        cps_second = _np.copy(cps_counts)
 
-        pooled_likelihood = _log_likelihood(cps_transitions)
-
-        best_statistic, best_change_point = 0.0, 1
+        cps_best_statistic, cps_best_change_point = 0.0, 1
 
         for t in range(1, len(cps_sequence) - 1):
 
             cps_i, cps_j = cps_sequence[t - 1], cps_sequence[t]
 
-            first[cps_i, cps_j] += 1
-            second[cps_i, cps_j] -= 1
+            cps_first[cps_i, cps_j] += 1
+            cps_second[cps_i, cps_j] -= 1
 
-            likelihood = _log_likelihood(first) + _log_likelihood(second)
-            current_statistic = max(0.0, 2.0 * (likelihood - pooled_likelihood))
+            cps_likelihood = _log_likelihood(cps_first) + _log_likelihood(cps_second)
+            cps_statistic = max(0.0, 2.0 * (cps_likelihood - cps_pooled_likelihood))
 
-            if current_statistic > best_statistic:
-                best_statistic = current_statistic
-                best_change_point = t
+            if cps_statistic > cps_best_statistic:
+                cps_best_statistic = cps_statistic
+                cps_best_change_point = t
 
-        best_statistic = float(best_statistic)
+        best_statistic = float(cps_best_statistic)
 
-        return best_statistic, best_change_point, cps_transitions
+        return best_statistic, cps_best_change_point, cps_counts
 
     try:
 
@@ -279,9 +279,9 @@ def assess_homogeneity(possible_states: _ct.tlist_str, state_sequences: _ct.tseq
 
     fs, f_pooled = [], _np.zeros((n, n), dtype=float)
 
-    for sequence in state_sequences:
+    for states in state_sequences:
 
-        f = _n.count_transitions(sequence, n, 1, True, True)
+        f = _n.count_transitions(states, n, 1, True, True)
 
         fs.append(f)
         f_pooled += f
@@ -358,22 +358,21 @@ def assess_independence(possible_states: _ct.tlist_str, states: _ct.tseq, method
 
     def _pearson_statistic(ps_n, ps_sequence):
 
-        counts = _n.count_transitions(ps_sequence, ps_n, 1, True, False)
-        counts = counts[_np.sum(counts, axis=1) > 0, :]
-        counts = counts[:, _np.sum(counts, axis=0) > 0]
+        ps_counts = _n.count_transitions(ps_sequence, ps_n, 1, True, False)
+        ps_counts = ps_counts[_np.sum(ps_counts, axis=1) > 0, :]
+        ps_counts = ps_counts[:, _np.sum(ps_counts, axis=0) > 0]
 
-        r, c = counts.shape
+        ps_r, ps_c = ps_counts.shape
 
-        if r < 2 or c < 2:
+        if (ps_r < 2) or (ps_c < 2):
             return 0.0, 0
 
-        row_totals = _np.sum(counts, axis=1)
-        column_totals = _np.sum(counts, axis=0)
+        ps_row_totals = _np.sum(ps_counts, axis=1)
+        ps_column_totals = _np.sum(ps_counts, axis=0)
+        ps_expected = _np.outer(ps_row_totals, ps_column_totals) / _np.sum(ps_counts)
 
-        expected = _np.outer(row_totals, column_totals) / _np.sum(counts)
-
-        ps_statistic = float(_np.sum((counts - expected)**2.0 / expected))
-        ps_dof = (r - 1) * (c - 1)
+        ps_statistic = float(_np.sum((ps_counts - ps_expected)**2.0 / ps_expected))
+        ps_dof = (ps_r - 1) * (ps_c - 1)
 
         return ps_statistic, ps_dof
 
@@ -500,19 +499,19 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
         p_value = float(_sps.chi2.sf(statistic, dof))
     else:
 
-        transitions = _n.count_transitions(states, n, 1, True, False)
-        total_transitions = _np.sum(transitions, axis=1)
+        counts = _n.count_transitions(states, n, 1, True, False)
+        total_transitions = _np.sum(counts, axis=1)
 
         if _np.any(total_transitions[_np.unique(states)] == 0):
             return None, float('nan'), {'statistic': statistic, 'dof': dof}
 
-        probabilities = _np.zeros((n, n), dtype=float)
+        active = total_transitions > 0
 
-        active_transitions = total_transitions > 0
-        probabilities[active_transitions, :] = transitions[active_transitions, :] / total_transitions[active_transitions, _np.newaxis]
+        probabilities = _np.zeros((n, n), dtype=float)
+        probabilities[active, :] = counts[active, :] / total_transitions[active, _np.newaxis]
 
         probabilities_cs = _np.cumsum(probabilities, axis=1)
-        probabilities_cs[active_transitions, :] /= probabilities_cs[active_transitions, -1, _np.newaxis]
+        probabilities_cs[active, :] /= probabilities_cs[active, -1, _np.newaxis]
 
         exceedances = 0
 
@@ -597,7 +596,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
             if not _np.any(cs_small):
                 cs_statistic = _np.sum(_spc.kl_div(cs_counts, cs_expected))  # pylint: disable=no-member
-            else:
+            else:  # pragma: no cover
 
                 cs_regular = ~cs_small
                 cs_statistic = _np.sum(_spc.kl_div(cs_counts[cs_regular], cs_expected[cs_regular]))  # pylint: disable=no-member
@@ -629,7 +628,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
                 cs_active = cs_totals[:, 0] > 0
                 cs_informative[cs_lag - 2] = _np.any(_np.count_nonzero(cs_power[cs_active, :], axis=1) > 1)
 
-                if (not cs_informative[cs_lag - 2]) and ((cs_lag * cs_log_min) < _np.log(_c.TINY)):
+                if (not cs_informative[cs_lag - 2]) and ((cs_lag * cs_log_min) < _np.log(_c.TINY)):  # pragma: no cover
 
                     cs_support = cs_p > 0
                     cs_reachable = cs_support[cs_active, :]
@@ -660,12 +659,12 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
     n, length = len(observed_states), len(sequence)
     lags = range(2, maximum_lag + 1)
 
-    transitions = _n.count_transitions(sequence, n, 1, overlapping, False)
+    counts = _n.count_transitions(sequence, n, 1, overlapping, False)
 
-    if _np.any(_np.sum(transitions, axis=1) == 0):
+    if _np.any(_np.sum(counts, axis=1) == 0):
         return {lag: (None, float('nan'), {'statistic': float('nan'), 'p_value_raw': float('nan')}) for lag in lags}
 
-    p = _n.normalize_matrix(transitions.astype(float))
+    p = _n.normalize_matrix(counts.astype(float))
     statistics, informative = _calculate_statistics(True, n, maximum_lag, overlapping, sequence, p)
 
     raw = _np.ones(maximum_lag - 1, dtype=float)
@@ -687,7 +686,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
             simulated_sequences = _np.empty((size, length), dtype=int)
             simulated_sequences[:, 0] = sequence[0]
 
-            if size == 1:
+            if size == 1:  # pragma: no cover
                 for i, draw in enumerate(draws[0, :], 1):
                     simulated_sequences[0, i] = _np.searchsorted(p_cs[simulated_sequences[0, i - 1], :], draw, side='right')
             else:
@@ -696,8 +695,8 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
 
             for simulated_sequence in simulated_sequences:
 
-                simulated_c = _n.count_transitions(simulated_sequence, n, 1, overlapping, True)
-                simulated_p = _n.normalize_matrix(simulated_c, 'uniform')
+                simulated_counts = _n.count_transitions(simulated_sequence, n, 1, overlapping, True)
+                simulated_p = _n.normalize_matrix(simulated_counts, 'uniform')
                 simulated_statistics, _ = _calculate_statistics(False, n, maximum_lag, overlapping, simulated_sequence, simulated_p)
 
                 informative &= _np.isfinite(simulated_statistics)
@@ -1063,6 +1062,86 @@ def assess_time_homogeneity(possible_states: _ct.tlist_str, states: _ct.tseq, bl
     return rejection, p_value, {'statistic': statistic, 'dof': dof}
 
 
+def assess_transition_covariance(possible_states: _ct.tlist_str, state_sequences: _ct.tseqs_f, prior: _ct.omat = None, state: _ct.ostate = None, lag: int = 1, overlapping: bool = False) -> _ct.tarray:
+
+    r"""
+    | The function computes the posterior covariance of transition probabilities from one or more observed sequences of states.
+    | Assuming independent Dirichlet priors for the rows of the transition matrix, the covariance for origin state :math:`i` is:
+    | :math:`\operatorname{Cov}(P_{ij},P_{ik}) = \frac{m_{ij}(\delta_{jk} - m_{ik})}{a_i + 1}` where:
+
+    - :math:`\alpha_{ij} = c_{ij} + \eta_{ij}` is the sum of the transition counts and the prior parameter;
+    - :math:`a_i = \sum_j \alpha_{ij}` is the sum of the posterior parameters;
+    - :math:`m_{ij} = \alpha_{ij}/a_i` is the posterior mean of :math:`P_{ij}`;
+    - :math:`\delta_{jk}` is the Kronecker delta.
+
+    | **Notes:**
+
+    - Transition counts are accumulated independently across sequences, ignoring those whose length does not exceed the lag.
+    - Overlapping observation pairs advance by one step, whereas non-overlapping pairs advance by the lag.
+    - States with no observed outgoing transitions retain their prior covariance.
+    - For lags greater than 1, overlapping pairs produce a composite-likelihood approximation that may underestimate posterior uncertainty.
+    - The returned array has shape :math:`(n,n,n)`, with entries :math:`\operatorname{Cov}(P_{ij},P_{ik})`, where :math:`n` is the number of states.
+    - If an origin state is specified, only its covariance matrix, of shape :math:`(n,n)`, is returned.
+
+    :param possible_states: the possible states of the process.
+    :param state_sequences: the observed sequence(s) of states.
+    :param prior: a matrix of integer Dirichlet prior parameters greater than or equal to 1 (*if omitted, all entries are set to 1*).
+    :param state: the origin state for which the covariance is computed (*if omitted, all states are considered*).
+    :param lag: the lag between paired observations.
+    :param overlapping: a boolean indicating whether to count overlapping lagged observations.
+    :raises ValidationError: if any input argument is not compliant.
+    """
+
+    try:
+
+        possible_states = _v.validate_labels_input(possible_states)
+        state_sequences = _v.validate_sequences(state_sequences, possible_states, 1, 1)
+
+        if prior is not None:
+            prior = _v.validate_hyperparameter(prior, len(possible_states))
+
+        if state is not None:
+            state = _v.validate_label(state, possible_states)
+
+        lag = _v.validate_integer(lag, lower_limit=(1, False), upper_limit=(max(map(len, state_sequences)), True))
+        overlapping = _v.validate_boolean(overlapping)
+
+    except Exception as ex:  # pragma: no cover
+        raise _u.create_validation_error(ex, _ins.trace()) from None
+
+    n = len(possible_states)
+
+    counts = _np.zeros((n, n), dtype=float)
+
+    for states in state_sequences:
+        counts += _n.count_transitions(states, n, lag, overlapping, True)
+
+    parameters = counts + (1.0 if prior is None else prior)
+
+    rows = range(n) if state is None else [state]
+    covariances = _np.empty((len(rows), n, n), dtype=float)
+
+    for i, row in enumerate(rows):
+
+        posterior = parameters[row, :]
+        scale = _np.max(posterior)
+        posterior_scaled = posterior / scale
+
+        total_scaled = _np.sum(posterior_scaled)
+        posterior_means = posterior_scaled / total_scaled
+        covariance_factor = (1.0 / scale) / (total_scaled + (1.0 / scale))
+
+        covariance = -_np.outer(posterior_means, posterior_means)
+        _np.fill_diagonal(covariance, 0.0)
+        _np.fill_diagonal(covariance, -_np.sum(covariance, axis=1))
+
+        covariances[i, :, :] = covariance * covariance_factor
+
+    covariances = covariances if state is None else covariances[0]
+
+    return covariances
+
+
 def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequences: _ct.tseqs_f, lag: int = 1, center: bool = False) -> float:
 
     r"""
@@ -1093,20 +1172,20 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
 
     def _inverse_sqrt(is_matrix):
 
-        evalues, evectors = _npl.eigh(is_matrix)
+        is_evalues, is_evectors = _npl.eigh(is_matrix)
 
-        tolerance = _c.EPS * len(evalues) * max(1.0, _np.max(evalues))  # pylint: disable=no-member
-        positive = evalues > tolerance
+        is_tolerance = _c.EPS * len(is_evalues) * max(1.0, _np.max(is_evalues))  # pylint: disable=no-member
+        is_positive = is_evalues > is_tolerance
 
-        if not _np.any(positive):
+        if not _np.any(is_positive):
             return _np.zeros_like(is_matrix)
 
-        vectors = evectors[:, positive]
-        values = evalues[positive]**-0.5
+        is_vectors = is_evectors[:, is_positive]
+        is_values = is_evalues[is_positive]**-0.5
 
-        isqrt = _np.dot((vectors * values), _np.transpose(vectors))
+        is_isqrt = _np.dot((is_vectors * is_values), _np.transpose(is_vectors))
 
-        return isqrt
+        return is_isqrt
 
     try:
 
@@ -1123,15 +1202,15 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
 
     counts = _np.zeros((n, n), dtype=float)
 
-    for sequence in state_sequences:
-        counts += _n.count_transitions(sequence, n, lag, True, True)
+    for states in state_sequences:
+        counts += _n.count_transitions(states, n, lag, True, True)
 
-    total = _np.sum(counts)
+    total_transitions = _np.sum(counts)
 
-    if total == 0.0:  # pragma: no cover
+    if total_transitions == 0.0:  # pragma: no cover
         raise ValueError('The observed sequences do not contain any valid time-lagged pairs.')
 
-    frequencies = counts / total
+    frequencies = counts / total_transitions
 
     mean_initial = _np.sum(frequencies, axis=1)
     mean_lagged = _np.sum(frequencies, axis=0)

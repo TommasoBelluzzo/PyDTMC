@@ -39,7 +39,7 @@ from . import _utilities as _u
 
 # HMM FITTING
 
-def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial_distribution: _ct.tarray, symbols: _ct.tlists_int, regularization: float, fitting_param: _ct.tany) -> _ct.thmm_gen:
+def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial_distribution: _ct.tarray, symbol_sequences: _ct.tlists_int, regularization: float, fitting_param: _ct.tany) -> _ct.thmm_gen:
 
     def _common_iterator(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols, ci_regularization, ci_fitting_param):
 
@@ -316,11 +316,11 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
         return nc_weights
 
     if fitting_type == 'oem':
-        result = _fit_online_em(p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
+        result = _fit_online_em(p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
     elif fitting_type == 'vb':
-        result = _fit_variational_bayes(p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
+        result = _fit_variational_bayes(p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
     else:
-        result = _common_iterator(fitting_type, p_guess, e_guess, initial_distribution, symbols, regularization, fitting_param)
+        result = _common_iterator(fitting_type, p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
 
     return result
 
@@ -442,14 +442,14 @@ def mc_fit_function(quadrature_type: str, quadrature_interval: _ct.tival, possib
     return p
 
 
-def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, states: _ct.tlists_int, lag: int, overlapping: bool) -> _ct.tmc_gen:
+def mc_fit_sequence(fitting_type: str, fitting_param: _ct.tany, possible_states: _ct.tlist_str, state_sequences: _ct.tlists_int, lag: int, overlapping: bool) -> _ct.tmc_gen:
 
     size = len(possible_states)
 
     counts = _np.zeros((size, size), dtype=float)
 
-    for states_current in states:
-        counts += _n.count_transitions(states_current, size, lag, overlapping, True)
+    for states in state_sequences:
+        counts += _n.count_transitions(states, size, lag, overlapping, True)
 
     if fitting_type == 'rmle':
 
