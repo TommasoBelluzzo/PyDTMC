@@ -75,7 +75,7 @@ def _compare_values(actual, expected):
     if actual_comparison != expected_comparison:
         return False
 
-    comparison = {actual_comparison, expected_comparison}.pop()
+    comparison = actual_comparison
 
     if comparison == 'standard':
         result = actual == expected
