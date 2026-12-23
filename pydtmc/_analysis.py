@@ -251,11 +251,24 @@ def _stable_spectral_gaps(mc: _ct.tmc) -> _ct.tarray:
 
     p = mc.p
 
-    if mc.is_reversible and _np.all(_np.diag(p) >= 0.5):
+    pi = mc.pi[0] if mc.is_reversible else None
 
-        gaps = _n.reversible_laplacian_eigenvalues(p, mc.pi[0])
-        gaps = _np.clip(gaps, 0.0, 1.0)
+    if (pi is not None) and _np.all(pi > 0.0):
+
+        evalues = _n.reversible_laplacian_eigenvalues(p, pi)
+
+        gaps = _np.minimum(evalues, 2.0 - evalues)
+
+        unstable = evalues >= 2.0 - (_c.EPS / 1e-8)
+        nonzero = _np.count_nonzero(unstable)
+
+        if nonzero > 0:
+            signless = _n.reversible_laplacian_eigenvalues(p, pi, True)
+            gaps[unstable] = signless[:nonzero][::-1]
+
+        gaps = _np.sort(_np.clip(gaps, 0.0, 1.0))
         gaps[gaps >= 1.0 - _c.FTOL] = 1.0
+        gaps[:mc.period - 1] = 0.0
 
         return gaps
 
@@ -1411,11 +1424,9 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
     for _ in range(order):
         matrices.append(matrices[-1] * g)
 
-    system = _n.build_restricted_system(p, _np.arange(size, dtype=int))
-    projection = _np.outer(_np.ones(size), pi)
-    scale = float(_np.max(_np.abs(system)))
-
-    lu, piv = _spl.lu_factor((system / scale) + projection)
+    reference = int(_np.argmax(pi))
+    states = _np.delete(_np.arange(size, dtype=int), reference)
+    solve = _n.factor_restricted_system(p, states) if order > 1 else None
 
     evalues = [1.0]
     evectors = [_np.ones(size, dtype=float)]
@@ -1432,15 +1443,18 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
         evalue = float(_np.dot(pi, rhs))
         evalues.append(evalue)
 
-        for k in range(1, n + 1):
-            rhs -= _mt.comb(n, k) * evalues[k] * evectors[n - k]
+        if n < order:
 
-        rhs -= _np.dot(pi, rhs)
+            for k in range(1, n + 1):
+                rhs -= _mt.comb(n, k) * evalues[k] * evectors[n - k]
 
-        eigenvector = _spl.lu_solve((lu, piv), rhs) / scale
-        eigenvector -= _np.dot(pi, eigenvector)
+            rhs -= _np.dot(pi, rhs)
 
-        evectors.append(eigenvector)
+            eigenvector = _np.zeros(size, dtype=float)
+            eigenvector[states] = solve(rhs[states])
+            eigenvector -= _np.dot(pi, eigenvector)
+
+            evectors.append(eigenvector)
 
         cumulant = evalue
 

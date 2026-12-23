@@ -7,6 +7,7 @@
 
 # Standard
 
+import itertools as _it
 import timeit as _ti
 import warnings as _wn
 
@@ -76,6 +77,55 @@ def test_absolute_spectral_gap_small_transition_probability():
         expected = 2.0 * epsilon
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_spectral_gaps_nonlazy_reversible():
+
+    for epsilon in [1e-6, 1e-12, 2.0**-53, 2.0**-54, 1e-18, 1e-100]:
+
+        p = _np.array([[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]])
+        gaps = _np.array([2.0 * epsilon, 0.25 - (2.0 * epsilon), 0.25])
+
+        for indices in _it.permutations(range(4)):
+
+            mc = _MarkovChain(p[_np.ix_(indices, indices)])
+
+            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.ordinary_spectral_gap[0], gaps[0], rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0)
+
+
+def test_spectral_gaps_nearly_periodic_reversible():
+
+    for epsilon in [1e-6, 1e-12, 1e-18, 1e-100]:
+
+        p = _np.array([[0.0, 1.0 - epsilon, epsilon], [0.5, 0.0, 0.5], [epsilon, 1.0 - epsilon, 0.0]])
+
+        for indices in _it.permutations(range(3)):
+
+            mc = _MarkovChain(p[_np.ix_(indices, indices)])
+
+            _npt.assert_allclose(mc.absolute_spectral_gap, epsilon, rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.implied_timescales[1], -1.0 / _np.log1p(-epsilon), rtol=1e-8, atol=0.0)
+
+    mc = _MarkovChain([[0.0, 1.0, 0.0], [0.5, 0.0, 0.5], [0.0, 1.0, 0.0]])
+
+    _npt.assert_array_equal(mc.implied_timescales, [_np.inf, _np.inf, 0.0])
+
+
+def test_spectral_gaps_multiple_slow_modes():
+
+    for epsilon, delta in [(1e-18, 1e-18), (1e-30, 1e-8), (1e-100, 1e-100)]:
+
+        p = _np.array([[epsilon, 1.0 - epsilon - delta, delta, 0.0], [1.0 - epsilon - delta, epsilon, 0.0, delta], [delta, 0.0, epsilon, 1.0 - epsilon - delta], [0.0, delta, 1.0 - epsilon - delta, epsilon]])
+        gaps = _np.sort([2.0 * epsilon, 2.0 * delta, 2.0 * (epsilon + delta)])
+
+        for indices in _it.permutations(range(4)):
+
+            mc = _MarkovChain(p[_np.ix_(indices, indices)])
+
+            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0)
 
 
 def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergodic, is_reversible, is_stochastically_monotone, is_symmetric):

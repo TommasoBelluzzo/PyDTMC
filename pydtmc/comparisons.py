@@ -23,6 +23,7 @@ import inspect as _ins
 
 import numpy as _np
 import numpy.linalg as _npl
+import scipy.linalg as _spl
 import scipy.optimize as _spo
 import scipy.special as _spc
 
@@ -118,7 +119,7 @@ def calculate_first_passage_distance(distance_type: str, model1: _ct.tmdl, model
     mfptt1, mfptt2 = _extract_mean_first_passage_times_to(model1, model2)
 
     if distance_type == 'f':
-        d = _npl.norm(mfptt1 - mfptt2, ord='fro')
+        d = _spl.norm((mfptt1 - mfptt2).ravel(), ord='fro', check_finite=False)
     else:
         d = _np.max(_np.abs(mfptt1 - mfptt2))
 
@@ -264,7 +265,7 @@ def calculate_transition_distance(distance_type: str, model1: _ct.tmdl, model2: 
         p2 = _n.stochastic_matrix_power(p2, steps)
 
     if distance_type == 'f':
-        d = _npl.norm(p1 - p2, ord='fro')
+        d = _spl.norm((p1 - p2).ravel(), ord='fro', check_finite=False)
     elif distance_type == 'h':
         values = _np.sqrt(0.5 * _np.sum((_np.sqrt(p1) - _np.sqrt(p2))**2.0, axis=1))
         d = _np.max(values)

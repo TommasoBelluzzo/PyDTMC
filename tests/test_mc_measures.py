@@ -329,6 +329,33 @@ def test_cumulants_small_escape_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
+def test_cumulants_nearly_disconnected_reversible():
+
+    for epsilon in [1e-6, 1e-12, 2.0**-53, 2.0**-54, 1e-18, 1e-100]:
+
+        p = _np.array([[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]])
+        g = _np.tile([1.0, 1.0, 0.0, 0.0], (4, 1))
+        expected = _np.array([0.5, (1.0 - epsilon) / (4.0 * epsilon)])
+
+        for indices in [(0, 1, 2, 3), (3, 1, 0, 2)]:
+
+            mc = _MarkovChain(p[_np.ix_(indices, indices)])
+            observable = g[_np.ix_(indices, indices)]
+
+            _npt.assert_allclose(mc.cumulants(1, observable), expected[:1], rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.cumulants(2, observable), expected, rtol=1e-8, atol=0.0)
+
+
+def test_cumulants_nearly_disconnected_fast_observable():
+
+    for epsilon in [1e-6, 1e-12, 2.0**-53, 2.0**-54, 1e-18, 1e-100]:
+
+        mc = _MarkovChain([[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]])
+        g = _np.tile([1.0, 0.0, 1.0, 0.0], (4, 1))
+
+        _npt.assert_allclose(mc.cumulants(2, g), [0.5, 1.0 / 28.0], rtol=1e-8, atol=0.0)
+
+
 def test_expected_rewards(p, steps, rewards, discount_factor, value):
 
     mc = _MarkovChain(p)

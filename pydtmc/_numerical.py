@@ -1046,13 +1046,21 @@ def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool
     return memberships, partition
 
 
-def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarray:
+def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray, signless: bool = False) -> _ct.tarray:
 
     size = p.shape[0]
 
-    a = -p.copy()
+    a = p.copy()
     _np.fill_diagonal(a, 0.0)
-    _np.fill_diagonal(a, -_np.sum(a, axis=1))
+
+    diagonal = _np.sum(a, axis=1)
+
+    if signless:
+        diagonal += 2.0 * _np.diag(p)
+    else:
+        a *= -1.0
+
+    _np.fill_diagonal(a, diagonal)
 
     w = _np.sqrt(pi)
     a *= w[:, _np.newaxis]
@@ -1062,7 +1070,8 @@ def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarra
     scale = float(_np.max(_np.abs(a)))
     a /= scale
 
-    evalues = _npl.eigvalsh(a)[1:] * scale
+    count = size if signless else size - 1
+    evalues = _npl.eigvalsh(a)[-count:] * scale
     threshold = (_c.EPS * scale) / 1e-8
 
     if evalues[0] <= threshold:
@@ -1072,15 +1081,33 @@ def reversible_laplacian_eigenvalues(p: _ct.tarray, pi: _ct.tarray) -> _ct.tarra
         if _np.array_equal(support, _np.transpose(support)):
 
             rows, columns = _np.where(_np.triu(support, k=1))
-            indices = _np.arange(rows.size)
+            loops = _np.flatnonzero(_np.diag(p)) if signless else _np.empty(0, dtype=int)
 
-            b = _np.zeros((rows.size, size), dtype=float)
+            weights = _np.concatenate((_np.maximum(p[rows, columns], p[columns, rows]), 2.0 * p[loops, loops]))
+            order = _np.argsort(-weights, kind='stable')
+            indices = _np.empty_like(order)
+            indices[order] = _np.arange(order.size)
 
-            b[indices, rows] = _np.sqrt(p[rows, columns])
-            b[indices, columns] = -_np.sqrt(p[columns, rows])
+            b = _np.zeros((order.size, size), dtype=float)
+            b[indices[:rows.size], rows] = _np.sqrt(p[rows, columns])
 
-            svalues = _npl.svd(b, compute_uv=False)
-            evalues = _np.sort(svalues[:size - 1] ** 2.0)
+            sign = 1.0 if signless else -1.0
+            b[indices[:rows.size], columns] = sign * _np.sqrt(p[columns, rows])
+
+            if loops.size > 0:
+                b[indices[rows.size:], loops] = _np.sqrt(2.0 * p[loops, loops])
+
+            matrix = b if b.shape[0] >= b.shape[1] else _np.transpose(b)
+            gejsv = _spl.get_lapack_funcs('gejsv', (matrix,))
+            svalues, _, _, work, _, info = gejsv(matrix, joba=0, jobu=3, jobv=3, jobr=0, jobp=0)
+
+            if (info == 0) and (work[1] > 0.0):
+                svalues *= work[0] / work[1]
+            else:  # pragma: no cover
+                svalues = _npl.svd(b, compute_uv=False)
+
+            svalues = _np.pad(svalues, (0, max(0, count - svalues.size)))
+            evalues = _np.sort(svalues[:count] ** 2.0)
 
     return evalues
 
