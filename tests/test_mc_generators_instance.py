@@ -8,6 +8,7 @@
 # Libraries
 
 import numpy as _np
+import numpy.linalg as _npl
 import numpy.testing as _npt
 import pytest as _pt
 
@@ -88,7 +89,9 @@ def test_censor_nearly_closed_subset():
         [1e-20, 0.0, 1.0, 0.0]
     ])
 
-    actual = mc.censor([0, 1]).p
+    mc_censored = mc.censor([0, 1])
+
+    actual = mc_censored.p
     expected = _np.eye(2, dtype=float)
 
     _assert_stochastic_matrix(actual)
@@ -106,7 +109,9 @@ def test_censor_small_exit_probability():
         [x, 0.0, y]
     ])
 
-    actual = mc.censor([0, 1]).p
+    mc_censored = mc.censor([0, 1])
+
+    actual = mc_censored.p
     expected = _np.eye(2, dtype=float)
 
     _assert_stochastic_matrix(actual)
@@ -203,9 +208,9 @@ def test_lump(p, partition, value):
 
         assert partition in mc.lumping_partitions
 
-        mc_lump = mc.lump(partition)
+        mc_lumped = mc.lump(partition)
 
-        actual = mc_lump.p
+        actual = mc_lumped.p
         expected = _np.array(value, dtype=float)
 
         _assert_stochastic_matrix(actual)
@@ -231,12 +236,12 @@ def test_lump_state_names():
         p = _np.full((size, size), 1.0 / size_f, dtype=float)
 
         mc = _MarkovChain(p, states)
-        mc_lump = mc.lump(partition)
+        mc_lumped = mc.lump(partition)
 
-        assert mc_lump.states == expected
-        assert mc_lump.to_graph().number_of_nodes() == partition_length
+        assert mc_lumped.states == expected
+        assert mc_lumped.to_graph().number_of_nodes() == partition_length
 
-        actual = mc_lump.p
+        actual = mc_lumped.p
         expected = _np.tile([len(block) / size_f for block in partition], (partition_length, 1))
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
@@ -273,6 +278,78 @@ def test_metastable_aggregation(p, s, robust, value):
 
         _assert_stochastic_matrix(actual)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+        if robust:
+
+            memberships, _ = mc.metastable_decomposition(s, True)
+
+            actual = _np.dot(mc.p, memberships)
+            expected = _np.dot(memberships, actual)
+
+            _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
+
+            actual = mc_aggregated.pi[0]
+            expected = _np.dot(mc.pi[0], memberships)
+
+            _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
+
+            actual = _np.sort(_npl.eigvals(actual))
+            expected = _np.sort(_npl.eigvals(mc.p))[-s:]
+
+            _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
+
+
+def test_metastable_aggregation_non_stochastic_projection():
+
+    p = [
+        [0.95, 0.05, 0.00, 0.00, 0.00, 0.00],
+        [0.05, 0.90, 0.05, 0.00, 0.00, 0.00],
+        [0.00, 0.05, 0.90, 0.05, 0.00, 0.00],
+        [0.00, 0.00, 0.05, 0.90, 0.05, 0.00],
+        [0.00, 0.00, 0.00, 0.05, 0.90, 0.05],
+        [0.00, 0.00, 0.00, 0.00, 0.05, 0.95]
+    ]
+
+    mc = _MarkovChain(p)
+
+    memberships, _ = mc.metastable_decomposition(3, True)
+    assert memberships.shape == (6, 3)
+
+    with _pt.raises(ValueError):
+        mc.metastable_aggregation(3, True)
+
+
+def test_metastable_aggregation_slow_dynamics():
+
+    p = [
+        [0.9, 0.1, 0.0],
+        [0.1, 0.8, 0.1],
+        [0.0, 0.1, 0.9]
+    ]
+
+    mc = _MarkovChain(p)
+    memberships, _ = mc.metastable_decomposition(2, True)
+    mc_aggregated = mc.metastable_aggregation(2, True)
+
+    actual = mc_aggregated.p
+    expected = _np.array([[0.95, 0.05], [0.05, 0.95]], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12)
+
+    actual = _np.dot(mc.p, memberships)
+    expected = _np.dot(memberships, mc_aggregated.p)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12)
+
+    actual = mc_aggregated.pi[0]
+    expected = _np.dot(mc.pi[0], memberships)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12)
+
+    actual = _np.sort(_npl.eigvals(mc_aggregated.p))
+    expected = _np.sort(_npl.eigvalsh(mc.p))[-2:]
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12)
 
 
 def test_metastable_aggregation_state_names():
@@ -573,5 +650,5 @@ def test_time_reversal_extreme_stationary_probabilities():
         actual = mc_reversed.time_reversal(method).p
         expected = mc.p
 
-        _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)

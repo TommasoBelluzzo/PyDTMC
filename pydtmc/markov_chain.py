@@ -2279,7 +2279,8 @@ class MarkovChain(_bc.Model):
         | **Notes:**
 
         - The aggregation is based on the membership matrix and the corresponding hard partition obtained through metastable decomposition.
-        - PCCA+ uses fuzzy memberships, whereas standard PCCA uses binary memberships.
+        - PCCA+ projects the transition matrix onto the fuzzy membership subspace to preserve the selected slow modes, whereas standard PCCA uses binary memberships.
+        - If the PCCA+ projection does not define a valid stochastic matrix, an exception is raised.
         - Reduced states are named by joining the original state labels with commas, or by using sequential labels if the resulting names are not unique.
 
         :param s: the number of states of the reduced Markov chain.
@@ -2682,6 +2683,8 @@ class MarkovChain(_bc.Model):
 
         - The reactive flux represents the stationary probability flow along reactive trajectories from the first subset to the second.
         - If a partition is provided, the gross reactive flux is coarse-grained between its blocks, excluding internal fluxes.
+        - Each block of the partition must contain exclusively source, target or intermediate states.
+        - If the net reactive flux is requested, it is computed after any coarse-graining.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
         - The method can also be accessed through the alias **rf**.
 
@@ -2692,7 +2695,7 @@ class MarkovChain(_bc.Model):
         :param net: a boolean indicating whether to compute the net reactive flux.
         :param states1: the first subset of the state space.
         :param states2: the second subset of the state space.
-        :param partition: the partition of the state space.
+        :param partition: the partition of the state space used to coarse-grain the reactive flux.
         :raises ValidationError: if any input argument is not compliant.
         """
 
@@ -3052,6 +3055,7 @@ class MarkovChain(_bc.Model):
         - For states without self-transitions, the mean is equal to 1 and the variance is equal to 0.
         - For the mean, infinity is returned for absorbing states.
         - For the variance, *NaN* is returned for absorbing states.
+        - The method can also be accessed through the alias **st**.
 
         :param statistic:
          - **mean** to compute the mean;
@@ -3290,7 +3294,7 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The correlations are neither centered nor normalized.
+        - The correlations are neither centered nor normalized, and are produced in ascending order of time points.
         - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
         - The method returns a tuple containing the correlation values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
@@ -3299,7 +3303,7 @@ class MarkovChain(_bc.Model):
 
         :param states1: the first observed sequence of states.
         :param states2: the second observed sequence of states (*if omitted, the autocorrelation of the first sequence is computed*).
-        :param time_points: the time point or a list of time points at which the computation is performed.
+        :param time_points: a non-negative integer or a list of unique non-negative integers representing the time points at which the computation is performed.
         :raises ValidationError: if any input argument is not compliant.
         """
 
@@ -3337,7 +3341,7 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The ordering of states within the input sequence does not affect the computed expectations.
+        - The ordering of states within the input sequence does not affect the computed expectations, which are produced in ascending order of time points.
         - For repeated eigenvalues, only the sum of the corresponding spectral amplitudes is invariant under changes of eigenbasis.
         - The method returns a tuple containing the expected values and the spectral amplitudes, with the latter aligned with the chain's eigenvalues.
         - If the spectral amplitudes cannot be computed reliably, the second element of the tuple is :py:obj:`None`.
@@ -3345,7 +3349,7 @@ class MarkovChain(_bc.Model):
 
         :param states: the observed sequence of states.
         :param initial_distribution: the initial distribution of the states (*if omitted, the states are assumed to be uniformly distributed*).
-        :param time_points: the time point or a list of time points at which the computation is performed.
+        :param time_points: a non-negative integer or a list of unique non-negative integers representing the time points at which the computation is performed.
         :raises ValidationError: if any input argument is not compliant.
         """
 
@@ -4161,9 +4165,9 @@ class MarkovChain(_bc.Model):
         :param lag: the lag between paired observations.
         :param overlapping: a boolean indicating whether to count overlapping lagged observations.
         :param fitting_param:
-         - For **map**, a matrix of Dirichlet prior parameters (*if omitted, all entries are set to 1*).
+         - For **map**, a square matrix of Dirichlet prior parameters containing only integers greater than or equal to 1 (*if omitted, all entries are set to 1*).
          - For **mle**, a boolean indicating whether to apply additive smoothing (*if omitted, smoothing is disabled*).
-         - For **rmle**, a positive integer specifying the maximum number of iterations (*if omitted, 100000 iterations are used*).
+         - For **rmle**, an integer greater than or equal to 1000 specifying the maximum number of iterations (*if omitted, 100000 iterations are used*).
         :raises ValidationError: if any input argument is not compliant.
         :raises ValueError: if reversible maximum-likelihood estimation fails to converge or cannot be computed.
         """
@@ -4522,7 +4526,7 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def metropolis_hastings(size: int, target_pi: _ct.tvec, proposal: _ct.oarray = None, states: _ct.olist_str = None) -> _ct.tmc:
+    def metropolis_hastings(size: int, target_pi: _ct.tvec, proposal: _ct.omat = None, states: _ct.olist_str = None) -> _ct.tmc:
 
         r"""
         | The method generates a Markov chain with a prescribed stationary distribution using the Metropolis-Hastings algorithm:

@@ -13,7 +13,7 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -41,10 +41,10 @@ def test_fit_function(f, possible_states, quadrature_type, quadrature_interval, 
         mc = _MarkovChain.fit_function(quadrature_type, possible_states, f, quadrature_interval)
 
         actual = mc.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_fit_sequence(possible_states, states, fitting_type, lag, overlapping, fitting_param, value):
@@ -59,7 +59,7 @@ def test_fit_sequence(possible_states, states, fitting_type, lag, overlapping, f
         mc = _MarkovChain.fit_sequence(fitting_type, possible_states, states, lag, overlapping, fitting_param)
 
         actual = mc.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)

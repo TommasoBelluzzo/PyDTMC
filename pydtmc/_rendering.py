@@ -899,7 +899,7 @@ def _get_boundaries(d: _ct.tarray) -> _ct.tpair_array:
     return bottom, top
 
 
-def _get_colormap(color_type) -> _mplcr.LinearSegmentedColormap:
+def _get_colormap(color_type: str) -> _ct.tcmap:
 
     if color_type == 'phase':
         colors, count = [_COLOR_GRAY, _DEFAULT_COLOR_POSITIVE, _COLOR_BLACK, _DEFAULT_COLOR_NEGATIVE, _COLOR_GRAY], 257
@@ -908,7 +908,9 @@ def _get_colormap(color_type) -> _mplcr.LinearSegmentedColormap:
     else:
         colors, count = [_COLOR_WHITE, _DEFAULT_COLOR_DATA], 2 if color_type == 'binary' else 20
 
-    return _mplcr.LinearSegmentedColormap.from_list('ColorMap', colors, count)
+    cmap = _mplcr.LinearSegmentedColormap.from_list('ColorMap', colors, count)
+
+    return cmap
 
 
 def _get_colors(count: int) -> _ct.tlist_str:

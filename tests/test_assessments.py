@@ -176,7 +176,7 @@ def test_assess_multistep_consistency_invariants():
 
     for lag, (rejection, p_value, statistics) in result.items():
 
-        mc = _MarkovChain(_np.linalg.matrix_power(p, lag), possible_states)
+        mc = _MarkovChain(_npl.matrix_power(p, lag), possible_states)
         _, _, compatibility = _assess_theoretical_compatibility(mc, states[::lag])
 
         assert _np.isclose(statistics['statistic'], compatibility['statistic'])

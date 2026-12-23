@@ -187,13 +187,21 @@ def aliased(aliased_class):
     A function decorator used for enabling aliases.
     """
 
-    def wrapper(func):
+    def wrapper_method(func):
 
         @_ft.wraps(func)
         def inner(self, *args, **kwargs):
             return func(self, *args, **kwargs)
 
         return inner
+
+    def wrapper_property(prop):
+
+        @_ft.wraps(prop.fget)
+        def inner(self):
+            return prop.__get__(self, type(self))  # pylint: disable=unnecessary-dunder-call
+
+        return property(inner, doc=prop.__doc__)
 
     member_names = []
     aliases = {}
@@ -228,10 +236,9 @@ def aliased(aliased_class):
         for member, member_aliases in aliases.items():
 
             if isinstance(member, property):
-                member_wrapped = property(lambda self, m=member: m.__get__(self, type(self)), doc=member.__doc__)  # pylint: disable=unnecessary-dunder-call
+                member_wrapped = wrapper_property(member)
             else:
-                member_wrapped = wrapper(member)
-                member_wrapped.__doc__ = member.__doc__
+                member_wrapped = wrapper_method(member)
 
             for member_alias in member_aliases:
                 setattr(aliased_class, member_alias, member_wrapped)
@@ -251,6 +258,11 @@ def cached_method(func):
         bound.apply_defaults()
 
         arguments = tuple(value for name, value in bound.arguments.items() if name != 'self')
+
+        if any(type(value) not in (bool, bytes, float, int, str, type(None)) for value in arguments):
+            return _cp.deepcopy(func(self, *args, **kwargs))
+
+        arguments = tuple((type(value), value) for value in arguments)
 
         cache = self.__dict__
 

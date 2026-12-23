@@ -12,6 +12,12 @@ import numpy.testing as _npt
 
 # Internal
 
+# noinspection PyProtectedMember
+from pydtmc._decorators import (
+    aliased as _aliased,
+    object_mark as _object_mark
+)
+
 from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
@@ -154,6 +160,26 @@ def test_aliased_methods_mc(p, params):
 
     if orphaned_methods:
         raise KeyError(f'Orphaned parameters for methods: {", ".join(sorted(orphaned_methods))}.')
+
+
+def test_aliased_properties_annotations():
+
+    @_aliased
+    class Sample:
+
+        @property
+        @_object_mark(aliases=['v'])
+        def value(self) -> int:
+            return 1
+
+    sample = Sample()
+
+    original = Sample.value
+    alias = getattr(Sample, 'v')
+
+    assert alias.fget.__annotations__ == original.fget.__annotations__
+    assert alias.fget.__wrapped__ is original.fget
+    assert getattr(sample, 'v') == sample.value
 
 
 def test_aliased_properties_hmm(p, e):

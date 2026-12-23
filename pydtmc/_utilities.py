@@ -66,7 +66,7 @@ from .exceptions import (
 # FUNCTIONS #
 #############
 
-def build_hmm_graph(p, e, states, symbols):
+def build_hmm_graph(p: _ct.tarray, e: _ct.tarray, states: _ct.tlist_str, symbols: _ct.tlist_str) -> _ct.tgraph:
 
     graph = _nx.DiGraph()
     graph.add_nodes_from(states, layer=1)

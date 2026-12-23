@@ -132,7 +132,7 @@ def hmm_predict(prediction_type: str, p: _ct.tarray, e: _ct.tarray, initial_dist
     return prediction
 
 
-def hmm_predict_trajectory(hmm: _ct.thmm, steps, initial_state):
+def hmm_predict_trajectory(hmm: _ct.thmm, steps: int, initial_state: int) -> _ct.olist_int:
 
     p, e = hmm.p, hmm.e
 

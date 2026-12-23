@@ -416,7 +416,7 @@ def _state_exit_probabilities(p: _ct.tarray) -> _ct.tarray:
     return sep
 
 
-def _synchronization_entropies_iterator(p: _ct.tarray, e: _ct.tarray, pi: _ct.tarray):
+def _synchronization_entropies_iterator(p: _ct.tarray, e: _ct.tarray, pi: _ct.tarray) -> _ct.titer:
 
     sequences = [pi.copy()]
 
@@ -1197,7 +1197,7 @@ def hmm_entropy(hmm: _ct.thmm, target: str, conditional: bool) -> _ct.tarray:
     return h
 
 
-def hmm_entropy_rate(hmm: _ct.thmm, steps: int, samples: int, rng) -> _ct.obndvals:
+def hmm_entropy_rate(hmm: _ct.thmm, steps: int, samples: int, rng: _ct.trand) -> _ct.obndvals:
 
     n, k = hmm.size
     p, e = hmm.p, hmm.e
@@ -1285,7 +1285,7 @@ def hmm_entropy_rate(hmm: _ct.thmm, steps: int, samples: int, rng) -> _ct.obndva
     return h
 
 
-def hmm_entropy_rate_normalized(hmm: _ct.thmm, steps: int, samples: int, rng) -> _ct.obndvals:
+def hmm_entropy_rate_normalized(hmm: _ct.thmm, steps: int, samples: int, rng: _ct.trand) -> _ct.obndvals:
 
     h = hmm_entropy_rate(hmm, steps, samples, rng)
 
@@ -1473,7 +1473,10 @@ def hmm_synchronization_information(hmm: _ct.thmm, extended: bool) -> _ct.tarray
 def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_param: _ct.tany) -> _ct.tarray:
 
     p, size, pi = mc.p, mc.size, mc.pi[0]
+
     g = _build_observable_matrix(p, observable, observable_param)
+    offset = _np.dot(pi, _np.sum(p * g, axis=1))
+    g = g - offset
 
     matrices = [p]
 
@@ -1518,6 +1521,8 @@ def mc_cumulants(mc: _ct.tmc, order: int, observable: _ct.tobsv, observable_para
             cumulant -= _mt.comb(n - 1, k - 1) * cumulants[k - 1] * evalues[n - k]
 
         cumulants[n - 1] = cumulant
+
+    cumulants[0] += offset
 
     return cumulants
 

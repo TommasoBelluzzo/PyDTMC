@@ -6,6 +6,7 @@ __all__ = [
     # Base Types
     'tany',
     'obool', 'ofloat', 'oint', 'ostr',
+    'tcmap', 'ocmap',
     'tdtype', 'odtype',
     'texc', 'oexc',
     'tgraph', 'ograph',
@@ -62,6 +63,7 @@ __all__ = [
     'tbndvals', 'obndvals',
     'tcache', 'ocache',
     'tfile', 'ofile',
+    'tidx', 'oidx',
     'tival', 'oival',
     'tlim_float', 'olim_float',
     'tlim_int', 'olim_int',
@@ -130,6 +132,7 @@ import typing as _tp
 
 # Libraries
 
+import matplotlib.colors as _mplcr
 import matplotlib.pyplot as _mplp
 import networkx as _nx
 import numpy as _np
@@ -155,6 +158,9 @@ obool = _tp.Optional[bool]
 ofloat = _tp.Optional[float]
 oint = _tp.Optional[int]
 ostr = _tp.Optional[str]
+
+tcmap = _mplcr.LinearSegmentedColormap
+ocmap = _tp.Optional[tcmap]
 
 tdtype = _npt.DTypeLike
 odtype = _tp.Optional[tdtype]
@@ -307,6 +313,9 @@ ocache = _tp.Optional[tcache]
 
 tfile = _tp.Tuple[_pl.Path, str]
 ofile = _tp.Optional[tfile]
+
+tidx = _tp.Union[tarray, tlist_int]
+oidx = _tp.Optional[tidx]
 
 tival = _tp.Tuple[tnum, tnum]
 oival = _tp.Optional[tival]

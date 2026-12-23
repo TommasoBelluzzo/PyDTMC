@@ -146,7 +146,7 @@ def plot_correlation_fingerprint(model: _ct.tmc, time_points: _ct.tlist_int, sta
     - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
 
     :param model: the Markov chain.
-    :param time_points: a list of time points at which the computation is performed.
+    :param time_points: a list of at least two unique non-negative integers representing the time points at which the computation is performed.
     :param states1: the first observed sequence of states.
     :param states2: the second observed sequence of states (*if omitted, the autocorrelation of the first sequence is computed*).
     :param dpi: the resolution of the plot expressed in dots per inch.
@@ -457,7 +457,7 @@ def plot_relaxation_fingerprint(model: _ct.tmc, time_points: _ct.tlist_int, stat
     - If `Matplotlib <https://matplotlib.org/>`_ is in `interactive mode <https://matplotlib.org/stable/users/interactive.html>`_, the plot is immediately displayed.
 
     :param model: the Markov chain.
-    :param time_points: a list of time points at which the computation is performed.
+    :param time_points: a list of at least two unique non-negative integers representing the time points at which the computation is performed.
     :param states: the observed sequence of states.
     :param initial_distribution: the initial distribution of the states (*if omitted, the states are assumed to be uniformly distributed*).
     :param dpi: the resolution of the plot expressed in dots per inch.

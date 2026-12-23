@@ -954,11 +954,34 @@ def mc_metastable_aggregation(p: _ct.tarray, states: _ct.tlist_str, is_irreducib
 
     memberships, partition = _n.metastable_decomposition(p, pi, s, robust)
 
-    weights = _np.transpose(pi[:, _np.newaxis] * memberships)
-    weights = _n.normalize_matrix(weights)
+    if robust:
 
-    p = _np.dot(_np.dot(weights, p), memberships)
-    p = _n.normalize_matrix(p)
+        # The Gram matrix of the fuzzy memberships is not diagonal.
+        # Solve the equivalent weighted least-squares problem without forming its inverse.
+        root = _np.sqrt(pi)[:, _np.newaxis]
+        projected = _np.dot(p, memberships)
+
+        p, _, rank, _ = _npl.lstsq(root * memberships, root * projected, rcond=1e-12)
+
+        if rank != s:  # pragma: no cover
+            raise ValueError('The metastable membership matrix is rank deficient.')
+
+        if (not _np.all(_np.isfinite(p))) or (_np.min(p) < -_c.FTOL) or (not _np.allclose(_np.sum(p, axis=1), 1.0, atol=0.0, rtol=_c.ETOL)):
+            raise ValueError('The PCCA+ projected transition matrix is not stochastic.')
+
+        p = _np.maximum(p, 0.0)
+        p = _n.normalize_matrix(p)
+
+        if not _np.allclose(_np.dot(memberships, p), projected, atol=_c.ETOL, rtol=_c.ETOL):  # pragma: no cover
+            raise ValueError('The PCCA+ projected transition matrix does not preserve the metastable subspace.')
+
+    else:
+
+        weights = _np.transpose(pi[:, _np.newaxis] * memberships)
+        weights = _n.normalize_matrix(weights)
+
+        p = _np.dot(_np.dot(weights, p), memberships)
+        p = _n.normalize_matrix(p)
 
     states_final = _create_aggregated_labels(states, partition)
 

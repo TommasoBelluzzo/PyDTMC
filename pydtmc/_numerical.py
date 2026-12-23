@@ -485,7 +485,7 @@ def mutual_information(joint: _ct.tarray) -> float:
 
 # LINEAR ALGEBRA
 
-def build_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int) -> _ct.tarray:
+def build_restricted_system(p: _ct.tarray, states: _ct.tidx) -> _ct.tarray:
 
     states = _np.asarray(states, dtype=int)
 
@@ -498,7 +498,7 @@ def build_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int) -
     return rs
 
 
-def factor_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.trfunc:
+def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities: _ct.oarray = None) -> _ct.trfunc:
 
     states = _np.asarray(states, dtype=int)
     count = states.size
@@ -715,12 +715,14 @@ def inverse_sqrt(m: _ct.tarray) -> _ct.tarray:
     return isqrt
 
 
-def logsumexp(values: _ct.tarray, axis: int | None = None) -> _ct.tarray:
+def logsumexp(values: _ct.tarray, axis: _ct.oint = None) -> _ct.tarray:
 
     if values.size <= 2500:
         lse = _np.logaddexp.reduce(values, axis=axis)
     else:
         lse = _spc.logsumexp(values, axis=axis)
+
+    lse = _np.asarray(lse, dtype=float)
 
     return lse
 
@@ -757,7 +759,7 @@ def normalize_matrix(m: _ct.tarray, zero_policy: str = 'raise') -> _ct.tarray:
     return m
 
 
-def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.tarray:
+def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, states: _ct.tidx, exit_probabilities: _ct.oarray = None) -> _ct.tarray:
 
     solve = factor_restricted_system(p, states, exit_probabilities)
 

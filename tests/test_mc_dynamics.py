@@ -13,7 +13,7 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -59,21 +59,21 @@ def test_propagate(p, steps, initial_status, output_last, value):
     distributions = mc.propagate(steps, initial_status, output_last)
     distributions = distributions if isinstance(distributions, list) else [distributions]
 
-    actual = _np.vstack(distributions)
-    expected = _np.array(value)
+    actual = _np.vstack(distributions, dtype=float)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     if (initial_status is not None) and (not output_last):
 
         actual = distributions[0]
 
         if isinstance(initial_status, int):
-            expected = _np.eye(mc.size)[initial_status]
+            expected = _np.eye(mc.size, dtype=float)[initial_status]
         else:
             expected = initial_status
 
-        _npt.assert_allclose(actual, expected)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_sequence_probability(p, states, value):

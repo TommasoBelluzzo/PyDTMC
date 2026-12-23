@@ -30,6 +30,10 @@ from pydtmc._decorators import (
     object_mark as _object_mark
 )
 
+from pydtmc.exceptions import (
+    ValidationError as _ValidationError
+)
+
 from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
@@ -91,6 +95,27 @@ def _assert_cached_model_copy(copy_model):
         _npt.assert_allclose(method_cached_copy.pi, expected_pi, rtol=1e-5, atol=1e-8)
         _npt.assert_allclose(copied_method(cached_argument), expected_cached)
         _npt.assert_allclose(copied_method(uncached_argument), model_method(uncached_argument))
+
+
+def test_cached_method_argument_types():
+
+    class Sample:
+
+        def __init__(self):
+            self.calls = 0
+
+        @_cached_method
+        def value(self, argument):
+            self.calls += 1
+            return type(argument).__name__
+
+    sample = Sample()
+
+    for _ in range(2):
+        for item in (True, 1, 1.0, False, 0, 0.0):
+            assert sample.value(item) == type(item).__name__
+
+    assert sample.calls == 6
 
 
 def test_cached_method_arguments():
@@ -242,6 +267,94 @@ def test_cached_method_mutability():
     _npt.assert_array_equal(sample.value('mean')[0], [1.0, 2.0, 3.0])
 
     assert sample.calls == 1
+
+
+def test_cached_method_uncacheable_arguments():
+
+    class Sample:
+
+        def __init__(self):
+            self.calls = 0
+
+        @_cached_method
+        def value(self, argument):
+            self.calls += 1
+            return argument
+
+    sample = Sample()
+    item = [1]
+
+    actual = sample.value(item)
+
+    assert actual == item
+    assert actual is not item
+
+    item.append(2)
+
+    assert sample.value(item) == [1, 2]
+    assert sample.calls == 2
+
+
+def test_cached_method_validation_hashable():
+
+    p = [[0.7, 0.3], [0.2, 0.8]]
+    e = [[1.0, 0.0], [0.0, 1.0]]
+
+    mc = _MarkovChain(p)
+    hmm = _HiddenMarkovModel(p, e)
+
+    cases = [
+        (mc.fundamental_cycle_profile, getattr(mc, 'fcp'), 'output_indices', {}),
+        (hmm.entropy, getattr(hmm, 'h'), 'conditional', {'target': 'states'}),
+        (hmm.synchronization_information, getattr(hmm, 'si'), 'extended', {})
+    ]
+
+    for method, alias, parameter, arguments in cases:
+
+        for valid in (False, True):
+
+            invalid_values = (int(valid), float(valid), complex(valid), _np.int64(valid), _np.bool_(valid))
+
+            for invalid in invalid_values:
+                with _pt.raises(_ValidationError, match='boolean value'):
+                    method(**arguments, **{parameter: invalid})
+
+            method(**arguments, **{parameter: valid})
+
+            for invalid in invalid_values:
+                with _pt.raises(_ValidationError, match='boolean value'):
+                    alias(**arguments, **{parameter: invalid})
+
+
+def test_cached_method_validation_unhashable():
+
+    p = [[0.7, 0.3], [0.2, 0.8]]
+    e = [[1.0, 0.0], [0.0, 1.0]]
+
+    mc = _MarkovChain(p)
+    hmm = _HiddenMarkovModel(p, e)
+
+    cases = [
+        (mc.absorption_times, getattr(mc, 'at'), (), 'mean'),
+        (mc.fundamental_cycle_profile, getattr(mc, 'fcp'), (), False),
+        (mc.recurrence_times, getattr(mc, 'rt'), (), 'mean'),
+        (mc.sojourn_times, getattr(mc, 'st'), (), 'mean'),
+        (hmm.entropy, getattr(hmm, 'h'), (), 'states'),
+        (hmm.entropy, getattr(hmm, 'h'), ('states',), False),
+        (hmm.synchronization_information, getattr(hmm, 'si'), (), False)
+    ]
+
+    for method, alias, arguments, valid in cases:
+
+        for invalid in ([], {}, set(), _np.array([valid])):
+            with _pt.raises(_ValidationError):
+                method(*arguments, invalid)
+
+        method(*arguments, valid)
+
+        for invalid in ([], {}, set(), _np.array([valid])):
+            with _pt.raises(_ValidationError):
+                alias(*arguments, invalid)
 
 
 def test_cached_property_concurrence_single():

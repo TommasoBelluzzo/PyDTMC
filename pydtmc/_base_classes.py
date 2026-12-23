@@ -62,11 +62,11 @@ class Model(_abc.ABC):  # pragma: no cover
         pass
 
     @_abc.abstractmethod
-    def to_file(self, file_path):
+    def to_file(self, file_path) -> None:
         pass
 
     @_abc.abstractmethod
-    def to_graph(self):
+    def to_graph(self) -> _ct.tgraph:
         pass
 
     @staticmethod

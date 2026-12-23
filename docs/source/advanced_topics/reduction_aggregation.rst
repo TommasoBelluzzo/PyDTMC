@@ -163,4 +163,5 @@ Metastable Aggregation
 
 | The rows of the membership matrix correspond to the original states and the columns to the metastable sets.
 | The hard partition assigns each state to the set with the largest membership value.
-| The aggregation uses the membership matrix to construct a reduced transition matrix describing transitions between metastable sets.
+| Standard PCCA aggregates transitions between hard partition blocks. PCCA+ uses a stationary-distribution-weighted projection onto the fuzzy membership subspace, preserving the selected slow eigenmodes.
+| If the projected transition matrix is not stochastic, PCCA+ aggregation raises an exception instead of distorting the slow dynamics.

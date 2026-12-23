@@ -347,7 +347,7 @@ def read_xml(mc: bool, file_path: _ct.tpath) -> _ct.tmdl_dict:
     return d
 
 
-def write_csv(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
+def write_csv(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath) -> None:
 
     def _write_csv_hmm(wch_d):
 
@@ -400,7 +400,7 @@ def write_csv(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
             writer.writerow(row)
 
 
-def write_json(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
+def write_json(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath) -> None:
 
     valid_params_keys = tuple((_VALID_PARAMS_MC if mc else _VALID_PARAMS_HMM).keys())
 
@@ -421,7 +421,7 @@ def write_json(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
         _json.dump(data, file)
 
 
-def write_txt(d: _ct.tmdl_dict, file_path: _ct.tpath):
+def write_txt(d: _ct.tmdl_dict, file_path: _ct.tpath) -> None:
 
     with open(file_path, mode='w', encoding='utf-8') as file:
 
@@ -442,7 +442,7 @@ def write_txt(d: _ct.tmdl_dict, file_path: _ct.tpath):
 
 
 # noinspection PyTypeChecker
-def write_xml(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath):
+def write_xml(mc: bool, d: _ct.tmdl_dict, file_path: _ct.tpath) -> None:
 
     valid_params_keys = tuple((_VALID_PARAMS_MC if mc else _VALID_PARAMS_HMM).keys())
     root_tag = 'MarkovChain' if mc else 'HiddenMarkovModel'
