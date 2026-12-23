@@ -23,10 +23,8 @@ from pydtmc.markov_chain import (
 
 def test_absorbing_state_positive_escape():
 
-    mc = _MarkovChain([
-        [1.0, 1e-16],
-        [0.0, 1.0]
-    ], ['A', 'B'])
+    p = [[1.0, 1e-16], [0.0, 1.0]]
+    mc = _MarkovChain(p, ['A', 'B'])
 
     assert mc.absorbing_states == ['B']
     assert mc.is_absorbing_state('A') is False
@@ -35,10 +33,9 @@ def test_absorbing_state_positive_escape():
 
 def test_absorbing_state_rounding():
 
-    mc = _MarkovChain([
-        [0.99999999999999, 0.00000000000000],
-        [0.25000000000000, 0.75000000000000]
-    ], ['A', 'B'])
+
+    p = [[0.99999999999999, 0.00000000000000], [0.25000000000000, 0.75000000000000]]
+    mc = _MarkovChain(p, ['A', 'B'])
 
     assert mc.absorbing_states == ['A']
     assert mc.is_absorbing_state('A') is True
@@ -58,7 +55,7 @@ def test_classes_communicating(p, communicating_classes):
 
         _npt.assert_array_equal(mc.communication_matrix, _np.transpose(mc.communication_matrix))
 
-    if _np.array_equal(mc.p, _np.eye(mc.size)):
+    if _np.array_equal(mc.p, _np.eye(mc.size, dtype=float)):
 
         actual = [state for states in mc.communicating_classes for state in states]
         expected = mc.states
@@ -105,7 +102,7 @@ def test_classes_cyclic(p, cyclic_classes):
 
     assert actual == expected
 
-    if _np.array_equal(mc.p, _np.eye(mc.size)):
+    if _np.array_equal(mc.p, _np.eye(mc.size, dtype=float)):
 
         actual = mc.recurrent_states
         expected = mc.states

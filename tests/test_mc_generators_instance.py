@@ -37,10 +37,10 @@ def test_bounded(p, boundary_condition, value):
     mc_bounded = mc.to_bounded_chain(boundary_condition)
 
     actual = mc_bounded.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_canonical(p, canonical_form):
@@ -53,10 +53,10 @@ def test_canonical(p, canonical_form):
     if mc.is_canonical:
         expected = mc.p
     else:
-        expected = _np.array(canonical_form)
+        expected = _np.array(canonical_form, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_censor(p, states, value):
@@ -73,28 +73,26 @@ def test_censor(p, states, value):
         mc_censored = mc.censor(states)
 
         actual = mc_censored.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_censor_nearly_closed_subset():
-
-    x = 1e-20
 
     mc = _MarkovChain([
         [0.0, 0.0, 1.0, 0.0],
         [0.0, 1.0, 0.0, 0.0],
         [0.0, 0.0, 0.0, 1.0],
-        [x, 0.0, 1.0, 0.0]
+        [1e-20, 0.0, 1.0, 0.0]
     ])
 
     actual = mc.censor([0, 1]).p
-    expected = _np.eye(2)
+    expected = _np.eye(2, dtype=float)
 
-    _npt.assert_array_equal(actual, expected)
     _assert_stochastic_matrix(actual)
+    _npt.assert_array_equal(actual, expected)
 
 
 def test_censor_small_exit_probability():
@@ -109,10 +107,10 @@ def test_censor_small_exit_probability():
     ])
 
     actual = mc.censor([0, 1]).p
-    expected = _np.eye(2)
+    expected = _np.eye(2, dtype=float)
 
-    _npt.assert_array_equal(actual, expected)
     _assert_stochastic_matrix(actual)
+    _npt.assert_array_equal(actual, expected)
 
 
 def test_closest_reversible(p, distribution, weighted, value):
@@ -120,18 +118,21 @@ def test_closest_reversible(p, distribution, weighted, value):
     mc = _MarkovChain(p)
     mc_closest_reversible = mc.closest_reversible(distribution, weighted)
 
-    actual = mc_closest_reversible.p
-    expected = _np.array(value)
-
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
-    _assert_stochastic_matrix(actual)
-
     assert mc_closest_reversible.is_reversible
 
-    distribution = _np.full(mc.size, 1.0 / mc.size, dtype=float) if distribution is None else _np.array(distribution)
+    actual = mc_closest_reversible.p
+    expected = _np.array(value, dtype=float)
+
+    _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    distribution = _np.full(mc.size, 1.0 / mc.size, dtype=float) if distribution is None else _np.array(distribution, dtype=float)
     flow = distribution[:, _np.newaxis] * mc_closest_reversible.p
 
-    _npt.assert_allclose(flow, _np.transpose(flow), rtol=0.0, atol=_FTOL)
+    actual = flow
+    expected = _np.transpose(flow)
+
+    _npt.assert_allclose(actual, expected, rtol=0.0, atol=_FTOL)
 
 
 def test_compose_with(p, p_other, value):
@@ -146,26 +147,33 @@ def test_compose_with(p, p_other, value):
     mc = mc_current.compose_with(mc_other)
 
     actual = mc.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_compose_with_probability_drift():
 
     mc = _MarkovChain([[1.0, 1e-14], [0.0, 1.0]])
+    original_p = mc.p
 
-    original = mc.p
-    actual = mc.compose_with([mc] * 9).p
+    mc_composed = mc.compose_with([mc] * 9)
+    composed_p = mc_composed.p
 
-    _assert_stochastic_matrix(actual)
+    _assert_stochastic_matrix(composed_p)
 
-    assert actual[0, 1] > 0.0
-    assert actual[1, 0] == 0.0
+    actual = composed_p[1, 0]
+    expected = 0.0
 
-    _npt.assert_allclose(actual[0, 1], 1e-13, rtol=1e-12, atol=0.0)
-    _npt.assert_array_equal(mc.p, original)
+    assert _np.isclose(actual, expected, rtol=1e-12, atol=0.0)
+
+    actual = composed_p[0, 1]
+    expected = 1e-13
+
+    assert _np.isclose(actual, expected, rtol=1e-12, atol=0.0)
+
+    _npt.assert_array_equal(mc.p, original_p)
 
 
 def test_lazy(p, inertial_weights, value):
@@ -174,10 +182,10 @@ def test_lazy(p, inertial_weights, value):
     mc_lazy = mc.to_lazy_chain(inertial_weights)
 
     actual = mc_lazy.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_lump(p, partition, value):
@@ -198,10 +206,10 @@ def test_lump(p, partition, value):
         mc_lump = mc.lump(partition)
 
         actual = mc_lump.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_lump_state_names():
@@ -218,16 +226,18 @@ def test_lump_state_names():
         size = len(states)
         size_f = float(size)
 
-        p = _np.full((size, size), 1.0 / size)
+        partition_length = len(partition)
+
+        p = _np.full((size, size), 1.0 / size_f, dtype=float)
 
         mc = _MarkovChain(p, states)
         mc_lump = mc.lump(partition)
 
         assert mc_lump.states == expected
-        assert mc_lump.to_graph().number_of_nodes() == len(partition)
+        assert mc_lump.to_graph().number_of_nodes() == partition_length
 
         actual = mc_lump.p
-        expected = _np.tile([len(block) / size_f for block in partition], (len(partition), 1))
+        expected = _np.tile([len(block) / size_f for block in partition], (partition_length, 1))
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -239,10 +249,10 @@ def test_merge_with(p, p_other, gamma, value):
     mc = mc_current.merge_with(mc_other, gamma)
 
     actual = mc.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_metastable_aggregation(p, s, robust, value):
@@ -259,10 +269,10 @@ def test_metastable_aggregation(p, s, robust, value):
         mc_aggregated = mc.metastable_aggregation(s, robust)
 
         actual = mc_aggregated.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_metastable_aggregation_state_names():
@@ -282,7 +292,7 @@ def test_metastable_aggregation_state_names():
 
         mc = _MarkovChain(p, states)
 
-        for robust in (False, True):
+        for robust in [False, True]:
 
             mc_aggregated = mc.metastable_aggregation(2, robust)
 
@@ -290,7 +300,7 @@ def test_metastable_aggregation_state_names():
             assert mc_aggregated.to_graph().number_of_nodes() == 2
 
             actual = mc_aggregated.p
-            expected = [[0.95, 0.05], [0.10, 0.90]]
+            expected = _np.array([[0.95, 0.05], [0.10, 0.90]], dtype=float)
 
             _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -301,10 +311,10 @@ def test_nth_order(p, order, value):
     mc_lazy = mc.to_nth_order(order)
 
     actual = mc_lazy.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_nth_order_large_exponent():
@@ -313,10 +323,10 @@ def test_nth_order_large_exponent():
     mc_nth = mc.to_nth_order(2**60)
 
     actual = mc_nth.p
-    expected = _np.array([[0.0, 1.0], [0.0, 1.0]])
+    expected = _np.array([[0.0, 1.0], [0.0, 1.0]], dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_nth_order_periodicity():
@@ -327,8 +337,8 @@ def test_nth_order_periodicity():
     actual = mc_nth.p
     expected = mc.p
 
-    _npt.assert_array_equal(actual, expected)
     _assert_stochastic_matrix(actual)
+    _npt.assert_array_equal(actual, expected)
 
 
 def test_reversibilize(p, method, value):
@@ -345,10 +355,10 @@ def test_reversibilize(p, method, value):
         mc_reversibilized = mc.reversibilize(method)
 
         actual = mc_reversibilized.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         for pi in mc.pi:
 
@@ -366,6 +376,8 @@ def test_reversibilize_extreme_stationary_probabilities():
         [0.5, 1e-100, 0.5]
     ])
 
+    pi = mc.pi[0]
+
     for method in ['additive', 'multiplicative', 'multiplicative-reverse']:
 
         mc_reversibilized = mc.reversibilize(method)
@@ -373,8 +385,8 @@ def test_reversibilize_extreme_stationary_probabilities():
 
         _assert_stochastic_matrix(p)
 
-        actual = _np.dot(mc.pi[0], p)
-        expected = mc.pi[0]
+        actual = _np.dot(pi, p)
+        expected = pi
 
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
 
@@ -385,10 +397,10 @@ def test_reweight(p, weights, value):
     mc_reweighted = mc.reweight(weights)
 
     actual = mc_reweighted.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_sort(p, states, key, descending, value):
@@ -406,10 +418,10 @@ def test_sort(p, states, key, descending, value):
         mc_sorted = mc.sort(key, descending)
 
         actual = mc_sorted.p
-        expected = _np.array(value[0])
+        expected = _np.array(value[0], dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         assert mc_sorted.states == value[1]
 
@@ -428,10 +440,10 @@ def test_spectral_aggregation(p, method, s, value):
         mc_aggregated = mc.spectral_aggregation(s, method)
 
         actual = mc_aggregated.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_sub(p, states, value):
@@ -457,10 +469,10 @@ def test_sub(p, states, value):
         assert exception is False
 
         actual = mc_sub.p
-        expected = _np.array(value)
+        expected = _np.array(value, dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         if mc.is_ergodic:
 
@@ -476,10 +488,10 @@ def test_teleport(p, probability, distribution, value):
     mc_teleport = mc.teleport(probability, distribution)
 
     actual = mc_teleport.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     if (probability > 0.0) and ((distribution is None) or all(x > 0.0 for x in distribution)):
         assert mc_teleport.is_ergodic
@@ -491,10 +503,10 @@ def test_temper(p, temperature, value):
     mc_tempered = mc.temper(temperature)
 
     actual = mc_tempered.p
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_time_reversal(p, value):
@@ -511,18 +523,20 @@ def test_time_reversal(p, value):
         for method in ['log', 'standard']:
 
             mc_reversed = mc.time_reversal(method)
-            actual = mc_reversed.p
-            expected = _np.array(value)
 
-            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+            actual = mc_reversed.p
+            expected = _np.array(value, dtype=float)
+
             _assert_stochastic_matrix(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
             mc_rereversed = mc_reversed.time_reversal(method)
+
             actual = mc_rereversed.p
             expected = mc.p
 
-            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
             _assert_stochastic_matrix(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
             if mc.is_irreducible:
 
@@ -543,18 +557,18 @@ def test_time_reversal_extreme_stationary_probabilities():
         [0.5, 1e-100, 0.5]
     ])
 
-    for method in ('standard', 'log'):
+    for method in ['standard', 'log']:
 
         mc_reversed = mc.time_reversal(method)
 
         actual = mc_reversed.p
         expected = mc.p
 
-        _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
         _assert_stochastic_matrix(actual)
-
         assert actual[1, 2] > 0.0
         assert actual[2, 1] > 0.0
+
+        _npt.assert_allclose(actual, expected, rtol=1e-10, atol=0.0)
 
         actual = mc_reversed.time_reversal(method).p
         expected = mc.p

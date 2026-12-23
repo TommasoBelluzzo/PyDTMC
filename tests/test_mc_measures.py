@@ -674,6 +674,25 @@ def test_hitting_times_small_escape_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
+def test_passage_time_variances_nearly_deterministic():
+
+    for epsilon in [1e-12, 1e-18, 1e-100, 1e-200]:
+
+        mc = _MarkovChain([[epsilon, 1.0 - epsilon], [1.0, 0.0]])
+
+        expected = epsilon / (1.0 - epsilon)**2.0
+
+        _npt.assert_allclose(mc.hitting_times('variance', ['2']), [expected, 0.0], rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(mc.first_passage_times_between('variance', ['1'], ['2']), expected, rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(mc.commute_times_between('variance', ['1'], ['2']), expected, rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(mc.commute_times_to('variance', ['2']), [expected, 0.0], rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(mc.recurrence_times('variance'), [epsilon * (1.0 - epsilon), expected], rtol=1e-8, atol=0.0)
+
+        mc = _MarkovChain([[epsilon, 1.0 - epsilon], [0.0, 1.0]])
+
+        _npt.assert_allclose(mc.absorption_times('variance'), [expected], rtol=1e-8, atol=0.0)
+
+
 def test_hitting_and_absorption_nearly_closed_class():
 
     for epsilon in [0.05, 1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
@@ -1163,6 +1182,20 @@ def test_recurrence_times_small_escape_probability():
         expected = _np.full(2, 2.0 * ((1.0 - epsilon) / epsilon))
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_recurrence_times_variance_probability_weighted_overflow():
+
+    mc = _MarkovChain([[1.0, 1e-100], [1e-200, 1.0]])
+
+    _npt.assert_allclose(mc.recurrence_times('variance'), [2e300, 2.0], rtol=1e-8, atol=0.0)
+
+    actual = mc.hitting_times('variance', ['1'])
+
+    _npt.assert_array_equal(actual, [0.0, _np.inf])
+
+    assert _np.isposinf(mc.commute_times_between('variance', ['1'], ['2']))
+    _npt.assert_array_equal(mc.commute_times_to('variance', ['2']), [_np.inf, 0.0])
 
 
 def test_residuals(p, states, seed, value):

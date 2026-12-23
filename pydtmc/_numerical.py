@@ -470,12 +470,15 @@ def mutual_information(joint: _ct.tarray) -> float:
 
     marginal_rows = _np.sum(joint, axis=1)
     marginal_columns = _np.sum(joint, axis=0)
-    independent = _np.outer(marginal_rows, marginal_columns)
 
-    positive = joint > 0.0
-    values = joint[positive] * (_np.log(joint[positive]) - _np.log(independent[positive]))
+    rows, columns = _np.nonzero(joint > 0.0)
+    probabilities = joint[rows, columns]
 
-    mi = float(_np.sum(values))
+    log_rows = _np.log(marginal_rows, out=_np.zeros_like(marginal_rows, dtype=float), where=marginal_rows > 0.0)
+    log_columns = _np.log(marginal_columns, out=_np.zeros_like(marginal_columns, dtype=float), where=marginal_columns > 0.0)
+
+    mi_values = probabilities * (_np.log(probabilities) - log_rows[rows] - log_columns[columns])
+    mi = float(_np.sum(mi_values))
 
     return mi
 

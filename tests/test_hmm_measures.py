@@ -195,6 +195,23 @@ def test_mutual_information(p, e, process1, process2, steps, value):
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_mutual_information_small_marginals():
+
+    for epsilon in [1e-100, 2e-200, 1e-300]:
+
+        p = [[1.0, epsilon], [1.0, 0.0]]
+        e = [[1.0, 0.0], [0.0, 1.0]]
+        hmm = _HiddenMarkovModel(p, e)
+
+        pi = hmm.pi[0]
+        expected = -_np.sum(pi * _np.log(pi))
+
+        with _np.errstate(divide='raise', invalid='raise'):
+            actual = hmm.mutual_information('states', 'states', 0)
+
+        _npt.assert_allclose(actual, [expected], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_perplexity(p, e, symbols, initial_status, value):
 
     hmm = _HiddenMarkovModel(p, e)
@@ -230,10 +247,12 @@ def test_residuals(p, e, symbols, initial_status, seed, value):
 
     else:
 
-        actual = hmm.residuals(symbols, initial_status, seed)
+        residuals = hmm.residuals(symbols, initial_status, seed)
+        assert residuals.shape == (len(symbols),)
+
+        actual = residuals
         expected = _np.array(value, dtype=float)
 
-        assert actual.shape == (len(symbols),)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 

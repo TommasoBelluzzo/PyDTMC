@@ -210,18 +210,83 @@ def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct
         yield path, flux
 
 
-def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
+def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray, mean: _ct.oarray = None, variance: _ct.oarray = None, scale: float = 1.0, solve: _ct.tany = None) -> _ct.tany:
 
-    b = _np.ones(states.size, dtype=float)
+    size = p.shape[0]
 
-    solve = _n.factor_restricted_system(p, states)
+    if mean is None:
+        mean = _np.zeros(size, dtype=float)
+        variance = _np.zeros(size, dtype=float)
 
-    mean = solve(b)
-    second_moment = solve((2.0 * mean) - b)
+    if states.size == 0:
+        return mean, variance, scale
 
-    variance = _n.clean_variance(second_moment - mean**2.0)
+    if solve is None:
+        solve = _n.factor_restricted_system(p, states)
 
-    return mean, variance
+    boundary = _np.ones(size, dtype=bool)
+    boundary[states] = False
+
+    r = p[_np.ix_(states, boundary)]
+
+    with _np.errstate(over='ignore', invalid='ignore'):
+        values = solve((1.0 / scale) + _np.dot(r, mean[boundary]))
+
+    if not _np.all(_np.isfinite(values)):
+
+        factor = 1e150
+
+        mean /= factor
+        variance = (variance / factor) / factor
+        scale *= factor
+        values = solve((1.0 / scale) + _np.dot(r, mean[boundary]))
+
+    mean[states] = values
+
+    factor = max(1.0, float(_np.max(mean)) / 1e150)
+
+    if factor > 1.0:
+        mean /= factor
+        variance = (variance / factor) / factor
+        scale *= factor
+
+    probabilities = p[states, :]
+    reference = _np.argmax(probabilities, axis=1)
+
+    differences = mean[_np.newaxis, :] - mean[reference, _np.newaxis]
+    differences[probabilities == 0.0] = 0.0
+    differences -= _np.sum(probabilities * differences, axis=1)[:, _np.newaxis]
+    differences *= _np.sqrt(probabilities)
+
+    b = _np.sum(differences**2.0, axis=1) + _np.dot(r, variance[boundary])
+    variance[states] = _n.clean_variance(solve(b))
+
+    return mean, variance, scale
+
+
+def _passage_times_mixture_variance(probabilities: _ct.tarray, mean: _ct.tarray, variance: _ct.tarray, scale: float) -> float:
+
+    positive = probabilities > 0.0
+    probabilities = probabilities[positive]
+    mean = mean[positive]
+    variance = variance[positive]
+
+    differences = mean - mean[_np.argmax(probabilities)]
+    differences -= _np.dot(probabilities, differences)
+    differences *= _np.sqrt(probabilities)
+
+    ptmv = _np.dot(probabilities, variance) + _np.dot(differences, differences)
+    ptmv = float(_rescale_passage_variance(ptmv, scale))
+
+    return ptmv
+
+
+def _rescale_passage_variance(variance: _ct.tany, scale: float) -> _ct.tany:
+
+    with _np.errstate(over='ignore'):
+        variance = (variance * scale) * scale
+
+    return variance
 
 
 def _stable_fundamental_matrix(mc: _ct.tmc) -> _ct.tarray:
@@ -455,14 +520,16 @@ def mc_absorption_times(mc: _ct.tmc, statistic: str) -> _ct.oarray:
     if (not mc.is_absorbing) or (len(mc.transient_states) == 0):
         return None
 
+    p = mc.p
     states_indices = {state: index for index, state in enumerate(mc.states)}
     transient_indices = _np.array([states_indices[state] for state in mc.transient_states], dtype=int)
 
     if statistic == 'mean':
-        mean = _n.solve_restricted_system(mc.p, _np.ones(transient_indices.size, dtype=float), transient_indices)
+        mean = _n.solve_restricted_system(p, _np.ones(transient_indices.size, dtype=float), transient_indices)
         return mean
 
-    _, variance = _hitting_times_statistics(mc.p, transient_indices)
+    _, ht_variance, scale = _hitting_times_statistics(p, transient_indices)
+    variance = _rescale_passage_variance(ht_variance[transient_indices], scale)
 
     return variance
 
@@ -540,36 +607,29 @@ def mc_commute_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tlist_int
     target = _np.array(targets, dtype=int)
     non_target = _np.setdiff1d(_np.arange(size, dtype=int), target)
 
-    mean = _np.zeros(size, dtype=float)
-    variance = _np.zeros(size, dtype=float)
+    if statistic == 'mean':
 
-    if non_origin.size > 0:
-        ht_mean, ht_variance = _hitting_times_statistics(p, non_origin)
-        mean[non_origin] = ht_mean
-        variance[non_origin] = ht_variance
+        mean = _np.zeros(size, dtype=float)
 
-    second_moment = variance + mean**2.0
+        if non_origin.size > 0:
+            mean[non_origin] = _n.solve_restricted_system(p, _np.ones(non_origin.size, dtype=float), non_origin)
+
+        if non_target.size > 0:
+            r = p[_np.ix_(non_target, target)]
+            mean[non_target] = _n.solve_restricted_system(p, _np.dot(r, mean[target]) + 1.0, non_target)
+
+        mean = float(_np.dot(mu, mean[origins]))
+
+        return mean
+
+    ht_mean, ht_variance, scale = _hitting_times_statistics(p, non_origin)
 
     if non_target.size > 0:
+        ht_mean, ht_variance, scale = _hitting_times_statistics(p, non_target, ht_mean, ht_variance, scale)
 
-        r = p[_np.ix_(non_target, target)]
-        solve = _n.factor_restricted_system(p, non_target)
+    variance = _passage_times_mixture_variance(mu, ht_mean[origins], ht_variance[origins], scale)
 
-        mean[non_target] = solve(_np.dot(r, mean[target]) + 1.0)
-
-        if statistic == 'variance':
-            second_moment[non_target] = solve((2.0 * mean[non_target]) + _np.dot(r, second_moment[target]) - 1.0)
-
-    mean_between = _np.dot(mu, mean[origins])
-
-    if statistic == 'mean':
-        mean_between = float(mean_between)
-        return mean_between
-
-    second_moment_between = _np.dot(mu, second_moment[origins])
-    variance_between = float(_n.clean_variance(second_moment_between - mean_between**2.0))
-
-    return variance_between
+    return variance
 
 
 def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> _ct.oarray:
@@ -591,29 +651,35 @@ def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> 
     target = _np.array(targets, dtype=int)
     non_target = _np.setdiff1d(_np.arange(size, dtype=int), target)
 
-    fptt_mean = mc_first_passage_times_to(mc, 'mean', None)
-    mean = fptt_mean.copy()
+    if statistic == 'mean':
 
-    fptt_variance = mc_first_passage_times_to(mc, 'variance', None)
-    second_moment = fptt_variance + fptt_mean**2.0
+        mean = mc_first_passage_times_to(mc, 'mean', None)
+
+        if non_target.size > 0:
+
+            r = p[_np.ix_(non_target, target)]
+            solve = _n.factor_restricted_system(p, non_target)
+
+            mean[non_target, :] = solve(1.0 + _np.dot(r, mean[target, :]))
+
+        mean = _np.diag(mean)
+
+        return mean
+
+    variance_to = _np.zeros(size, dtype=float)
 
     if non_target.size > 0:
 
-        r = p[_np.ix_(non_target, target)]
         solve = _n.factor_restricted_system(p, non_target)
 
-        mean[non_target, :] = solve(1.0 + _np.dot(r, mean[target, :]))
+        for origin in non_target:
 
-        if statistic == 'variance':
-            second_moment[non_target, :] = solve((2.0 * mean[non_target, :]) + _np.dot(r, second_moment[target, :]) - 1.0)
+            non_origin = _np.delete(_np.arange(size, dtype=int), origin)
 
-    mean_to = _np.diag(mean)
+            ht_mean, ht_variance, scale = _hitting_times_statistics(p, non_origin)
+            _, ht_variance, scale = _hitting_times_statistics(p, non_target, ht_mean, ht_variance, scale, solve)
 
-    if statistic == 'mean':
-        return mean_to
-
-    second_moment_to = _np.diag(second_moment)
-    variance_to = _n.clean_variance(second_moment_to - mean_to**2.0)
+            variance_to[origin] = _rescale_passage_variance(ht_variance[origin], scale)
 
     return variance_to
 
@@ -701,21 +767,11 @@ def mc_first_passage_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tli
     target = _np.array(targets, dtype=int)
     non_target = _np.setdiff1d(_np.arange(size, dtype=int), target)
 
-    mean = _np.zeros(size, dtype=float)
-    variance = _np.zeros(size, dtype=float)
+    if non_target.size == 0:
+        return 0.0
 
-    if non_target.size > 0:
-        ht_mean, ht_variance = _hitting_times_statistics(p, non_target)
-        mean[non_target] = ht_mean
-        variance[non_target] = ht_variance
-
-    mean_origins = mean[origins]
-    variance_origins = variance[origins]
-
-    mean_between = _np.dot(mu, mean_origins)
-
-    second_moment_between = _np.dot(mu, variance_origins + mean_origins**2.0)
-    variance = float(_n.clean_variance(second_moment_between - mean_between**2.0))
+    ht_mean, ht_variance, scale = _hitting_times_statistics(p, non_target)
+    variance = _passage_times_mixture_variance(mu, ht_mean[origins], ht_variance[origins], scale)
 
     return variance
 
@@ -828,8 +884,8 @@ def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int) -> _ct
     variance[non_finite] = _np.nan
 
     if finite.size > 0:
-        _, ht_variance = _hitting_times_statistics(p, finite)
-        variance[finite] = ht_variance
+        _, ht_variance, scale = _hitting_times_statistics(p, finite)
+        variance[finite] = _rescale_passage_variance(ht_variance[finite], scale)
 
     return variance
 
@@ -2109,18 +2165,8 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
                 variance[target] = 0.0
                 continue
 
-            probabilities = p[target, other]
-
-            b = _np.ones(len(other), dtype=float)
-            solve = _n.factor_restricted_system(p, other)
-
-            mean = solve(b)
-            second_moment = solve((2.0 * mean) - b)
-
-            mean_return = 1.0 + _np.dot(probabilities, mean)
-            second_moment_return = 1.0 + (2.0 * _np.dot(probabilities, mean)) + _np.dot(probabilities, second_moment)
-
-            variance[target] = _n.clean_variance(second_moment_return - mean_return**2.0)
+            ht_mean, ht_variance, scale = _hitting_times_statistics(p, _np.array(other, dtype=int))
+            variance[target] = _passage_times_mixture_variance(p[target, :], ht_mean, ht_variance, scale)
 
     return variance
 
