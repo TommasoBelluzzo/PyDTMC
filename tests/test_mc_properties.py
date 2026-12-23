@@ -17,10 +17,11 @@ import networkx as _nx
 import numpy as _np
 import numpy.linalg as _npl
 import numpy.testing as _npt
+import scipy.optimize as _spo
 
 # Internal
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -132,7 +133,7 @@ def test_spectral_gaps_multiple_slow_modes():
             _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0)
 
 
-def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergodic, is_reversible, is_stochastically_monotone, is_symmetric):
+def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergodic, is_irreducible, is_reversible, is_stochastically_monotone, is_symmetric):
 
     mc = _MarkovChain(p)
 
@@ -159,6 +160,11 @@ def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergo
     if mc.is_ergodic:
         assert mc.is_irreducible
         assert mc.is_aperiodic
+
+    actual = mc.is_irreducible
+    expected = is_irreducible
+
+    assert actual == expected
 
     actual = mc.is_reversible
     expected = is_reversible
@@ -288,6 +294,24 @@ def test_deviation_matrix_small_escape_probability():
         expected = _np.array([[1.0, -1.0], [-1.0, 1.0]], dtype=float) / (4.0 * epsilon)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_eigenvalue_moduli_defective():
+
+    p = [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5], [0.0, 0.0, 1.0]]
+    mc = _MarkovChain(p)
+
+    actual = mc.eigenvalues
+    expected = _np.array([0.5, 0.5, 1.0], dtype=complex)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = mc.eigenvalue_moduli
+    expected = _np.array([0.5, 0.5, 1.0], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    assert mc.slem is None
 
 
 def test_entropy_production_rate(p, entropy_production_rate):
@@ -808,9 +832,14 @@ def test_ordinary_spectral_gap_small_transition_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
-def test_periodicity(p, period):
+def test_periodicity(p, periods, period):
 
     mc = _MarkovChain(p)
+
+    actual = mc.periods
+    expected = periods
+
+    assert actual == expected
 
     actual = mc.period
     expected = period
@@ -970,6 +999,52 @@ def test_relaxation_rate_small_transition_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
+def test_slem_small_eigenvalue():
+
+    for epsilon in [2.0**-20, 2.0**-26, 2.0**-30]:
+
+        a = (1.0 + epsilon) / 2.0
+        b = (1.0 - epsilon) / 2.0
+        mc = _MarkovChain([[a, b], [b, a]])
+
+        assert mc.slem > 0.0
+
+        _npt.assert_allclose(mc.slem, epsilon, rtol=1e-6, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_spectrum(p, eigenvalues, eigenvalue_moduli, slem):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.eigenvalues
+    expected = _np.array([complex(*value) for value in eigenvalues], dtype=complex)
+
+    assert actual.shape == expected.shape
+    rows, columns = _spo.linear_sum_assignment(_np.abs(actual[:, _np.newaxis] - expected[_np.newaxis, :]))
+    _npt.assert_allclose(actual[rows], expected[columns], rtol=1e-5, atol=1e-8)
+
+    indices = _np.lexsort((_np.imag(actual), _np.real(actual), _np.abs(actual)))
+    _npt.assert_array_equal(indices, _np.arange(mc.size, dtype=int))
+
+    actual = mc.eigenvalue_moduli
+    expected = _np.array(eigenvalue_moduli, dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = mc.eigenvalue_moduli
+    expected = _np.abs(mc.eigenvalues)
+
+    _npt.assert_array_equal(actual, expected)
+
+    actual = mc.slem
+    expected = slem
+
+    if (actual is not None) and (expected is not None):
+        assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+    else:
+        assert actual == expected
+
+
 def test_spectral_gaps(p, absolute_spectral_gap, ordinary_spectral_gap):
 
     mc = _MarkovChain(p)
@@ -1001,7 +1076,7 @@ def test_spectral_gaps(p, absolute_spectral_gap, ordinary_spectral_gap):
         actual = _np.array(cb_actual, dtype=float)
         expected = _np.array(cb_expected, dtype=float)
 
-        assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         assert (sg_actual >= mc.absolute_spectral_gap) or _np.isclose(sg_actual, mc.absolute_spectral_gap, rtol=1e-5, atol=1e-8)
 
