@@ -454,12 +454,16 @@ def hmm_dishonest_casino(p_switch: float, p_return: float, p_six: float) -> _ct.
     return p, e, states, symbols
 
 
-def hmm_estimate(n: int, k: int, states: _ct.tlist_int, symbols: _ct.tlist_int) -> _ct.thmm_gen:
+def hmm_estimate(n: int, k: int, state_sequences: _ct.tlists_int, symbol_sequences: _ct.tlists_int) -> _ct.thmm_gen:
 
-    p = _n.count_transitions(states, n, 1, True, True)
+    p = _np.zeros((n, n), dtype=float)
+    e = _np.zeros((n, k), dtype=float)
+
+    for states, symbols in zip(state_sequences, symbol_sequences):
+        p += _n.count_transitions(states, n, 1, True, True)
+        e += _n.count_emissions(states, symbols, n, k)
+
     p = _n.normalize_matrix(p, 'uniform')
-
-    e = _n.count_emissions(states, symbols, n, k)
     e = _n.normalize_matrix(e, 'uniform')
 
     return p, e

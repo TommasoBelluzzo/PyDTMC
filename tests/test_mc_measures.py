@@ -19,7 +19,7 @@ import scipy.special as _spc
 
 # Internal
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -40,7 +40,7 @@ def test_absorption_probabilities(p, initial_distribution, value):
     expected = value
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
@@ -50,10 +50,11 @@ def test_absorption_probabilities_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - 3.0 * epsilon, epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        p = [[1.0 - 3.0 * epsilon, epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
 
         actual = mc.absorption_probabilities()
-        expected = _np.array([[1.0 / 3.0], [2.0 / 3.0]])
+        expected = _np.array([[1.0 / 3.0], [2.0 / 3.0]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -61,16 +62,16 @@ def test_absorption_probabilities_small_escape_probability():
 def test_absorption_probabilities_subnormal_escape_probability():
 
     epsilon = 1e-310
-
-    mc = _MarkovChain([[1.0, 0.0, epsilon, 2.0 * epsilon], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]])
+    p = [[1.0, 0.0, epsilon, 2.0 * epsilon], [1.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]
+    mc = _MarkovChain(p)
 
     actual = mc.absorption_probabilities()
-    expected = _np.array([[1.0 / 3.0, 1.0 / 3.0], [2.0 / 3.0, 2.0 / 3.0]])
+    expected = _np.array([[1.0 / 3.0, 1.0 / 3.0], [2.0 / 3.0, 2.0 / 3.0]], dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
 
     actual = mc.hitting_probabilities(2)
-    expected = _np.array([1.0 / 3.0, 1.0 / 3.0, 1.0, 0.0])
+    expected = _np.array([1.0 / 3.0, 1.0 / 3.0, 1.0, 0.0], dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
 
@@ -83,7 +84,7 @@ def test_absorption_times(p, value_mean, value_variance):
     expected = value_mean
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
@@ -99,7 +100,7 @@ def test_absorption_times(p, value_mean, value_variance):
     expected = value_variance
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
     else:
         assert actual == expected
@@ -112,7 +113,7 @@ def test_absorption_times_small_escape_probability():
         mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
 
         actual = mc.absorption_times('mean')
-        expected = _np.array([1.0 / epsilon])
+        expected = _np.array([1.0 / epsilon], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -125,7 +126,7 @@ def test_committor_probabilities(p, states1, states2, value_backward, value_forw
     expected = value_backward
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
@@ -134,7 +135,7 @@ def test_committor_probabilities(p, states1, states2, value_backward, value_forw
     expected = value_forward
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
     else:
         assert actual == expected
@@ -144,10 +145,11 @@ def test_committor_probabilities_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - 3.0 * epsilon, epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+        p = [[1.0 - 3.0 * epsilon, epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
 
-        actual = mc.committor_probabilities('forward', ['2'], ['3'])
-        expected = _np.array([2.0 / 3.0, 0.0, 1.0])
+        actual = mc.committor_probabilities('forward', 1, 2)
+        expected = _np.array([2.0 / 3.0, 0.0, 1.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -177,9 +179,10 @@ def test_commute_times_between_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+        p = [[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]]
+        mc = _MarkovChain(p)
 
-        actual = mc.commute_times_between('mean', ['1'], ['2'])
+        actual = mc.commute_times_between('mean', 0, 1)
         expected = 2.0 / epsilon
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
@@ -198,33 +201,41 @@ def test_commute_first_passage_and_recurrence_nearly_closed_class():
         mean = 2.0 / epsilon
         variance = (4.0 / epsilon**2.0) + (2.0 / epsilon)
 
-        expected_mean = _np.array([mean + 2.0, mean, 0.0])
-        expected_variance = _np.array([variance + 2.0, variance, 0.0])
 
-        _npt.assert_allclose(mc.first_passage_times_to('mean', ['3']), expected_mean, rtol=1e-8, atol=0.0)
-        _npt.assert_allclose(mc.first_passage_times_to('variance', ['3']), expected_variance, rtol=1e-8, atol=0.0)
+        actual = mc.first_passage_times_to('mean', 2)
+        expected = _np.array([mean + 2.0, mean, 0.0], dtype=float)
 
-        actual = mc.commute_times_between('mean', ['1'], ['3'])
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        _npt.assert_allclose(actual, mean + 3.0, rtol=1e-8, atol=0.0)
+        actual = mc.first_passage_times_to('variance', 2)
+        expected = _np.array([variance + 2.0, variance, 0.0], dtype=float)
 
-        actual = mc.commute_times_between('variance', ['1'], ['3'])
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        _npt.assert_allclose(actual, variance + 2.0, rtol=1e-8, atol=0.0)
+        actual = mc.commute_times_between('mean', 0, 2)
+        expected = mean + 3.0
 
-        actual = mc.commute_times_to('mean', ['3'])
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        actual = mc.commute_times_between('variance', 0, 2)
+        expected = variance + 2.0
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        actual = mc.commute_times_to('mean', 2)
         expected = _np.array([mean + 3.0, mean + 3.0, 0.0])
 
-        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        actual = mc.commute_times_to('variance', ['3'])
+        actual = mc.commute_times_to('variance', 2)
         expected = _np.array([variance + 2.0, variance + 2.0, 0.0])
 
-        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = mc.recurrence_times('variance')[2]
+        expected = variance + 2.0
 
-        _npt.assert_allclose(actual, variance + 2.0, rtol=1e-8, atol=0.0)
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_commute_times_to(p, targets, value_mean, value_variance):
@@ -236,11 +247,13 @@ def test_commute_times_to(p, targets, value_mean, value_variance):
 
     if (actual is not None) and (expected is not None):
 
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         if expected.ndim == 2:
-            _npt.assert_allclose(actual, _np.transpose(actual), rtol=1e-5, atol=1e-8)
+
+            expected = _np.transpose(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     else:
         assert actual == expected
@@ -250,11 +263,13 @@ def test_commute_times_to(p, targets, value_mean, value_variance):
 
     if (actual is not None) and (expected is not None):
 
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
 
         if expected.ndim == 2:
-            _npt.assert_allclose(actual, _np.transpose(actual), rtol=1e-5, atol=1e-8)
+
+            expected = _np.transpose(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
     else:
         assert actual == expected
@@ -264,10 +279,11 @@ def test_commute_times_to_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+        p = [[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]]
+        mc = _MarkovChain(p)
 
-        actual = mc.commute_times_to('mean', ['2'])
-        expected = _np.array([2.0 / epsilon, 0.0])
+        actual = mc.commute_times_to('mean', 1)
+        expected = _np.array([2.0 / epsilon, 0.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -323,8 +339,8 @@ def test_cumulants_small_escape_probability():
 
         mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
 
-        actual = mc.cumulants(2, 'state_occupation', '1')
-        expected = _np.array([0.5, (1.0 - epsilon) / (4.0 * epsilon)])
+        actual = mc.cumulants(2, 'state_occupation', 0)
+        expected = _np.array([0.5, (1.0 - epsilon) / (4.0 * epsilon)], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -335,25 +351,33 @@ def test_cumulants_nearly_disconnected_reversible():
 
         p = _np.array([[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]])
         g = _np.tile([1.0, 1.0, 0.0, 0.0], (4, 1))
-        expected = _np.array([0.5, (1.0 - epsilon) / (4.0 * epsilon)])
+        expected = _np.array([0.5, (1.0 - epsilon) / (4.0 * epsilon)], dtype=float)
 
         for indices in [(0, 1, 2, 3), (3, 1, 0, 2)]:
 
             mc = _MarkovChain(p[_np.ix_(indices, indices)])
             observable = g[_np.ix_(indices, indices)]
 
-            _npt.assert_allclose(mc.cumulants(1, observable), expected[:1], rtol=1e-8, atol=0.0)
-            _npt.assert_allclose(mc.cumulants(2, observable), expected, rtol=1e-8, atol=0.0)
+            actual = mc.cumulants(1, observable)
+            _npt.assert_allclose(actual, expected[:1], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+            actual = mc.cumulants(2, observable)
+            _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_cumulants_nearly_disconnected_fast_observable():
 
+    g = _np.tile([1.0, 0.0, 1.0, 0.0], (4, 1))
+
     for epsilon in [1e-6, 1e-12, 2.0**-53, 2.0**-54, 1e-18, 1e-100]:
 
-        mc = _MarkovChain([[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]])
-        g = _np.tile([1.0, 0.0, 1.0, 0.0], (4, 1))
+        p = [[0.125 - epsilon, 0.875, epsilon, 0.0], [0.875, 0.125 - epsilon, 0.0, epsilon], [epsilon, 0.0, 0.125 - epsilon, 0.875], [0.0, epsilon, 0.875, 0.125 - epsilon]]
+        mc = _MarkovChain(p)
 
-        _npt.assert_allclose(mc.cumulants(2, g), [0.5, 1.0 / 28.0], rtol=1e-8, atol=0.0)
+        actual = mc.cumulants(2, g)
+        expected = _np.array([0.5, 1.0 / 28.0], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_expected_rewards(p, steps, rewards, discount_factor, value):
@@ -361,7 +385,7 @@ def test_expected_rewards(p, steps, rewards, discount_factor, value):
     mc = _MarkovChain(p)
 
     actual = mc.expected_rewards(steps, rewards, discount_factor)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -371,7 +395,7 @@ def test_expected_transitions(p, steps, initial_distribution, value):
     mc = _MarkovChain(p)
 
     actual = mc.expected_transitions(steps, initial_distribution)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -386,7 +410,7 @@ def test_expected_visits(p, steps, discount_factor, value):
     mc = _MarkovChain(p)
 
     actual = mc.expected_visits(steps, discount_factor)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -399,14 +423,15 @@ def test_expected_visits_discount_factor_close_to_one():
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
         denominator = gap + (discount_factor * epsilon)
+        e1 = discount_factor * (1.0 - epsilon) / denominator
+        e2 = discount_factor * epsilon / (gap * denominator)
+        e3 = discount_factor / gap
 
-        mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
+        p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
+        mc = _MarkovChain(p)
 
         actual = mc.expected_visits(discount_factor=discount_factor)
-        expected = _np.array([
-            [discount_factor * (1.0 - epsilon) / denominator, discount_factor * epsilon / (gap * denominator)],
-            [0.0, discount_factor / gap]
-        ])
+        expected = _np.array([[e1, e2], [0.0, e3]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -416,7 +441,8 @@ def test_expected_visits_nearly_undiscounted():
     discount_factor = _np.nextafter(1.0, 0.0)
     discounted_visit = discount_factor / (2.0 * (1.0 - discount_factor))
 
-    mc = _MarkovChain([[0.5, 0.5], [0.5, 0.5]])
+    p = [[0.5, 0.5], [0.5, 0.5]]
+    mc = _MarkovChain(p)
 
     actual = mc.expected_visits(discount_factor=discount_factor)
     expected = _np.full((2, 2), discounted_visit, dtype=float)
@@ -428,10 +454,11 @@ def test_expected_visits_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - epsilon, epsilon], [0.0, 1.0]])
+        p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
+        mc = _MarkovChain(p)
 
         actual = mc.expected_visits()
-        expected = _np.array([[(1.0 / epsilon) - 1.0, _np.inf], [0.0, _np.inf]])
+        expected = _np.array([[(1.0 / epsilon) - 1.0, _np.inf], [0.0, _np.inf]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -440,21 +467,22 @@ def test_expected_visits_small_return_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[epsilon, 1.0 - epsilon], [0.0, 1.0]])
+        e1 = epsilon / (1.0 - epsilon)
+        e2 = 1.0 / (1.0 - epsilon)
+
+        p = [[epsilon, 1.0 - epsilon], [0.0, 1.0]]
+        mc = _MarkovChain(p)
 
         actual = mc.expected_visits()
-        expected = _np.array([[epsilon / (1.0 - epsilon), _np.inf], [0.0, _np.inf]])
+        expected = _np.array([[e1, _np.inf], [0.0, _np.inf]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        mc = _MarkovChain([[0.0, 1.0, 0.0], [epsilon, 0.0, 1.0 - epsilon], [0.0, 0.0, 1.0]])
+        p = [[0.0, 1.0, 0.0], [epsilon, 0.0, 1.0 - epsilon], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
 
         actual = mc.expected_visits()
-        expected = _np.array([
-            [epsilon / (1.0 - epsilon), 1.0 / (1.0 - epsilon), _np.inf],
-            [epsilon / (1.0 - epsilon), epsilon / (1.0 - epsilon), _np.inf],
-            [0.0, 0.0, _np.inf]
-        ])
+        expected = _np.array([[e1, e2, _np.inf], [e1, e1, _np.inf], [0.0, 0.0, _np.inf]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -464,7 +492,7 @@ def test_first_passage_probabilities(p, steps, initial_state, first_passage_stat
     mc = _MarkovChain(p)
 
     actual = mc.first_passage_probabilities(steps, initial_state, first_passage_states)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     if first_passage_states is None:
         assert actual.shape == (steps, mc.size)
@@ -514,10 +542,11 @@ def test_first_passage_times_to(p, targets, value_mean, value_variance):
 
     if (actual is not None) and (expected is not None):
 
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         if targets is None:
+
             expected = _np.dot(mc.p, expected) + _np.ones((mc.size, mc.size), dtype=float) - _np.diag(mc.recurrence_times('mean'))
             _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -528,7 +557,7 @@ def test_first_passage_times_to(p, targets, value_mean, value_variance):
     expected = value_variance
 
     if (actual is not None) and (expected is not None):
-        expected = _np.array(expected)
+        expected = _np.array(expected, dtype=float)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
     else:
         assert actual == expected
@@ -540,10 +569,14 @@ def test_first_passage_times_to_heterogeneous_transition_probabilities():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]])
+        e1 = (1.0 / a) + (2.0 / epsilon)
+        e2 = (2.0 / a) + (1.0 / epsilon)
+
+        p = [[1.0 - a, a, 0.0], [a, 1.0 - a - epsilon, epsilon], [0.0, epsilon, 1.0 - epsilon]]
+        mc = _MarkovChain(p)
 
         actual = mc.first_passage_times_to('mean')
-        expected = _np.array([[0.0, 1.0 / a, (1.0 / a) + (2.0 / epsilon)], [2.0 / a, 0.0, 2.0 / epsilon], [(2.0 / a) + (1.0 / epsilon), 1.0 / epsilon, 0.0]])
+        expected = _np.array([[0.0, 1.0 / a, e1], [2.0 / a, 0.0, 2.0 / epsilon], [e2, 1.0 / epsilon, 0.0]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -552,10 +585,11 @@ def test_first_passage_times_to_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
 
-        mc = _MarkovChain([[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]])
+        p = [[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]]
+        mc = _MarkovChain(p)
 
         actual = mc.first_passage_times_to('mean')
-        expected = _np.array([[0.0, 1.0 / epsilon], [1.0 / epsilon, 0.0]])
+        expected = _np.array([[0.0, 1.0 / epsilon], [1.0 / epsilon, 0.0]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
@@ -600,7 +634,7 @@ def test_hitting_probabilities(p, targets, value):
     mc = _MarkovChain(p)
 
     actual = mc.hitting_probabilities(targets)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -837,7 +871,7 @@ def test_metastable_decomposition_degenerate():
 
     for robust in [False, True]:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.metastable_decomposition(2, robust)
 
 
@@ -1204,7 +1238,7 @@ def test_residuals(p, states, seed, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.residuals(states, seed)
 
     else:

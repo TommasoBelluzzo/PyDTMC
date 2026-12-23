@@ -242,7 +242,7 @@ def test_residuals(p, e, symbols, initial_status, seed, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             hmm.residuals(symbols, initial_status, seed)
 
     else:

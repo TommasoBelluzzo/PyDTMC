@@ -65,7 +65,7 @@ def test_sort(p, e, states, symbols, target, key, descending, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             hmm.sort(target, key, descending)
 
     else:

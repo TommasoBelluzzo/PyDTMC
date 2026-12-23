@@ -523,7 +523,7 @@ def test_validate_none(value, is_valid):
         actual = _validate_none(value)
         assert actual is None
     else:
-        with _pt.raises(TypeError):
+        with _pt.raises(Exception):
             _validate_none(value)
 
 

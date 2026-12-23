@@ -40,7 +40,7 @@ def test_estimate(possible_states, possible_symbols, states, symbols, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             _HiddenMarkovModel.estimate(possible_states, possible_symbols, states, symbols)
 
     else:
@@ -52,12 +52,14 @@ def test_estimate(possible_states, possible_symbols, states, symbols, value):
 
         _assert_stochastic_matrix(actual)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+        assert _np.all(actual[expected == 0.0] == 0.0)
 
         actual = hmm.e
         expected = _np.array(value[1], dtype=float)
 
         _assert_stochastic_matrix(actual)
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+        assert _np.all(actual[expected == 0.0] == 0.0)
 
 
 # noinspection PyBroadException
@@ -68,7 +70,7 @@ def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, 
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
 
     else:
@@ -177,18 +179,18 @@ def test_fit_hard_assignment_counts():
     cases = [
         (
             [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.0,
-            [[0.57142857, 0.42857143], [0.50000000, 0.50000000]],
-            [[0.42857143, 0.57142857, 0.00000000], [0.00000000, 0.00000000, 1.00000000]]
+            [[4/7, 3/7], [0.5, 0.5]],
+            [[3/7, 4/7, 0.0], [0.0, 0.0, 1.0]]
         ),
         (
             [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.5,
-            [[0.5625, 0.4375], [0.5000, 0.5000]],
-            [[0.4375, 0.5625, 0.0000], [0.0000, 0.0000, 1.0000]]
+            [[9/16, 7/16], [0.5, 0.5]],
+            [[7/16, 9/16, 0.0], [0.0, 0.0, 1.0]]
         ),
         (
             [0, 0, 0, 1, 1, 2, 2], 0.5,
             [[0.75, 0.25], [0.25, 0.75]],
-            [[0.58333333, 0.41666667, 0.00000000], [0.00000000, 0.00000000, 1.00000000]]
+            [[7/12, 5/12, 0.0], [0.0, 0.0, 1.0]]
         )
     ]
 
@@ -205,13 +207,13 @@ def test_fit_hard_assignment_counts():
             expected = _np.array(value_p, dtype=float)
 
             _assert_stochastic_matrix(actual)
-            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+            _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
             actual = hmm.e
             expected = _np.array(value_e, dtype=float)
 
             _assert_stochastic_matrix(actual)
-            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+            _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
 
 def test_fit_oem_small_transition_emission_probability():

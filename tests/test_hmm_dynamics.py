@@ -129,7 +129,7 @@ def test_decode_competing_trajectories_underflow():
                 actual = decoding[1]
                 expected = _np.full((2, len(symbols)), 0.5, dtype=float)
 
-                _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
+                _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
 
                 actual = decoding[2]
 
@@ -137,7 +137,7 @@ def test_decode_competing_trajectories_underflow():
                 expected[0, 0, :] = 0.5
                 expected[1, 1, :] = 0.5
 
-                _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
+                _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
                 assert _np.all(actual[expected == 0.0] == 0.0)
 
 
@@ -187,14 +187,17 @@ def test_decode_small_emission_probability():
 
         actual = decoding[0]
         expected = 100.0 * _np.log(epsilon)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[1]
         expected = 0.5
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[2]
         expected = 0.25
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 

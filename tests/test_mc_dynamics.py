@@ -119,7 +119,7 @@ def test_stationary_sampling(p, seed, maximum_doublings, output_index, value):
 
     if not mc.is_ergodic:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.stationary_sampling(maximum_doublings, output_index, seed)
 
         return

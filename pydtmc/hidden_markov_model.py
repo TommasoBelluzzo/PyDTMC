@@ -1400,29 +1400,30 @@ class HiddenMarkovModel(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def estimate(possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, states: _ct.tseq, symbols: _ct.tseq) -> _ct.thmm:
+    def estimate(possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, state_sequences: _ct.tseqs_f, symbol_sequences: _ct.tseqs_f) -> _ct.thmm:
 
         """
-        | The method performs maximum likelihood estimation of transition and emission probabilities from observed sequences of hidden states and emitted symbols.
+        | The method performs maximum likelihood estimation of transition and emission probabilities from one or more paired sequences of observed hidden states and emitted symbols.
 
         | **Notes:**
 
+        - The numbers of hidden-state and emitted-symbol sequences must be equal, and the two sequences in each pair must have the same length of at least 2 observations.
+        - Each sequence pair contributes to the estimation of transition and emission probabilities, without considering transitions between consecutive sequences.
         - If a hidden state has no observed outgoing transitions or emissions, the corresponding probability distribution is uniform.
 
         :param possible_states: the possible hidden states of the model.
         :param possible_symbols: the possible emitted symbols of the model.
-        :param states: the observed sequence of hidden states.
-        :param symbols: the observed sequence of emitted symbols.
+        :param state_sequences: the observed sequence(s) of hidden states.
+        :param symbol_sequences: the observed sequence(s) of emitted symbols.
         :raises ValidationError: if any input argument is not compliant.
-        :raises ValueError: if the observed hidden-state and emitted-symbol sequences have different lengths.
         """
 
         try:
 
             possible_states = _v.validate_labels_input(possible_states)
             possible_symbols = _v.validate_labels_input(possible_symbols)
-            states = _v.validate_sequence(states, possible_states, 2)
-            symbols = _v.validate_sequence(symbols, possible_symbols, 2)
+            state_sequences = _v.validate_sequences(state_sequences, possible_states, 1, 2)
+            symbol_sequences = _v.validate_sequences(symbol_sequences, possible_symbols, 1, 2)
 
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
@@ -1430,10 +1431,13 @@ class HiddenMarkovModel(_bc.Model):
         if len(list(set(possible_states) & set(possible_symbols))) > 0:  # pragma: no cover
             raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
 
-        if len(states) != len(symbols):
-            raise ValueError('The observed sequence of states and the observed sequence of symbols must have the same length.')
+        if len(state_sequences) != len(symbol_sequences):
+            raise _ValidationError('The numbers of observed hidden-state and emitted-symbol sequences must be equal.')
 
-        p, e = _g.hmm_estimate(len(possible_states), len(possible_symbols), states, symbols)
+        if any(len(states) != len(symbols) for states, symbols in zip(state_sequences, symbol_sequences)):
+            raise _ValidationError('The corresponding observed hidden-state and emitted-symbol sequences must have the same length.')
+
+        p, e = _g.hmm_estimate(len(possible_states), len(possible_symbols), state_sequences, symbol_sequences)
         hmm = HiddenMarkovModel(p, e, possible_states, possible_symbols)
 
         return hmm

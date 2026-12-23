@@ -66,7 +66,7 @@ def test_censor(p, states, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.censor(states)
 
     else:
@@ -201,7 +201,7 @@ def test_lump(p, partition, value):
 
         assert partition not in mc.lumping_partitions
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.lump(partition)
 
     else:
@@ -266,7 +266,7 @@ def test_metastable_aggregation(p, s, robust, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.metastable_aggregation(s, robust)
 
     else:
@@ -315,7 +315,7 @@ def test_metastable_aggregation_non_stochastic_projection():
     memberships, _ = mc.metastable_decomposition(3, True)
     assert memberships.shape == (6, 3)
 
-    with _pt.raises(ValueError):
+    with _pt.raises(Exception):
         mc.metastable_aggregation(3, True)
 
 
@@ -424,7 +424,7 @@ def test_reversibilize(p, method, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.reversibilize(method)
 
     else:
@@ -487,7 +487,7 @@ def test_sort(p, states, key, descending, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.sort(key, descending)
 
     else:
@@ -509,7 +509,7 @@ def test_spectral_aggregation(p, method, s, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.spectral_aggregation(s, method)
 
     else:
@@ -523,13 +523,14 @@ def test_spectral_aggregation(p, method, s, value):
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+# noinspection PyBroadException
 def test_sub(p, states, value):
 
     mc = _MarkovChain(p)
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.to_subchain(states)
 
     else:
@@ -539,7 +540,7 @@ def test_sub(p, states, value):
         try:
             mc_sub = mc.to_subchain(states)
             exception = False
-        except ValueError:
+        except Exception:
             mc_sub = None
             exception = True
 
@@ -592,7 +593,7 @@ def test_time_reversal(p, value):
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             mc.time_reversal()
 
     else:

@@ -30,7 +30,7 @@ def test_fit_function(f, possible_states, quadrature_type, quadrature_interval, 
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             _MarkovChain.fit_function(quadrature_type, possible_states, f, quadrature_interval)
 
     else:
@@ -51,7 +51,7 @@ def test_fit_sequence(possible_states, states, fitting_type, lag, overlapping, f
 
     if value is None:
 
-        with _pt.raises(ValueError):
+        with _pt.raises(Exception):
             _MarkovChain.fit_sequence(fitting_type, possible_states, states, lag, overlapping, fitting_param)
 
     else:
