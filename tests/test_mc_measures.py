@@ -226,6 +226,7 @@ def test_commute_first_passage_and_recurrence_nearly_closed_class():
 
         _npt.assert_allclose(actual, variance + 2.0, rtol=1e-8, atol=0.0)
 
+
 def test_commute_times_to(p, targets, value_mean, value_variance):
 
     mc = _MarkovChain(p)
@@ -691,6 +692,7 @@ def test_hitting_and_absorption_nearly_closed_class():
         ])
 
         _npt.assert_allclose(mc.expected_visits(), expected, rtol=1e-8, atol=0.0)
+
 
 def test_information_criterion(p, criterion, states, value):
 

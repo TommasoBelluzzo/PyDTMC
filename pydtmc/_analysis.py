@@ -214,8 +214,10 @@ def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
 
     b = _np.ones(states.size, dtype=float)
 
-    mean = _n.solve_restricted_system(p, b, states)
-    second_moment = _n.solve_restricted_system(p, (2.0 * mean) - b, states)
+    solve = _n.factor_restricted_system(p, states)
+
+    mean = solve(b)
+    second_moment = solve((2.0 * mean) - b)
 
     variance = _n.clean_variance(second_moment - mean**2.0)
 
@@ -538,10 +540,12 @@ def mc_commute_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tlist_int
     if non_target.size > 0:
 
         r = p[_np.ix_(non_target, target)]
-        mean[non_target] = _n.solve_restricted_system(p, _np.dot(r, mean[target]) + 1.0, non_target)
+        solve = _n.factor_restricted_system(p, non_target)
+
+        mean[non_target] = solve(_np.dot(r, mean[target]) + 1.0)
 
         if statistic == 'variance':
-            second_moment[non_target] = _n.solve_restricted_system(p, (2.0 * mean[non_target]) + _np.dot(r, second_moment[target]) - 1.0, non_target)
+            second_moment[non_target] = solve((2.0 * mean[non_target]) + _np.dot(r, second_moment[target]) - 1.0)
 
     mean_between = _np.dot(mu, mean[origins])
 
@@ -583,10 +587,12 @@ def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> 
     if non_target.size > 0:
 
         r = p[_np.ix_(non_target, target)]
-        mean[non_target, :] = _n.solve_restricted_system(p, 1.0 + _np.dot(r, mean[target, :]), non_target)
+        solve = _n.factor_restricted_system(p, non_target)
+
+        mean[non_target, :] = solve(1.0 + _np.dot(r, mean[target, :]))
 
         if statistic == 'variance':
-            second_moment[non_target, :] = _n.solve_restricted_system(p, (2.0 * mean[non_target, :]) + _np.dot(r, second_moment[target, :]) - 1.0, non_target)
+            second_moment[non_target, :] = solve((2.0 * mean[non_target, :]) + _np.dot(r, second_moment[target, :]) - 1.0)
 
     mean_to = _np.diag(mean)
 
@@ -2099,9 +2105,10 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
             probabilities = p[target, other]
 
             b = _np.ones(len(other), dtype=float)
-            mean = _n.solve_restricted_system(p, b, other)
+            solve = _n.factor_restricted_system(p, other)
 
-            second_moment = _n.solve_restricted_system(p, (2.0 * mean) - b, other)
+            mean = solve(b)
+            second_moment = solve((2.0 * mean) - b)
 
             mean_return = 1.0 + _np.dot(probabilities, mean)
             second_moment_return = 1.0 + (2.0 * _np.dot(probabilities, mean)) + _np.dot(probabilities, second_moment)

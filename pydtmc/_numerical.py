@@ -15,6 +15,7 @@ __all__ = [
     'count_transitions',
     'density',
     'dirichlet_divergence',
+    'factor_restricted_system',
     'find_cyclic_classes',
     'find_lumping_partitions',
     'find_redundant_states',
@@ -471,6 +472,124 @@ def calculate_magnitude(*arrays: _ct.tarray) -> int:
     return magnitude
 
 
+def factor_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.trfunc:
+
+    states = _np.asarray(states, dtype=int)
+    count = states.size
+
+    q = _np.asarray(p[_np.ix_(states, states)], dtype=float)
+    _np.fill_diagonal(q, 0.0)
+
+    complement = _np.ones(p.shape[0], dtype=bool)
+    complement[states] = False
+
+    exits = _np.sum(p[_np.ix_(states, complement)], axis=1, dtype=float)
+
+    if exit_probabilities is not None:
+        exits += exit_probabilities[states]
+
+    scales = _np.sum(q, axis=1) + exits
+
+    if _np.any(scales == 0.0):
+        raise _npl.LinAlgError('The restricted system is singular.')
+
+    q /= scales[:, _np.newaxis]
+    exits /= scales
+
+    lu = None
+    pivots = None
+    stable_pivots = None
+    singular = False
+
+    if count > 0:
+
+        a = _np.empty_like(q, order='F')
+        _np.negative(q, out=a)
+        _np.fill_diagonal(a, 1.0)
+
+        norm = float(_npl.norm(a, ord=1))
+
+        getrf, gecon = _spl.get_lapack_funcs(('getrf', 'gecon'), (a,))
+        factors, permutation, info = getrf(a, overwrite_a=True)
+
+        if (info == 0) and _np.array_equal(permutation, _np.arange(count)):
+
+            rcond, info = gecon(factors, norm, norm='1')
+
+            if (info == 0) and _np.isfinite(rcond) and (rcond >= (_c.EPS / 1e-8)):
+                lu, pivots = factors, permutation
+
+    def _solve(b: _ct.tarray) -> _ct.tarray:
+
+        nonlocal stable_pivots, singular
+
+        b = _np.array(b, dtype=float, copy=True)
+        vector = b.ndim == 1
+
+        if vector:
+            b = b[:, _np.newaxis]
+
+        b /= scales[:, _np.newaxis]
+
+        if (lu is not None) and _np.all(_np.isfinite(b)):
+
+            x = _spl.lu_solve((lu, pivots), b, check_finite=False)
+
+            if _np.all(_np.isfinite(x)) and ((not _np.all(b >= 0.0)) or _np.all(x >= 0.0)):
+                return x[:, 0] if vector else x
+
+        if singular:
+            raise _npl.LinAlgError('The restricted system is singular.')
+
+        if stable_pivots is None:
+
+            stable_pivots = _np.empty(count, dtype=float)
+
+            for k in range(count):
+
+                pivot = _np.sum(q[k, k + 1:]) + exits[k]
+
+                if pivot == 0.0:
+                    singular = True
+                    raise _npl.LinAlgError('The restricted system is singular.')
+
+                stable_pivots[k] = pivot
+
+                q[k, k + 1:] /= pivot
+                exits[k] /= pivot
+
+                incoming = q[k + 1:, k]
+
+                q[k + 1:, k + 1:] += incoming[:, _np.newaxis] * q[k, k + 1:]
+                _np.fill_diagonal(q[k + 1:, k + 1:], 0.0)
+
+                exits[k + 1:] += incoming * exits[k]
+
+        for k in range(count):
+
+            b[k, :] /= stable_pivots[k]
+
+            updated = _np.flatnonzero(q[k + 1:, k]) + k + 1
+
+            if updated.size == count - k - 1:
+                b[k + 1:, :] += q[k + 1:, k, _np.newaxis] * b[k, :]
+            else:
+                b[updated, :] += q[updated, k, _np.newaxis] * b[k, :]
+
+        for k in reversed(range(count)):
+
+            updated = _np.flatnonzero(q[k, k + 1:]) + k + 1
+
+            if updated.size == count - k - 1:
+                b[k, :] += _np.dot(q[k, k + 1:], b[k + 1:, :])
+            else:
+                b[k, :] += _np.dot(q[k, updated], b[updated, :])
+
+        return b[:, 0] if vector else b
+
+    return _solve
+
+
 def gth_solve(p: _ct.tarray) -> _ct.tarray:
 
     def _solve_log(sl_p):
@@ -596,85 +715,9 @@ def normalize_matrix(m: _ct.tarray, zero_policy: str = 'raise') -> _ct.tarray:
 
 def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.tarray:
 
-    states = _np.asarray(states, dtype=int)
-    count = states.size
+    solve = factor_restricted_system(p, states, exit_probabilities)
 
-    b = _np.array(b, dtype=float, copy=True)
-    vector = b.ndim == 1
-
-    if vector:
-        b = b[:, _np.newaxis]
-
-    q = _np.array(p[_np.ix_(states, states)], dtype=float, copy=True)
-    _np.fill_diagonal(q, 0.0)
-
-    complement = _np.ones(p.shape[0], dtype=bool)
-    complement[states] = False
-
-    exits = _np.sum(p[_np.ix_(states, complement)], axis=1, dtype=float)
-
-    if exit_probabilities is not None:
-        exits += exit_probabilities[states]
-
-    scales = _np.sum(q, axis=1) + exits
-
-    if _np.any(scales == 0.0):
-        raise _npl.LinAlgError('The restricted system is singular.')
-
-    q /= scales[:, _np.newaxis]
-    exits /= scales
-    b /= scales[:, _np.newaxis]
-
-    if (count > 0) and _np.all(_np.isfinite(b)):
-
-        a = -q
-        _np.fill_diagonal(a, 1.0)
-
-        norm = float(_npl.norm(a, ord=1))
-
-        getrf, gecon = _spl.get_lapack_funcs(('getrf', 'gecon'), (a,))
-        lu, pivots, info = getrf(a, overwrite_a=True)
-
-        if (info == 0) and _np.array_equal(pivots, _np.arange(count)):
-
-            rcond, info = gecon(lu, norm, norm='1')
-
-            if (info == 0) and _np.isfinite(rcond) and (rcond >= (_c.EPS / 1e-8)):
-
-                x = _spl.lu_solve((lu, pivots), b, check_finite=False)
-
-                if _np.all(_np.isfinite(x)) and ((not _np.all(b >= 0.0)) or _np.all(x >= 0.0)):
-                    return x[:, 0] if vector else x
-
-    for k in range(count):
-
-        pivot = _np.sum(q[k, k + 1:]) + exits[k]
-
-        if pivot == 0.0:
-            raise _npl.LinAlgError('The restricted system is singular.')
-
-        q[k, k + 1:] /= pivot
-        exits[k] /= pivot
-        b[k, :] /= pivot
-
-        incoming = q[k + 1:, k]
-
-        q[k + 1:, k + 1:] += incoming[:, _np.newaxis] * q[k, k + 1:]
-        _np.fill_diagonal(q[k + 1:, k + 1:], 0.0)
-
-        exits[k + 1:] += incoming * exits[k]
-        updated = _np.flatnonzero(incoming) + k + 1
-        b[updated, :] += q[updated, k, _np.newaxis] * b[k, :]
-
-    for k in reversed(range(count)):
-
-        updated = _np.flatnonzero(q[k, k + 1:]) + k + 1
-        b[k, :] += _np.dot(q[k, updated], b[updated, :])
-
-    if vector:
-        b = b[:, 0]
-
-    return b
+    return solve(b)
 
 
 def stochastic_matrix_geometric_sum(p: _ct.tarray, terms: int, discount_factor: float = 1.0) -> _ct.tarray:
