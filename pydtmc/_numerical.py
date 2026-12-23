@@ -4,17 +4,19 @@ from __future__ import annotations
 
 __all__ = [
     'accessibility_matrix',
+    'aggregate_spectral_amplitudes',
     'build_restricted_system',
     'calculate_eigenvalues',
-    'calculate_magnitude',
     'calculate_periods',
     'calculate_slem',
     'clean_variance',
+    'combination_index',
     'communication_matrix',
     'count_emissions',
     'count_transitions',
     'density',
     'dirichlet_divergence',
+    'entropy',
     'factor_restricted_system',
     'find_cyclic_classes',
     'find_lumping_partitions',
@@ -22,12 +24,15 @@ __all__ = [
     'gth_solve',
     'incidence_matrix',
     'information_criterion',
+    'inverse_sqrt',
     'is_stochastically_monotone',
     'kullback_leibler_divergence',
     'logsumexp',
     'metastable_decomposition',
     'mutual_information',
     'normalize_matrix',
+    'pearson_statistic',
+    'permutation_index',
     'randomized_quantile_residuals',
     'reversible_laplacian_eigenvalues',
     'solve_restricted_system',
@@ -133,6 +138,17 @@ def calculate_periods(graph: _ct.tgraph, communicating_classes: _ct.tlists_str) 
     ]
 
     return periods
+
+
+def combination_index(combination: tuple, n: int) -> int:
+
+    k = len(combination)
+    index = _mt.comb(n, k) - 1
+
+    for i, value in enumerate(combination):
+        index -= _mt.comb(n - value - 1, k - i)
+
+    return index
 
 
 def communication_matrix(size: int, communicating_classes_indices: _ct.tlists_int) -> _ct.tarray:
@@ -349,6 +365,23 @@ def is_stochastically_monotone(m: _ct.tarray) -> bool:
     return result
 
 
+def permutation_index(permutation: tuple) -> int:
+
+    size = len(permutation)
+    remaining = list(range(size))
+
+    index = 0
+
+    for i, value in enumerate(permutation):
+
+        position = remaining.index(value)
+        index = index * (size - i) + position
+
+        remaining.pop(position)
+
+    return index
+
+
 def verify_reachability(p: _ct.tarray, targets: _ct.tarray) -> _ct.tarray:
 
     size = p.shape[0]
@@ -409,6 +442,14 @@ def dirichlet_divergence(prior: _ct.tarray, posterior: _ct.tarray) -> float:
     return dd
 
 
+def entropy(probabilities: _ct.tarray) -> float:
+
+    probabilities = probabilities[probabilities > 0.0]
+    hv = float(-_np.sum(probabilities * _np.log(probabilities)))
+
+    return hv
+
+
 def kullback_leibler_divergence(p: _ct.tarray, pi: _ct.tarray, phi: _ct.tarray, q: _ct.tarray) -> float:
 
     positive = pi > 0.0
@@ -452,24 +493,6 @@ def build_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int) -
     _np.fill_diagonal(rs, _np.sum(off_diagonal, axis=1))
 
     return rs
-
-
-def calculate_magnitude(*arrays: _ct.tarray) -> int:
-
-    magnitudes = []
-
-    for array in arrays:
-
-        element_positive = array[array > 0.0]
-
-        if element_positive.size > 0:
-            element_minimum = _np.min(element_positive).item()
-            element_magnitude = int(-_mt.floor(_mt.log10(element_minimum)))
-            magnitudes.append(element_magnitude)
-
-    magnitude = max(1, min(max(magnitudes), 4))
-
-    return magnitude
 
 
 def factor_restricted_system(p: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.trfunc:
@@ -671,6 +694,24 @@ def gth_solve(p: _ct.tarray) -> _ct.tarray:
     return x
 
 
+def inverse_sqrt(m: _ct.tarray) -> _ct.tarray:
+
+    evalues, evectors = _npl.eigh(m)
+
+    tolerance = _c.EPS * len(evalues) * max(1.0, _np.max(evalues))  # pylint: disable=no-member
+    positive = evalues > tolerance
+
+    if not _np.any(positive):
+        return _np.zeros_like(m)
+
+    vectors = evectors[:, positive]
+    values = evalues[positive]**-0.5
+
+    isqrt = _np.dot((vectors * values), _np.transpose(vectors))
+
+    return isqrt
+
+
 def logsumexp(values: _ct.tarray, axis: int | None = None) -> _ct.tarray:
 
     if values.size <= 2500:
@@ -784,6 +825,25 @@ def stochastic_matrix_power(p: _ct.tarray, exponent: int) -> _ct.tarray:
 
 
 # SPECTRAL ALGORITHMS
+
+def aggregate_spectral_amplitudes(evalues: _ct.tarray, amplitudes: _ct.tarray) -> _ct.tpair_array:
+
+    groups = []
+
+    for i, evalue in enumerate(evalues):
+
+        for group in groups:
+            if _np.all(_np.abs(evalues[group] - evalue) <= _c.FTOL):
+                group.append(i)
+                break
+        else:
+            groups.append([i])
+
+    evalues = _np.array([_np.mean(evalues[group]) for group in groups])
+    amplitudes = _np.array([_np.sum(amplitudes[group]) for group in groups])
+
+    return evalues, amplitudes
+
 
 def calculate_eigenvalues(m: _ct.tarray) -> _ct.tarray:
 
@@ -1124,6 +1184,26 @@ def information_criterion(criterion: str, log_probability: float, parameters: in
         ic = float(parameters * _np.log(observations) - (2.0 * log_probability))
 
     return ic
+
+
+def pearson_statistic(counts: _ct.tarray) -> tuple[float, int]:
+
+    counts = counts[_np.sum(counts, axis=1) > 0, :]
+    counts = counts[:, _np.sum(counts, axis=0) > 0]
+
+    r, c = counts.shape
+
+    if (r < 2) or (c < 2):
+        return 0.0, 0
+
+    row_totals = _np.sum(counts, axis=1)
+    column_totals = _np.sum(counts, axis=0)
+    expected = _np.outer(row_totals, column_totals) / _np.sum(counts)
+
+    statistic = float(_np.sum((counts - expected)**2.0 / expected))
+    dof = (r - 1) * (c - 1)
+
+    return statistic, dof
 
 
 def randomized_quantile_residuals(probabilities_log: _ct.tarray, observations: _ct.tlist_int, rng: _ct.trand) -> _ct.tarray:
