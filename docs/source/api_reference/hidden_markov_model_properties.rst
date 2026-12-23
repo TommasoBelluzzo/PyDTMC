@@ -4,7 +4,7 @@ Properties
 .. currentmodule:: pydtmc
 
 .. autoclass:: HiddenMarkovModel
-   :noindex:
+   :no-index-entry:
    :members:
       e,
       emissive_overlap,

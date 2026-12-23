@@ -4,7 +4,7 @@ Instance Methods
 .. currentmodule:: pydtmc
 
 .. autoclass:: HiddenMarkovModel
-   :noindex:
+   :no-index-entry:
    :members:
       block_entropy,
       conditional_probabilities,

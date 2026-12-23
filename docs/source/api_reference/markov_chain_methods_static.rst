@@ -4,7 +4,7 @@ Static Methods
 .. currentmodule:: pydtmc
 
 .. autoclass:: MarkovChain
-   :noindex:
+   :no-index-entry:
    :members:
       approximation,
       bernoulli_trials,

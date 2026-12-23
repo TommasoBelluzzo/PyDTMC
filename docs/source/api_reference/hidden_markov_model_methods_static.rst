@@ -4,7 +4,7 @@ Static Methods
 .. currentmodule:: pydtmc
 
 .. autoclass:: HiddenMarkovModel
-   :noindex:
+   :no-index-entry:
    :members:
       cpg_islands,
       dishonest_casino,
