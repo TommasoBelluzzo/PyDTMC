@@ -17,6 +17,7 @@ __all__ = [
     'mc_approximation',
     'mc_bernoulli_trials',
     'mc_birth_death',
+    'mc_bonus_malus_model',
     'mc_bounded',
     'mc_canonical',
     'mc_card_shuffling',
@@ -937,6 +938,34 @@ def mc_merge(p1: _ct.tarray, p2: _ct.tarray, gamma: float) -> _ct.tmc_gen_x:
 
     p = ((1.0 - gamma) * p1) + (gamma * p2)
     states = _u.create_labels(p.shape[0], prefix='M')
+
+    return p, states
+
+
+def mc_bonus_malus_model(size: int, claim_rate: float, bonus: int, malus: int) -> _ct.tmc_gen_x:
+
+    p = _np.zeros((size, size), dtype=float)
+
+    offset = size + malus - 2
+    maximum = max(1, offset // malus)
+
+    distribution = _sps.poisson(claim_rate)
+    probability_zero = distribution.pmf(0)
+    probabilities = distribution.pmf(_np.arange(1, maximum, dtype=int))
+    tails = distribution.sf(_np.arange(maximum, dtype=int))
+
+    for i in range(size):
+
+        p[i, max(0, i - bonus)] = probability_zero
+
+        threshold = max(1, (offset - i) // malus)
+
+        for k in range(1, threshold):
+            p[i, i + (k * malus)] = probabilities[k - 1]
+
+        p[i, -1] = tails[threshold - 1]
+
+    states = _u.create_labels(size)
 
     return p, states
 

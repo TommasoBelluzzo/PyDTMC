@@ -126,6 +126,17 @@ def test_birth_death(p, q, value):
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_bonus_malus_model(size, claim_rate, bonus, malus, value):
+
+    mc = _MarkovChain.bonus_malus_model(size, claim_rate, bonus, malus)
+
+    actual = mc.p
+    expected = _np.array(value, dtype=float)
+
+    _assert_stochastic_matrix(actual)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
 def test_card_shuffling(model, n, value):
 
     mc = _MarkovChain.card_shuffling(model, n)

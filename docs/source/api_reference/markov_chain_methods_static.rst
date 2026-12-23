@@ -9,6 +9,7 @@ Static Methods
       approximation,
       bernoulli_trials,
       birth_death,
+      bonus_malus_model,
       card_shuffling,
       coupon_collector,
       dirichlet_process,

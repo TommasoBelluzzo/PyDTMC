@@ -3835,6 +3835,55 @@ class MarkovChain(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
+    def bonus_malus_model(size: int, claim_rate: float, bonus: int = 1, malus: int = 2, states: _ct.olist_str = None) -> _ct.tmc:
+
+        r"""
+        | The method generates a Markov chain representing an insurance bonus-malus system:
+        | :math:`P_{ij} = \sum_{k=0}^{\infty}\mathbb{I}(f(i,k)=j)\frac{e^{-\lambda}\lambda^k}{k!}` where:
+
+        - :math:`\lambda` is the claim rate;
+        - :math:`k` is the number of claims;
+        - :math:`\mathbb{I}` is the indicator function;
+        - :math:`f(i,k)` is the destination premium class given the current premium class :math:`i` and the number of claims :math:`k`.
+
+        | **Notes:**
+
+        - The states represent premium classes ordered from the lowest to the highest.
+        - Claim counts are independent across time steps and follow a Poisson distribution with the specified claim rate.
+        - In the absence of claims, the premium class decreases by the bonus value.
+        - In the presence of claims, the premium class increases by the malus value for each claim.
+        - Transitions exceeding the minimum or maximum premium class are assigned to the corresponding boundary state.
+
+        :param size: the number of premium classes.
+        :param claim_rate: the expected number of claims per step.
+        :param bonus: the number of classes decreased in the absence of claims (*if omitted, 1 is used*).
+        :param malus: the number of classes increased for each claim (*if omitted, 2 is used*).
+        :param states: the state names (*if omitted, an increasing sequence of integers starting at 1 is generated*).
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            size = _v.validate_integer(size, lower_limit=(2, False))
+            claim_rate = _v.validate_float(claim_rate, lower_limit=(0.0, False))
+            bonus = _v.validate_integer(bonus, lower_limit=(1, False))
+            malus = _v.validate_integer(malus, lower_limit=(1, False))
+
+            if states is not None:  # pragma: no cover
+                states = _v.validate_labels_input(states, size)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        p_out, states_default = _g.mc_bonus_malus_model(size, claim_rate, bonus, malus)
+        states_out = states if states is not None else states_default
+
+        mc = MarkovChain(p_out, states_out)
+
+        return mc
+
+    @staticmethod
+    @_dc.object_mark(instance_generator=True)
     def card_shuffling(model: str, n: int, states: _ct.olist_str = None) -> _ct.tmc:
 
         r"""
