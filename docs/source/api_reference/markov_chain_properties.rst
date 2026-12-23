@@ -4,7 +4,7 @@ Properties
 .. currentmodule:: pydtmc
 
 .. autoclass:: MarkovChain
-   :no-index-entry:
+   :noindex:
    :members:
       absolute_spectral_gap,
       absorbing_states,

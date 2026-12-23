@@ -527,6 +527,23 @@ def _hook_doctree_read(app, doctree):  # pylint: disable=unused-argument
         'pydtmc.markov_chain.MarkovChain': 'pydtmc.MarkovChain'
     }
 
+    for node in doctree.findall(_san.desc_signature):
+
+        parent = node.parent
+
+        if (not isinstance(parent, _san.desc)) or (parent.get('domain') != 'py') or (not parent.get('no-index')):
+            continue
+
+        module, fullname = node.get('module'), node.get('fullname')
+
+        if module and fullname:
+
+            anchor = f'{module}.{fullname}'
+
+            if anchor not in doctree.ids:
+                node['ids'].append(anchor)
+                doctree.note_explicit_target(node)
+
     for node in doctree.findall(_san.pending_xref):
 
         if node.get('refdomain') != 'py':

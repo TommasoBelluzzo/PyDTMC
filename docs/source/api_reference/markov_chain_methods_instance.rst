@@ -4,7 +4,7 @@ Instance Methods
 .. currentmodule:: pydtmc
 
 .. autoclass:: MarkovChain
-   :no-index-entry:
+   :noindex:
    :members:
       absorption_probabilities,
       absorption_times,
