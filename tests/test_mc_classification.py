@@ -33,7 +33,6 @@ def test_absorbing_state_positive_escape():
 
 def test_absorbing_state_rounding():
 
-
     p = [[0.99999999999999, 0.00000000000000], [0.25000000000000, 0.75000000000000]]
     mc = _MarkovChain(p, ['A', 'B'])
 

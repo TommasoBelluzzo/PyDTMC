@@ -165,7 +165,7 @@ def test_aliased_methods_mc(p, params):
 def test_aliased_properties_annotations():
 
     @_aliased
-    class Sample:
+    class Sample:  # pylint: disable=missing-class-docstring
 
         @property
         @_object_mark(aliases=['v'])
