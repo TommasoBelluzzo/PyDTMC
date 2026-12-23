@@ -126,25 +126,6 @@ _PAD_LABEL_SIDE = 10.0
 # FUNCTIONS #
 #############
 
-def _aggregate_spectral_amplitudes(evalues: _ct.tarray, amplitudes: _ct.tarray) -> _ct.tpair_array:
-
-    groups = []
-
-    for i, evalue in enumerate(evalues):
-
-        for group in groups:
-            if _np.all(_np.abs(evalues[group] - evalue) <= _c.FTOL):
-                group.append(i)
-                break
-        else:
-            groups.append([i])
-
-    evalues = _np.array([_np.mean(evalues[group]) for group in groups])
-    amplitudes = _np.array([_np.sum(amplitudes[group]) for group in groups])
-
-    return evalues, amplitudes
-
-
 # noinspection PyTypeChecker
 def _decode_graphviz_image(graph: _pyd.Dot, dpi: int, oversampling: int = 1) -> _ct.tarray:
 
@@ -478,7 +459,7 @@ def _fit_graph_bounds(ax: _mplp.Axes) -> None:
 
 def _generate_hmm_extended(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, edges_label: bool) -> _pyd.Dot:
 
-    magnitude = _n.calculate_magnitude(hmm.p, hmm.e)
+    magnitude = _get_probability_magnitude(hmm.p, hmm.e)
     node_colors = _get_colors(hmm.n) if nodes_color else []
     edge_colors = list(node_colors) if nodes_color else []
 
@@ -561,7 +542,7 @@ def _generate_hmm_extended(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, 
 
 def _generate_hmm_standard(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, edges_label: bool) -> _ct.ttup_any:
 
-    magnitude = _n.calculate_magnitude(hmm.p, hmm.e)
+    magnitude = _get_probability_magnitude(hmm.p, hmm.e)
     node_colors = _get_colors(hmm.n) if nodes_color else []
     edge_colors = list(node_colors) if nodes_color else []
 
@@ -647,7 +628,7 @@ def _generate_hmm_standard(hmm: _ct.thmm, nodes_color: bool, nodes_shape: bool, 
 
 def _generate_mc_extended(mc: _ct.tmc, nodes_color: bool, nodes_shape: bool, edges_label: bool) -> _pyd.Dot:
 
-    magnitude = _n.calculate_magnitude(mc.p)
+    magnitude = _get_probability_magnitude(mc.p)
     node_colors = _get_colors(len(mc.communicating_classes)) if nodes_color else []
 
     g = _pyd.Dot(graph_type='digraph')
@@ -697,7 +678,7 @@ def _generate_mc_extended(mc: _ct.tmc, nodes_color: bool, nodes_shape: bool, edg
 
 def _generate_mc_standard(mc: _ct.tmc, nodes_color: bool, nodes_shape: bool, edges_label: bool) -> _ct.ttup_any:
 
-    magnitude = _n.calculate_magnitude(mc.p)
+    magnitude = _get_probability_magnitude(mc.p)
     node_colors = _get_colors(len(mc.communicating_classes)) if nodes_color else []
 
     g = mc.to_graph()
@@ -1078,6 +1059,24 @@ def _get_polygons_flows(q: _ct.tarray, d: _ct.tarray, bb: _ct.tarray, colors: _c
     return polygons
 
 
+def _get_probability_magnitude(*arrays: _ct.tarray) -> int:
+
+    magnitudes = []
+
+    for array in arrays:
+
+        array_positive = array[array > 0.0]
+
+        if array_positive.size > 0:
+            element_minimum = _np.min(array_positive).item()
+            element_magnitude = int(-_mt.floor(_mt.log10(element_minimum)))
+            magnitudes.append(element_magnitude)
+
+    magnitude = max(1, min(max(magnitudes), 4))
+
+    return magnitude
+
+
 def _get_ticks_steps(length: int, interval: int = 1, offset: int = 0, cell_boundaries: bool = False, cell_centered: bool = True) -> tuple:
 
     tick_step = 1
@@ -1318,7 +1317,7 @@ def plot_correlation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states
 
         evalues = mc.eigenvalues
         amplitude_scale = _np.max(_np.abs(amplitudes))
-        evalues, amplitudes = _aggregate_spectral_amplitudes(evalues, amplitudes)
+        evalues, amplitudes = _n.aggregate_spectral_amplitudes(evalues, amplitudes)
         magnitudes = _np.abs(amplitudes)
         maximum = _np.max(magnitudes)
 
@@ -1869,7 +1868,7 @@ def plot_relaxation_fingerprint(mc: _ct.tmc, time_points: _ct.tlist_int, states:
 
         evalues = mc.eigenvalues
         amplitude_scale = _np.max(_np.abs(amplitudes))
-        evalues, amplitudes = _aggregate_spectral_amplitudes(evalues, amplitudes)
+        evalues, amplitudes = _n.aggregate_spectral_amplitudes(evalues, amplitudes)
         magnitudes = _np.abs(amplitudes)
         maximum = _np.max(magnitudes)
 

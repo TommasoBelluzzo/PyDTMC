@@ -359,20 +359,7 @@ def assess_independence(possible_states: _ct.tlist_str, states: _ct.tseq, method
     def _pearson_statistic(ps_n, ps_sequence):
 
         ps_counts = _n.count_transitions(ps_sequence, ps_n, 1, True, False)
-        ps_counts = ps_counts[_np.sum(ps_counts, axis=1) > 0, :]
-        ps_counts = ps_counts[:, _np.sum(ps_counts, axis=0) > 0]
-
-        ps_r, ps_c = ps_counts.shape
-
-        if (ps_r < 2) or (ps_c < 2):
-            return 0.0, 0
-
-        ps_row_totals = _np.sum(ps_counts, axis=1)
-        ps_column_totals = _np.sum(ps_counts, axis=0)
-        ps_expected = _np.outer(ps_row_totals, ps_column_totals) / _np.sum(ps_counts)
-
-        ps_statistic = float(_np.sum((ps_counts - ps_expected)**2.0 / ps_expected))
-        ps_dof = (ps_r - 1) * (ps_c - 1)
+        ps_statistic, ps_dof = _n.pearson_statistic(ps_counts)
 
         return ps_statistic, ps_dof
 
@@ -456,22 +443,10 @@ def assess_markov_property(possible_states: _ct.tlist_str, states: _ct.tseq, met
 
         for state in range(ps_n):
 
-            ct = counts[:, state, :]
-            ct = ct[_np.sum(ct, axis=1) > 0, :]
-            ct = ct[:, _np.sum(ct, axis=0) > 0]
+            statistic, dof = _n.pearson_statistic(counts[:, state, :])
 
-            r, c = ct.shape[0], ct.shape[1]
-
-            if r < 2 or c < 2:
-                continue
-
-            row_totals = _np.sum(ct, axis=1)
-            column_totals = _np.sum(ct, axis=0)
-
-            expected = _np.outer(row_totals, column_totals) / _np.sum(ct)
-
-            ps_statistic += float(_np.sum((ct - expected)**2.0 / expected))
-            ps_dof += (r - 1) * (c - 1)
+            ps_statistic += statistic
+            ps_dof += dof
 
         ps_statistic = float(ps_statistic)
 
@@ -1170,23 +1145,6 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
     :raises ValueError: if the observed sequences contain no valid time-lagged pairs.
     """
 
-    def _inverse_sqrt(is_matrix):
-
-        is_evalues, is_evectors = _npl.eigh(is_matrix)
-
-        is_tolerance = _c.EPS * len(is_evalues) * max(1.0, _np.max(is_evalues))  # pylint: disable=no-member
-        is_positive = is_evalues > is_tolerance
-
-        if not _np.any(is_positive):
-            return _np.zeros_like(is_matrix)
-
-        is_vectors = is_evectors[:, is_positive]
-        is_values = is_evalues[is_positive]**-0.5
-
-        is_isqrt = _np.dot((is_vectors * is_values), _np.transpose(is_vectors))
-
-        return is_isqrt
-
     try:
 
         method = _v.validate_enumerator(method, ['vamp1', 'vamp2'])
@@ -1224,8 +1182,8 @@ def assess_vamp_score(method: str, possible_states: _ct.tlist_str, state_sequenc
         c01 -= _np.outer(mean_initial, mean_lagged)
         c11 -= _np.outer(mean_lagged, mean_lagged)
 
-    inverse00 = _inverse_sqrt(c00)
-    inverse11 = _inverse_sqrt(c11)
+    inverse00 = _n.inverse_sqrt(c00)
+    inverse11 = _n.inverse_sqrt(c11)
 
     operator = _np.dot(_np.dot(inverse00, c01), inverse11)
     svalues = _npl.svd(operator, compute_uv=False)

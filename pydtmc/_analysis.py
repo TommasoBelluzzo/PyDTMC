@@ -1100,13 +1100,6 @@ def hmm_block_entropy(hmm: _ct.thmm, length: int) -> _ct.tarray:
 
 def hmm_entropy(hmm: _ct.thmm, target: str, conditional: bool) -> _ct.tarray:
 
-    def _entropy(probabilities):
-
-        probabilities = probabilities[probabilities > 0.0]
-        hv = float(-_np.sum(probabilities * _np.log(probabilities)))
-
-        return hv
-
     e, pi = hmm.e, hmm.pi
 
     h = _np.zeros(len(pi), dtype=float)
@@ -1118,17 +1111,17 @@ def hmm_entropy(hmm: _ct.thmm, target: str, conditional: bool) -> _ct.tarray:
             if conditional:
                 q = _np.dot(pi_current, e)
                 joint = pi_current[:, _np.newaxis] * e
-                value = _entropy(joint) - _entropy(q)
+                value = _n.entropy(joint) - _n.entropy(q)
             else:
-                value = _entropy(pi_current)
+                value = _n.entropy(pi_current)
 
         else:
 
             if conditional:
-                value = float(_np.dot(pi_current, [_entropy(row) for row in e]))
+                value = float(_np.dot(pi_current, [_n.entropy(row) for row in e]))
             else:
                 q = _np.dot(pi_current, e)
-                value = _entropy(q)
+                value = _n.entropy(q)
 
         h[index] = value
 

@@ -98,17 +98,6 @@ from .exceptions import (
 
 # PRIVATE HELPERS
 
-def _combination_index(combination: tuple, n: int) -> int:
-
-    k = len(combination)
-    index = _mt.comb(n, k) - 1
-
-    for i, value in enumerate(combination):
-        index -= _mt.comb(n - value - 1, k - i)
-
-    return index
-
-
 def _create_aggregated_labels(states: _ct.tlist_str, partition: _ct.tlists_int) -> _ct.tlist_str:
 
     labels = [','.join(map(states.__getitem__, block)) for block in partition]
@@ -117,23 +106,6 @@ def _create_aggregated_labels(states: _ct.tlist_str, partition: _ct.tlists_int) 
         labels = _u.create_labels(len(partition), prefix='A')
 
     return labels
-
-
-def _permutation_index(permutation: tuple) -> int:
-
-    size = len(permutation)
-    remaining = list(range(size))
-
-    index = 0
-
-    for i, value in enumerate(permutation):
-
-        position = remaining.index(value)
-        index = index * (size - i) + position
-
-        remaining.pop(position)
-
-    return index
 
 
 def _spectral_aggregation_bottom_up(p: _ct.tarray, pi: _ct.tarray, s: int) -> _ct.tmc_gen_x:
@@ -1345,7 +1317,7 @@ def mc_card_shuffling(model: str, n: int) -> _ct.tmc_gen_x:
     for permutation, probability in _transitions():
         for i, state in enumerate(_it.permutations(positions)):
             next_state = tuple(state[j] for j in permutation)
-            j = _permutation_index(next_state)
+            j = _n.permutation_index(next_state)
             p[i, j] += probability
 
     states = ['_'.join(str(i) for i in permutation) for permutation in _it.permutations(range(1, n + 1))]
@@ -1496,7 +1468,7 @@ def mc_exclusion_process(n: int, k: int, p_right: float) -> _ct.tmc_gen_x:
                     p[i, i] += probability
                 else:
                     next_state = tuple(sorted((occupied - {s}) | {t}))
-                    j = _combination_index(next_state, n)
+                    j = _n.combination_index(next_state, n)
                     p[i, j] += probability
 
     states = [''.join('1' if i in configuration else '0' for i in range(n)) for configuration in _it.combinations(range(n), k)]
