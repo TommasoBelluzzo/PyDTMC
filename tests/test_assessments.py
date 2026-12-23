@@ -32,7 +32,7 @@ from pydtmc.assessments import (
     assess_vamp_score as _assess_vamp_score
 )
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -223,7 +223,7 @@ def test_assess_time_homogeneity(possible_states, states, blocks, significance, 
 def test_assess_transition_covariance(possible_states, state_sequences, prior, state, lag, overlapping, value):
 
     actual = _assess_transition_covariance(possible_states, state_sequences, prior, state, lag, overlapping)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -233,6 +233,7 @@ def test_assess_transition_covariance(possible_states, state_sequences, prior, s
 
         _npt.assert_array_equal(matrix, _np.transpose(matrix))
         _npt.assert_allclose(_np.sum(matrix, axis=1), 0.0, rtol=0.0, atol=1e-12)
+
         assert _np.all(_np.diag(matrix) >= 0.0)
         assert _np.all(_npl.eigvalsh(matrix) >= -1e-12)
 

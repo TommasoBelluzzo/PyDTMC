@@ -16,7 +16,7 @@ import numpy.testing as _npt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
 
@@ -28,7 +28,7 @@ from pydtmc import (
 def test_decode(p, e, symbols, initial_status, use_scaling, value):
 
     hmm = _HiddenMarkovModel(p, e)
-    initial_status = _np.array(initial_status) if isinstance(initial_status, list) else initial_status
+    initial_status = _np.array(initial_status, dtype=float) if isinstance(initial_status, list) else initial_status
 
     decoding = hmm.decode(symbols, initial_status, use_scaling)
 
@@ -47,29 +47,29 @@ def test_decode(p, e, symbols, initial_status, use_scaling, value):
         assert actual == expected
 
         actual = decoding[1]
-        expected = _np.array(value[1])
+        expected = _np.array(value[1], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = decoding[2]
-        expected = _np.array(value[2])
+        expected = _np.array(value[2], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = decoding[3]
-        expected = _np.array(value[3])
+        expected = _np.array(value[3], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = decoding[4]
-        expected = _np.array(value[4])
+        expected = _np.array(value[4], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         if use_scaling:
 
             actual = decoding[5]
-            expected = _np.array(value[5])
+            expected = _np.array(value[5], dtype=float)
 
             _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
@@ -87,15 +87,19 @@ def test_decode_backward_probability_overflow():
 
         actual = decoding[0]
         expected = 10.0 * _np.log(epsilon)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[1]
         expected = _np.array([[1.0] * 10, [0.0] * 10], dtype=float)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[2]
+
         expected = _np.zeros((2, 2, 9), dtype=float)
         expected[0, 0, :] = 1.0
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
@@ -119,16 +123,20 @@ def test_decode_competing_trajectories_underflow():
 
                 actual = decoding[0]
                 expected = length * (_np.log(epsilon) + _np.log1p(-epsilon))
+
                 _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
 
                 actual = decoding[1]
-                expected = _np.full((2, len(symbols)), 0.5)
+                expected = _np.full((2, len(symbols)), 0.5, dtype=float)
+
                 _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
 
                 actual = decoding[2]
+
                 expected = _np.zeros((2, 2, len(symbols) - 1), dtype=float)
                 expected[0, 0, :] = 0.5
                 expected[1, 1, :] = 0.5
+
                 _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
 
 
@@ -147,15 +155,19 @@ def test_decode_intermediate_underflow():
 
             actual = decoding[0]
             expected = _np.log(0.5) + (2.0 * _np.log(epsilon)) + _np.log1p(-epsilon)
+
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Scaling: {use_scaling}')
 
             actual = decoding[1]
-            expected = _np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]])
+            expected = _np.array([[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]], dtype=float)
+
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Scaling: {use_scaling}')
 
             actual = decoding[2]
+
             expected = _np.zeros((2, 2, 2), dtype=float)
             expected[1, 1, :] = 1.0
+
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Scaling: {use_scaling}')
 
 
@@ -198,10 +210,12 @@ def test_decode_small_initial_state_probability():
 
         actual = decoding[0]
         expected = _np.log(epsilon)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[1]
         expected = _np.array([[0.0, 0.0], [1.0, 1.0]], dtype=float)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
@@ -218,21 +232,24 @@ def test_decode_small_transition_emission_probability():
 
         actual = decoding[0]
         expected = 2.0 * _np.log(epsilon)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[1]
         expected = _np.array([[1.0, 0.0], [0.0, 1.0]], dtype=float)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = decoding[2]
         expected = _np.array([[[0.0], [1.0]], [[0.0], [0.0]]], dtype=float)
+
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_decode_sparse_transition_support():
 
-    p = _np.array([[0.8, 0.2, 0.0], [0.0, 0.7, 0.3], [0.4, 0.0, 0.6]])
-    e = _np.array([[0.7, 0.3], [0.4, 0.6], [0.2, 0.8]])
+    p = _np.array([[0.8, 0.2, 0.0], [0.0, 0.7, 0.3], [0.4, 0.0, 0.6]], dtype=float)
+    e = _np.array([[0.7, 0.3], [0.4, 0.6], [0.2, 0.8]], dtype=float)
     hmm = _HiddenMarkovModel(p, e)
 
     symbols = [0, 1, 0, 1, 1, 0]
@@ -267,14 +284,17 @@ def test_decode_sparse_transition_support():
 
         actual = decoding[0]
         expected = _np.log(probability)
+
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
         actual = decoding[1]
         expected = posterior
+
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
         actual = decoding[2]
         expected = posterior_transitions
+
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
 
@@ -359,13 +379,13 @@ def test_predict_viterbi_bruteforce():
     for p, e, symbols in models:
 
         hmm = _HiddenMarkovModel(p, e)
-        p = _np.array(p)
-        e = _np.array(e)
+        p = _np.array(p, dtype=float)
+        e = _np.array(e, dtype=float)
 
         initial_distributions = [
-            _np.ones(hmm.n) / hmm.n,
-            _np.eye(hmm.n)[0],
-            _np.eye(hmm.n)[-1]
+            _np.ones(hmm.n, dtype=float) / hmm.n,
+            _np.eye(hmm.n, dtype=float)[0],
+            _np.eye(hmm.n, dtype=float)[-1]
         ]
 
         for initial_distribution in initial_distributions:
@@ -445,7 +465,7 @@ def test_propagate(p, e, target, steps, initial_status, output_last, value):
     distributions = distributions if isinstance(distributions, list) else [distributions]
 
     actual = _np.vstack(distributions)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected)
 
@@ -455,7 +475,7 @@ def test_sequence_probability(p, e, symbols, initial_status, value):
     hmm = _HiddenMarkovModel(p, e)
 
     actual = hmm.sequence_probability(symbols, initial_status)
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
 

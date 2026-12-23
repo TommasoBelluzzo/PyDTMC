@@ -221,7 +221,7 @@ def test_cached_method_mutability():
         @_cached_method
         def value(self, statistic):  # pylint: disable=unused-argument
             self.calls += 1
-            return [_np.array([1.0, 2.0, 3.0])]
+            return [_np.array([1.0, 2.0, 3.0], dtype=float)]
 
     sample = Sample()
 
@@ -233,7 +233,7 @@ def test_cached_method_mutability():
     assert sample.calls == 1
 
     actual1[0][0] = 99.0
-    actual1.append(_np.array([4.0]))
+    actual1.append(_np.array([4.0], dtype=float))
 
     assert len(actual2) == 1
     _npt.assert_array_equal(actual2[0], [1.0, 2.0, 3.0])
@@ -346,7 +346,7 @@ def test_cached_property_mutability():
         @_cached_property
         def value(self):
             self.calls += 1
-            return [_np.array([1.0, 2.0, 3.0])]
+            return [_np.array([1.0, 2.0, 3.0], dtype=float)]
 
     sample = Sample()
 
@@ -358,7 +358,7 @@ def test_cached_property_mutability():
     assert sample.calls == 1
 
     actual1[0][0] = 99.0
-    actual1.append(_np.array([4.0]))
+    actual1.append(_np.array([4.0], dtype=float))
 
     assert len(actual2) == 1
     _npt.assert_array_equal(actual2[0], [1.0, 2.0, 3.0])

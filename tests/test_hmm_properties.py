@@ -12,7 +12,7 @@ import numpy.testing as _npt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
 
@@ -23,8 +23,8 @@ from pydtmc import (
 
 def test_hash_equality_matrix_preservation():
 
-    p = _np.array([[1.00, -0.00], [0.25, 0.75]])
-    e = _np.array([[0.50, 0.50, -0.00], [-0.00, 0.25, 0.75]])
+    p = _np.array([[1.00, -0.00], [0.25, 0.75]], dtype=float)
+    e = _np.array([[0.50, 0.50, -0.00], [-0.00, 0.25, 0.75]], dtype=float)
     hmm = _HiddenMarkovModel(p, e)
 
     expected = (hmm.p.tobytes(), hmm.e.tobytes())
@@ -81,7 +81,7 @@ def test_emissive_overlap(p, e, value):
     hmm = _HiddenMarkovModel(p, e)
 
     actual = hmm.emissive_overlap
-    expected = _np.array(value)
+    expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 

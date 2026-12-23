@@ -19,9 +19,10 @@ import scipy.special as _spc
 
 # Internal
 
+# noinspection PyProtectedMember
 from pydtmc import _inference as _i
 
-from pydtmc import (
+from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
 
@@ -47,23 +48,23 @@ def test_estimate(possible_states, possible_symbols, states, symbols, value):
         hmm = _HiddenMarkovModel.estimate(possible_states, possible_symbols, states, symbols)
 
         actual = hmm.p
-        expected = _np.array(value[0])
+        expected = _np.array(value[0], dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = hmm.e
-        expected = _np.array(value[1])
+        expected = _np.array(value[1], dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 # noinspection PyBroadException
 def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param, value):
 
-    p_guess = _np.array(p_guess)
-    e_guess = _np.array(e_guess)
+    p_guess = _np.array(p_guess, dtype=float)
+    e_guess = _np.array(e_guess, dtype=float)
 
     if value is None:
 
@@ -75,16 +76,16 @@ def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, 
         hmm = _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
 
         actual = hmm.p
-        expected = _np.array(value[0])
+        expected = _np.array(value[0], dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
         actual = hmm.e
-        expected = _np.array(value[1])
+        expected = _np.array(value[1], dtype=float)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_fit_baum_welch_small_initial_emission_probability():
@@ -101,11 +102,10 @@ def test_fit_baum_welch_small_initial_emission_probability():
         )
 
         assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
-        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
-
         _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
-        _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
+        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
+        _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
         assert hmm.e[0, 1] == 0.0
 
 
@@ -126,11 +126,17 @@ def test_fit_extreme_regularization():
             p_guess, e_guess, symbols, regularization=1e308
         )
 
-        _npt.assert_allclose(hmm.p, p_guess, rtol=0.0, atol=1e-14)
-        _npt.assert_allclose(hmm.e, e_guess, rtol=0.0, atol=1e-14)
+        actual = hmm.p
+        expected = p_guess
 
-        _assert_stochastic_matrix(hmm.p)
-        _assert_stochastic_matrix(hmm.e)
+        _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=0.0, atol=1e-14)
+
+        actual = hmm.e
+        expected = e_guess
+
+        _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=0.0, atol=1e-14)
 
 
 def test_fit_extreme_regularization_support():
@@ -150,55 +156,43 @@ def test_fit_extreme_regularization_support():
             p_guess, e_guess, symbols, regularization=1e308
         )
 
-        _npt.assert_array_equal(hmm.p, p_guess)
-        _npt.assert_allclose(hmm.e, e_guess, rtol=0.0, atol=1e-14)
+        actual = hmm.p
+        expected = p_guess
 
-        _assert_stochastic_matrix(hmm.p)
-        _assert_stochastic_matrix(hmm.e)
+        _assert_stochastic_matrix(actual)
+        _npt.assert_array_equal(actual, expected)
+
+        actual = hmm.e
+        expected = e_guess
+
+        _assert_stochastic_matrix(actual)
+        _npt.assert_allclose(actual, expected, rtol=0.0, atol=1e-14)
 
 
 def test_fit_hard_assignment_counts():
 
-    p_guess = [[0.5, 0.5], [0.5, 0.5]]
-    e_guess = [[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]]
+    p_guess = _np.array([[0.5, 0.5], [0.5, 0.5]], dtype=float)
+    e_guess = _np.array([[0.5, 0.5, 0.0], [0.0, 0.0, 1.0]], dtype=float)
 
     cases = [
         (
             [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.0,
-            [
-                [0.57142857, 0.42857143],
-                [0.50000000, 0.50000000]
-            ],
-            [
-                [0.42857143, 0.57142857, 0.00000000],
-                [0.00000000, 0.00000000, 1.00000000]
-            ]
+            [[0.57142857, 0.42857143], [0.50000000, 0.50000000]],
+            [[0.42857143, 0.57142857, 0.00000000], [0.00000000, 0.00000000, 1.00000000]]
         ),
         (
             [[0, 0, 0, 1, 1, 2, 2], [1, 2, 1, 2]], 0.5,
-            [
-                [0.5625, 0.4375],
-                [0.5000, 0.5000]
-            ],
-            [
-                [0.4375, 0.5625, 0.0000],
-                [0.0000, 0.0000, 1.0000]
-            ]
+            [[0.5625, 0.4375], [0.5000, 0.5000]],
+            [[0.4375, 0.5625, 0.0000], [0.0000, 0.0000, 1.0000]]
         ),
         (
             [0, 0, 0, 1, 1, 2, 2], 0.5,
-            [
-                [0.75, 0.25],
-                [0.25, 0.75]
-            ],
-            [
-                [0.58333333, 0.41666667, 0.00000000],
-                [0.00000000, 0.00000000, 1.00000000]
-            ]
+            [[0.75, 0.25], [0.25, 0.75]],
+            [[0.58333333, 0.41666667, 0.00000000], [0.00000000, 0.00000000, 1.00000000]]
         )
     ]
 
-    for symbols, regularization, p_expected, e_expected in cases:
+    for symbols, regularization, value_p, value_e in cases:
 
         for fitting_type in ['map', 'mle', 'vit']:
 
@@ -207,11 +201,17 @@ def test_fit_hard_assignment_counts():
                 p_guess, e_guess, symbols, regularization=regularization
             )
 
-            _npt.assert_allclose(hmm.p, p_expected, rtol=1e-5, atol=1e-8)
-            _npt.assert_allclose(hmm.e, e_expected, rtol=1e-5, atol=1e-8)
+            actual = hmm.p
+            expected = _np.array(value_p, dtype=float)
 
-            _assert_stochastic_matrix(hmm.p)
-            _assert_stochastic_matrix(hmm.e)
+            _assert_stochastic_matrix(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+            actual = hmm.e
+            expected = _np.array(value_e, dtype=float)
+
+            _assert_stochastic_matrix(actual)
+            _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_fit_oem_small_transition_emission_probability():
@@ -248,11 +248,10 @@ def test_fit_oem_multiple_sequences_small_initial_emission_probability():
         )
 
         assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
-        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
-
         _assert_stochastic_matrix(hmm.p)
-        _assert_stochastic_matrix(hmm.e)
 
+        assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
+        _assert_stochastic_matrix(hmm.e)
         assert hmm.e[0, 1] == 0.0
 
 
@@ -270,22 +269,22 @@ def test_fit_oem_small_initial_emission_probability():
         )
 
         assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
+        _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
-        assert hmm.e[0, 1] == 0.0
-
-        _npt.assert_allclose(_np.sum(hmm.p, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
         _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+        assert hmm.e[0, 1] == 0.0
 
 
 def test_fit_variational_bayes_log_weights():
 
-    p = _np.array([[0.2, 0.1], [0.4, 0.3]])
-    e = _np.array([[0.2, 0.3], [0.3, 0.1]])
-    initial_distribution = _np.array([0.6, 0.4])
+    p = _np.array([[0.2, 0.1], [0.4, 0.3]], dtype=float)
+    e = _np.array([[0.2, 0.3], [0.3, 0.1]], dtype=float)
+    initial_distribution = _np.array([0.6, 0.4], dtype=float)
     symbols = [0, 1, 0]
 
-    expected_p, expected_e = _np.zeros_like(p), _np.zeros_like(e)
+    expected_p = _np.zeros_like(p, dtype=float)
+    expected_e = _np.zeros_like(e, dtype=float)
     expected_partition = 0.0
 
     for states in _it.product(range(2), repeat=len(symbols)):
@@ -348,11 +347,12 @@ def test_fit_variational_bayes_monotonicity():
 
         return ec_result
 
-    p = _np.array([[0.70, 0.30], [0.25, 0.75]])
-    e = _np.array([[0.85, 0.15], [0.20, 0.80]])
+    p = _np.array([[0.70, 0.30], [0.25, 0.75]], dtype=float)
+    e = _np.array([[0.85, 0.15], [0.20, 0.80]], dtype=float)
 
     regularization = 4.0
-    p_prior, e_prior = 1.0 + regularization * p, 1.0 + regularization * e
+    p_prior = 1.0 + (regularization * p)
+    e_prior = 1.0 + (regularization * e)
 
     counts, elbo = [], []
     expected_counts = _i.hmm_expected_counts

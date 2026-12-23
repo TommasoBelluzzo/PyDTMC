@@ -594,33 +594,85 @@ def normalize_matrix(m: _ct.tarray, zero_policy: str = 'raise') -> _ct.tarray:
     return m
 
 
-def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, reference: int) -> _ct.tarray:
+def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, states: _ct.tarray | _ct.tlist_int, exit_probabilities: _ct.oarray = None) -> _ct.tarray:
 
-    b = _np.copy(b)
-
-    states = _np.delete(_np.arange(p.shape[0]), reference)
+    states = _np.asarray(states, dtype=int)
     count = states.size
 
-    q = p[_np.ix_(states, states)].copy()
+    b = _np.array(b, dtype=float, copy=True)
+    vector = b.ndim == 1
+
+    if vector:
+        b = b[:, _np.newaxis]
+
+    q = _np.array(p[_np.ix_(states, states)], dtype=float, copy=True)
     _np.fill_diagonal(q, 0.0)
 
-    exits = p[states, reference].copy()
-    pivots = _np.zeros(count, dtype=float)
+    complement = _np.ones(p.shape[0], dtype=bool)
+    complement[states] = False
+
+    exits = _np.sum(p[_np.ix_(states, complement)], axis=1, dtype=float)
+
+    if exit_probabilities is not None:
+        exits += exit_probabilities[states]
+
+    scales = _np.sum(q, axis=1) + exits
+
+    if _np.any(scales == 0.0):
+        raise _npl.LinAlgError('The restricted system is singular.')
+
+    q /= scales[:, _np.newaxis]
+    exits /= scales
+    b /= scales[:, _np.newaxis]
+
+    if (count > 0) and _np.all(_np.isfinite(b)):
+
+        a = -q
+        _np.fill_diagonal(a, 1.0)
+
+        norm = float(_npl.norm(a, ord=1))
+
+        getrf, gecon = _spl.get_lapack_funcs(('getrf', 'gecon'), (a,))
+        lu, pivots, info = getrf(a, overwrite_a=True)
+
+        if (info == 0) and _np.array_equal(pivots, _np.arange(count)):
+
+            rcond, info = gecon(lu, norm, norm='1')
+
+            if (info == 0) and _np.isfinite(rcond) and (rcond >= (_c.EPS / 1e-8)):
+
+                x = _spl.lu_solve((lu, pivots), b, check_finite=False)
+
+                if _np.all(_np.isfinite(x)) and ((not _np.all(b >= 0.0)) or _np.all(x >= 0.0)):
+                    return x[:, 0] if vector else x
 
     for k in range(count):
 
-        pivots[k] = _np.sum(q[k, k + 1:]) + exits[k]
+        pivot = _np.sum(q[k, k + 1:]) + exits[k]
 
-        factors = q[k + 1:, k] / pivots[k]
+        if pivot == 0.0:
+            raise _npl.LinAlgError('The restricted system is singular.')
 
-        q[k + 1:, k + 1:] += factors[:, _np.newaxis] * q[k, k + 1:]
+        q[k, k + 1:] /= pivot
+        exits[k] /= pivot
+        b[k, :] /= pivot
+
+        incoming = q[k + 1:, k]
+
+        q[k + 1:, k + 1:] += incoming[:, _np.newaxis] * q[k, k + 1:]
         _np.fill_diagonal(q[k + 1:, k + 1:], 0.0)
 
-        exits[k + 1:] += factors * exits[k]
-        b[k + 1:, :] += factors[:, _np.newaxis] * b[k, :]
+        exits[k + 1:] += incoming * exits[k]
+        updated = _np.flatnonzero(incoming) + k + 1
+        b[updated, :] += q[updated, k, _np.newaxis] * b[k, :]
 
     for k in reversed(range(count)):
-        b[k, :] = (b[k, :] + _np.dot(q[k, k + 1:], b[k + 1:, :])) / pivots[k]
+
+        updated = _np.flatnonzero(q[k, k + 1:]) + k + 1
+        b[k, :] += _np.dot(q[k, updated], b[updated, :])
+
+    if vector:
+        b = b[:, 0]
 
     return b
 

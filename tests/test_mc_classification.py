@@ -12,7 +12,7 @@ import numpy.testing as _npt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 

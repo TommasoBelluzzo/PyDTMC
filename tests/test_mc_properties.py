@@ -687,6 +687,24 @@ def test_occupation_matrix(p, occupation_matrix, occupation_trace):
         assert actual == expected
 
 
+def test_occupation_matrix_nearly_closed_class():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        mc = _MarkovChain([
+            [0.5, 0.5, 0.0],
+            [0.5, 0.5 - epsilon, epsilon],
+            [0.0, 0.0, 1.0]
+        ])
+
+        actual = mc.occupation_matrix
+
+        expected = _np.full((2, 2), 1.0 / epsilon)
+        expected[0, 0] += 2.0
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
+
+
 def test_occupation_matrix_small_escape_probability():
 
     for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:

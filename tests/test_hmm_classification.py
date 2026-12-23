@@ -7,7 +7,7 @@
 
 # Internal
 
-from pydtmc import (
+from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
 

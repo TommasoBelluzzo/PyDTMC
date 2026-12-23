@@ -12,8 +12,11 @@ import numpy.testing as _npt
 
 # Internal
 
-from pydtmc import (
-    HiddenMarkovModel as _HiddenMarkovModel,
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 
@@ -175,8 +178,8 @@ def test_aliased_properties_hmm_caching():
     from pydtmc import _numerical as _numerical_module
     from unittest.mock import patch as _patch
 
-    p = _np.array([[0.8, 0.2], [0.3, 0.7]])
-    e = _np.array([[0.7, 0.3], [0.4, 0.6]])
+    p = _np.array([[0.8, 0.2], [0.3, 0.7]], dtype=float)
+    e = _np.array([[0.7, 0.3], [0.4, 0.6]], dtype=float)
 
     for first, second in [
         ('pi', 'stationary_distributions'),
@@ -223,7 +226,7 @@ def test_aliased_properties_mc_caching():
     from pydtmc import _numerical as _numerical_module
     from unittest.mock import patch as _patch
 
-    p = _np.array([[0.8, 0.2], [0.3, 0.7]])
+    p = _np.array([[0.8, 0.2], [0.3, 0.7]], dtype=float)
 
     for first, second in [
         ('pi', 'stationary_distributions'),

@@ -10,6 +10,7 @@ __all__ = [
     'texc', 'oexc',
     'tgraph', 'ograph',
     'tgraphs', 'ographs',
+    'titer', 'oiter',
     'tpath', 'opath',
     'tplot', 'oplot',
     'trand', 'orand',
@@ -166,6 +167,9 @@ ograph = _tp.Optional[tgraph]
 
 tgraphs = _tp.Union[tgraph, _nx.MultiDiGraph]
 ographs = _tp.Optional[tgraphs]
+
+titer = _tp.Iterator
+oiter = _tp.Optional[titer]
 
 tpath = _tp.Union[str, _pl.Path]
 opath = _tp.Optional[tpath]

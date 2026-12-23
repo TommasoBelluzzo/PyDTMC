@@ -16,9 +16,15 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
-    HiddenMarkovModel as _HiddenMarkovModel,
-    MarkovChain as _MarkovChain,
+from pydtmc.hidden_markov_model import (
+    HiddenMarkovModel as _HiddenMarkovModel
+)
+
+from pydtmc.markov_chain import (
+    MarkovChain as _MarkovChain
+)
+
+from pydtmc.plotting import (
     plot_comparison as _plot_comparison,
     plot_convergence as _plot_convergence,
     plot_correlation_fingerprint as _plot_correlation_fingerprint,

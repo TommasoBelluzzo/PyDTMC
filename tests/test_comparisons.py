@@ -19,7 +19,7 @@ from pydtmc.comparisons import (
     calculate_transition_divergence as _calculate_transition_divergence
 )
 
-from pydtmc import (
+from pydtmc.markov_chain import (
     MarkovChain as _MarkovChain
 )
 

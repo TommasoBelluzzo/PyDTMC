@@ -90,7 +90,6 @@ import collections as _cl
 import heapq as _hq
 import itertools as _it
 import math as _mt
-import typing as _tp
 
 # Libraries
 
@@ -143,7 +142,7 @@ def _build_observable_matrix(p: _ct.tarray, observable: _ct.tobsv, observable_pa
     return g
 
 
-def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct.tlist_int) -> _tp.Iterator[_tp.Tuple[_ct.ttup_int, float]]:
+def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct.tlist_int) -> _ct.titer:
 
     size = rf.shape[0]
 
@@ -213,13 +212,10 @@ def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct
 
 def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray) -> _ct.tany:
 
-    a = _n.build_restricted_system(p, states)
     b = _np.ones(states.size, dtype=float)
 
-    lu, piv = _spl.lu_factor(a)
-
-    mean = _spl.lu_solve((lu, piv), b)
-    second_moment = _spl.lu_solve((lu, piv), (2.0 * mean) - b)
+    mean = _n.solve_restricted_system(p, b, states)
+    second_moment = _n.solve_restricted_system(p, (2.0 * mean) - b, states)
 
     variance = _n.clean_variance(second_moment - mean**2.0)
 
@@ -235,7 +231,7 @@ def _stable_fundamental_matrix(mc: _ct.tmc) -> _ct.tarray:
     states = _np.delete(_np.arange(size, dtype=int), reference)
     count = states.size
 
-    b = _n.solve_restricted_system(p, _np.eye(count, dtype=float), reference)
+    b = _n.solve_restricted_system(p, _np.eye(count, dtype=float), states)
 
     g = _np.zeros((size, size), dtype=float)
     g[_np.ix_(states, states)] = b
@@ -385,7 +381,11 @@ def hmm_hitting_probabilities(hmm: _ct.thmm, targets: _ct.tlist_int) -> _ct.tarr
     n = p.shape[0]
 
     r = _np.sum(e[:, targets], axis=1)
-    q = (1.0 - r[:, _np.newaxis]) * p
+
+    complement = _np.ones(e.shape[1], dtype=bool)
+    complement[targets] = False
+
+    q = _np.sum(e[:, complement], axis=1, keepdims=True) * p
 
     initial = _np.flatnonzero(r > 0.0)
     reachable = _n.verify_reachability(q, initial)
@@ -395,9 +395,7 @@ def hmm_hitting_probabilities(hmm: _ct.thmm, targets: _ct.tlist_int) -> _ct.tarr
     hp = _np.zeros(n, dtype=float)
 
     if solve.size > 0:
-        a = _np.eye(solve.size) - q[_np.ix_(solve, solve)]
-        b = r[solve]
-        hp[solve] = _npl.solve(a, b)
+        hp[solve] = _n.solve_restricted_system(q, r[solve], solve, r)
 
     hp = _np.clip(hp, 0.0, 1.0)
 
@@ -406,23 +404,24 @@ def hmm_hitting_probabilities(hmm: _ct.thmm, targets: _ct.tlist_int) -> _ct.tarr
 
 def mc_absorption_probabilities(mc: _ct.tmc, initial_distribution: _ct.oarray = None) -> _ct.oarray:
 
-    om = mc.occupation_matrix
-
-    if om is None:
+    if (not mc.is_absorbing) or (len(mc.transient_states) == 0):
         return None
 
     p, states = mc.p, mc.states
     states_indices = {state: index for index, state in enumerate(states)}
     transient_indices = [states_indices[state] for state in mc.transient_states]
 
-    ap = _np.zeros((len(mc.recurrent_classes), len(transient_indices)), dtype=float)
+    b = _np.zeros((len(transient_indices), len(mc.recurrent_classes)), dtype=float)
 
     for i, recurrent_class in enumerate(mc.recurrent_classes):
 
         recurrent_indices = [states_indices[state] for state in recurrent_class]
         r = p[_np.ix_(transient_indices, recurrent_indices)]
 
-        ap[i, :] = _np.dot(om, _np.sum(r, axis=1))
+        b[:, i] = _np.sum(r, axis=1)
+
+    ap = _n.solve_restricted_system(p, b, transient_indices)
+    ap = _np.transpose(ap)
 
     if initial_distribution is None:
         return ap
@@ -438,18 +437,17 @@ def mc_absorption_probabilities(mc: _ct.tmc, initial_distribution: _ct.oarray = 
 
 def mc_absorption_times(mc: _ct.tmc, statistic: str) -> _ct.oarray:
 
-    om = mc.occupation_matrix
-
-    if om is None:
+    if (not mc.is_absorbing) or (len(mc.transient_states) == 0):
         return None
 
-    mean = _np.dot(om, _np.ones(om.shape[0], dtype=float))
+    states_indices = {state: index for index, state in enumerate(mc.states)}
+    transient_indices = _np.array([states_indices[state] for state in mc.transient_states], dtype=int)
 
     if statistic == 'mean':
+        mean = _n.solve_restricted_system(mc.p, _np.ones(transient_indices.size, dtype=float), transient_indices)
         return mean
 
-    second_moment = _np.dot((2.0 * om) - _np.eye(om.shape[0]), mean)
-    variance = _n.clean_variance(second_moment - mean**2.0)
+    _, variance = _hitting_times_statistics(mc.p, transient_indices)
 
     return variance
 
@@ -488,9 +486,8 @@ def mc_committor_probabilities(mc: _ct.tmc, committor_type: str, states1: _ct.tl
         s = sorted(reachable.difference(scp_states1).difference(scp_states2))
 
         if len(s) > 0:
-            a = _n.build_restricted_system(scp_p, s)
             b = _np.sum(scp_p[_np.ix_(s, scp_states2)], axis=1)
-            output[s] = _npl.solve(a, b)
+            output[s] = _n.solve_restricted_system(scp_p, b, s)
 
         output = _np.clip(output, 0.0, 1.0)
 
@@ -541,12 +538,10 @@ def mc_commute_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tlist_int
     if non_target.size > 0:
 
         r = p[_np.ix_(non_target, target)]
-        a = _n.build_restricted_system(p, non_target)
-
-        mean[non_target] = _npl.solve(a, _np.dot(r, mean[target]) + 1.0)
+        mean[non_target] = _n.solve_restricted_system(p, _np.dot(r, mean[target]) + 1.0, non_target)
 
         if statistic == 'variance':
-            second_moment[non_target] = _npl.solve(a, (2.0 * mean[non_target]) + _np.dot(r, second_moment[target]) - 1.0)
+            second_moment[non_target] = _n.solve_restricted_system(p, (2.0 * mean[non_target]) + _np.dot(r, second_moment[target]) - 1.0, non_target)
 
     mean_between = _np.dot(mu, mean[origins])
 
@@ -588,12 +583,10 @@ def mc_commute_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_int) -> 
     if non_target.size > 0:
 
         r = p[_np.ix_(non_target, target)]
-        a = _n.build_restricted_system(p, non_target)
-
-        mean[non_target, :] = _npl.solve(a, 1.0 + _np.dot(r, mean[target, :]))
+        mean[non_target, :] = _n.solve_restricted_system(p, 1.0 + _np.dot(r, mean[target, :]), non_target)
 
         if statistic == 'variance':
-            second_moment[non_target, :] = _npl.solve(a, (2.0 * mean[non_target, :]) + _np.dot(r, second_moment[target, :]) - 1.0)
+            second_moment[non_target, :] = _n.solve_restricted_system(p, (2.0 * mean[non_target, :]) + _np.dot(r, second_moment[target, :]) - 1.0, non_target)
 
     mean_to = _np.diag(mean)
 
@@ -736,9 +729,9 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
         for target in targets_unstable:
 
             states = _np.delete(_np.arange(size, dtype=int), target)
-            b = _np.ones((states.size, 1), dtype=float)
+            b = _np.ones(states.size, dtype=float)
 
-            mean[states, target] = _n.solve_restricted_system(mc.p, b, target)[:, 0]
+            mean[states, target] = _n.solve_restricted_system(mc.p, b, states)
 
         _np.fill_diagonal(mean, 0.0)
 
@@ -769,9 +762,8 @@ def mc_hitting_probabilities(mc: _ct.tmc, targets: _ct.tlist_int) -> _ct.tarray:
     solve = non_target[reachable[non_target]]
 
     if solve.size > 0:
-        a = _n.build_restricted_system(p, solve)
         b = _np.sum(p[_np.ix_(solve, target)], axis=1)
-        hp[solve] = _npl.solve(a, b)
+        hp[solve] = _n.solve_restricted_system(p, b, solve)
 
     hp = _np.clip(hp, 0.0, 1.0)
 
@@ -809,8 +801,7 @@ def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int) -> _ct
         mean[non_finite] = _np.inf
 
         if finite.size > 0:
-            ht_mean, _ = _hitting_times_statistics(p, finite)
-            mean[finite] = ht_mean
+            mean[finite] = _n.solve_restricted_system(p, _np.ones(finite.size, dtype=float), finite)
 
         return mean
 
@@ -844,11 +835,9 @@ def mc_occupation_matrix(mc: _ct.tmc, transient_states_indices: _ct.tlist_int) -
         return None
 
     indices = transient_states_indices
-
-    a = _n.build_restricted_system(mc.p, indices)
     i = _np.eye(len(indices))
 
-    om = _npl.solve(a, i)
+    om = _n.solve_restricted_system(mc.p, i, indices)
 
     return om
 
@@ -2049,11 +2038,9 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
     if discount_factor < 1.0:
 
         m = discount_factor * p
+        exits = _np.full(size, 1.0 - discount_factor, dtype=float)
 
-        a = discount_factor * _n.build_restricted_system(p, _np.arange(size, dtype=int))
-        a += (1.0 - discount_factor) * _np.eye(size, dtype=float)
-
-        ev = _npl.solve(a, m)
+        ev = _n.solve_restricted_system(m, m, _np.arange(size, dtype=int), exits)
 
         return ev
 
@@ -2067,9 +2054,8 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
 
     if len(transient_indices) > 0:
 
-        a = _n.build_restricted_system(p, transient_indices)
         q = p[_np.ix_(transient_indices, transient_indices)]
-        n = _npl.solve(a, q)
+        n = _n.solve_restricted_system(p, q, transient_indices)
 
         ev[_np.ix_(transient_indices, transient_indices)] = n
 
@@ -2112,11 +2098,10 @@ def mc_recurrence_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
 
             probabilities = p[target, other]
 
-            a = _n.build_restricted_system(p, other)
             b = _np.ones(len(other), dtype=float)
-            mean = _npl.solve(a, b)
+            mean = _n.solve_restricted_system(p, b, other)
 
-            second_moment = _npl.solve(a, (2.0 * mean) - b)
+            second_moment = _n.solve_restricted_system(p, (2.0 * mean) - b, other)
 
             mean_return = 1.0 + _np.dot(probabilities, mean)
             second_moment_return = 1.0 + (2.0 * _np.dot(probabilities, mean)) + _np.dot(probabilities, second_moment)

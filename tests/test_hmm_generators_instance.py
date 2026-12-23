@@ -13,7 +13,7 @@ import pytest as _pt
 
 # Internal
 
-from pydtmc import (
+from pydtmc.hidden_markov_model import (
     HiddenMarkovModel as _HiddenMarkovModel
 )
 
@@ -46,13 +46,13 @@ def test_restrict(p, e, states, symbols, value):
     else:
 
         actual = hmm_restricted.p
-        expected = _np.array(value[0])
+        expected = _np.array(value[0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
 
         actual = hmm_restricted.e
-        expected = _np.array(value[1])
+        expected = _np.array(value[1], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
@@ -73,13 +73,13 @@ def test_sort(p, e, states, symbols, target, key, descending, value):
         hmm_sorted = hmm.sort(target, key, descending)
 
         actual = hmm_sorted.p
-        expected = _np.array(value[0])
+        expected = _np.array(value[0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
 
         actual = hmm_sorted.e
-        expected = _np.array(value[1])
+        expected = _np.array(value[1], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
         _assert_stochastic_matrix(actual)
