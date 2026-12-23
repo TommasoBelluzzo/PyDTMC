@@ -51,6 +51,17 @@ def test_calculate_first_passage_distance(p1, p2, value_f, value_m):
         assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
+def test_calculate_first_passage_distance_overflow():
+
+    model1 = _MarkovChain([[1.0, 1e-160], [1e-160, 1.0]])
+    model2 = _MarkovChain([[1.0, 2e-160], [2e-160, 1.0]])
+
+    actual = _calculate_first_passage_distance('f', model1, model2)
+    expected = _np.sqrt(2.0) * 5e159
+
+    assert _np.isclose(actual, expected, rtol=1e-8, atol=0.0)
+
+
 def test_calculate_stationary_distance(p1, p2, value_h, value_tv):
 
     model1 = _MarkovChain(p1)

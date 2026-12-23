@@ -83,7 +83,7 @@ def test_sequence_probability(p, states, value):
     actual = mc.sequence_probability(states)
     expected = value
 
-    assert _np.isclose(actual, expected)
+    assert _np.isclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_simulate(p, seed, steps, initial_state, final_state, output_indices, value):

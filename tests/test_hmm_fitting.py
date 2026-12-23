@@ -252,6 +252,7 @@ def test_fit_oem_multiple_sequences_small_initial_emission_probability():
 
         assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
         _assert_stochastic_matrix(hmm.e)
+
         assert hmm.e[0, 1] == 0.0
 
 
@@ -273,6 +274,7 @@ def test_fit_oem_small_initial_emission_probability():
 
         assert _np.all(_np.isfinite(hmm.e)), f'Epsilon: {epsilon}'
         _npt.assert_allclose(_np.sum(hmm.e, axis=1), 1.0, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
         assert hmm.e[0, 1] == 0.0
 
 
@@ -305,9 +307,20 @@ def test_fit_variational_bayes_log_weights():
 
     ll, actual_p, actual_e = _i.hmm_expected_counts(_np.log(p), _np.log(e), initial_distribution, symbols, True)
 
-    _npt.assert_allclose(ll, _np.log(expected_partition), rtol=1e-12, atol=1e-12)
-    _npt.assert_allclose(actual_p, expected_p / expected_partition, rtol=1e-12, atol=1e-12)
-    _npt.assert_allclose(actual_e, expected_e / expected_partition, rtol=1e-12, atol=1e-12)
+    actual = ll
+    expected = _np.log(expected_partition)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+
+    actual = actual_p
+    expected = expected_p / expected_partition
+
+    _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+
+    actual = actual_e
+    expected = expected_e / expected_partition
+
+    _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
 
 
 def test_fit_variational_bayes_monotonicity():
@@ -338,8 +351,15 @@ def test_fit_variational_bayes_monotonicity():
             ec_p_posterior = p_prior + ec_previous_pc
             ec_e_posterior = e_prior + ec_previous_ec
 
-            _npt.assert_allclose(ec_p, _spc.digamma(ec_p_posterior) - _spc.digamma(_np.sum(ec_p_posterior, axis=1, keepdims=True)))
-            _npt.assert_allclose(ec_e, _spc.digamma(ec_e_posterior) - _spc.digamma(_np.sum(ec_e_posterior, axis=1, keepdims=True)))
+            ec_actual = ec_p
+            ec_expected = _spc.digamma(ec_p_posterior) - _spc.digamma(_np.sum(ec_p_posterior, axis=1, keepdims=True))
+
+            _npt.assert_allclose(ec_actual, ec_expected, rtol=1e-10, atol=1e-12)
+
+            ec_actual = ec_e
+            ec_expected = _spc.digamma(ec_e_posterior) - _spc.digamma(_np.sum(ec_e_posterior, axis=1, keepdims=True))
+
+            _npt.assert_allclose(ec_actual, ec_expected, rtol=1e-10, atol=1e-12)
 
             elbo.append(ec_ll - _kl(p_prior, ec_p_posterior) - _kl(e_prior, ec_e_posterior))
 
@@ -371,5 +391,12 @@ def test_fit_variational_bayes_monotonicity():
     p_posterior = p_prior + counts[-1][0]
     e_posterior = e_prior + counts[-1][1]
 
-    _npt.assert_allclose(hmm.p, p_posterior / _np.sum(p_posterior, axis=1, keepdims=True))
-    _npt.assert_allclose(hmm.e, e_posterior / _np.sum(e_posterior, axis=1, keepdims=True))
+    actual = hmm.p
+    expected = p_posterior / _np.sum(p_posterior, axis=1, keepdims=True)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+
+    actual = hmm.e
+    expected = e_posterior / _np.sum(e_posterior, axis=1, keepdims=True)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)

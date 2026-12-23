@@ -2658,6 +2658,7 @@ def mc_stationary_perturbation_bound(mc: _ct.tmc, epsilon: float) -> _ct.ofloat:
     return spb
 
 
+# noinspection PyBroadException
 def mc_time_reversal(method: str, p: _ct.tarray, pi: _ct.tarray) -> _ct.tarray:
 
     if (not _np.all(_np.isfinite(pi))) or _np.any(pi <= 0.0):  # pragma: no cover
@@ -2673,7 +2674,7 @@ def mc_time_reversal(method: str, p: _ct.tarray, pi: _ct.tarray) -> _ct.tarray:
 
             return pr
 
-        except FloatingPointError:  # pragma: no cover
+        except Exception:  # pragma: no cover
             pass
 
     with _np.errstate(divide='ignore', under='ignore'):

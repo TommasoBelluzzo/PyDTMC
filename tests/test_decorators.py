@@ -92,9 +92,9 @@ def _assert_cached_model_copy(copy_model):
 
         copied_method = getattr(method_cached_copy, method_name)
 
-        _npt.assert_allclose(method_cached_copy.pi, expected_pi, rtol=1e-5, atol=1e-8)
-        _npt.assert_allclose(copied_method(cached_argument), expected_cached)
-        _npt.assert_allclose(copied_method(uncached_argument), model_method(uncached_argument))
+        _npt.assert_array_equal(method_cached_copy.pi, expected_pi)
+        _npt.assert_array_equal(copied_method(cached_argument), expected_cached)
+        _npt.assert_array_equal(copied_method(uncached_argument), model_method(uncached_argument))
 
 
 def test_cached_method_argument_types():

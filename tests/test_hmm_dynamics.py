@@ -138,6 +138,7 @@ def test_decode_competing_trajectories_underflow():
                 expected[1, 1, :] = 0.5
 
                 _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-12, err_msg=f'Epsilon: {epsilon}, Length: {length}, Scaling: {use_scaling}')
+                assert _np.all(actual[expected == 0.0] == 0.0)
 
 
 def test_decode_intermediate_underflow():
@@ -291,11 +292,13 @@ def test_decode_sparse_transition_support():
         expected = posterior
 
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+        assert _np.all(actual[expected == 0.0] == 0.0)
 
         actual = decoding[2]
         expected = posterior_transitions
 
         _npt.assert_allclose(actual, expected, rtol=1e-10, atol=1e-12)
+        assert _np.all(actual[expected == 0.0] == 0.0)
 
 
 def test_next(p, e, seed, initial_state, target, output_index, value):
@@ -467,7 +470,7 @@ def test_propagate(p, e, target, steps, initial_status, output_last, value):
     actual = _np.vstack(distributions)
     expected = _np.array(value, dtype=float)
 
-    _npt.assert_allclose(actual, expected)
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_sequence_probability(p, e, symbols, initial_status, value):

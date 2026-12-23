@@ -149,7 +149,7 @@ def test_assess_multistep_consistency(possible_states, states, maximum_lag, over
         assert actual[0] is expected[0]
 
         for actual_i, expected_i in zip(actual[1:], expected[1:]):
-            assert (_mt.isnan(actual_i) if _mt.isnan(expected_i) else round(actual_i, 8) == round(expected_i, 8))
+            assert (_mt.isnan(actual_i) if _mt.isnan(expected_i) else _np.isclose(actual_i, expected_i, rtol=0.0, atol=1e-8))
 
 
 def test_assess_multistep_consistency_invariants():
@@ -179,7 +179,7 @@ def test_assess_multistep_consistency_invariants():
         mc = _MarkovChain(_npl.matrix_power(p, lag), possible_states)
         _, _, compatibility = _assess_theoretical_compatibility(mc, states[::lag])
 
-        assert _np.isclose(statistics['statistic'], compatibility['statistic'])
+        assert _np.isclose(statistics['statistic'], compatibility['statistic'], rtol=1e-10, atol=1e-12)
         assert 0.0 < statistics['p_value_raw'] <= p_value <= 1.0
         assert rejection == (p_value < significance)
 
@@ -240,9 +240,7 @@ def test_assess_transition_covariance(possible_states, state_sequences, prior, s
 
 def test_assess_vamp_score(method, possible_states, state_sequences, lag, center, value):
 
-    result = _assess_vamp_score(method, possible_states, state_sequences, lag, center)
+    actual = _assess_vamp_score(method, possible_states, state_sequences, lag, center)
+    expected = value
 
-    actual = round(result, 8)
-    expected = round(value, 8)
-
-    assert actual == expected
+    assert _np.isclose(actual, expected, rtol=0.0, atol=1e-8)

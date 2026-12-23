@@ -517,7 +517,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
     scales = _np.sum(q, axis=1) + exits
 
     if _np.any(scales == 0.0):
-        raise _npl.LinAlgError('The restricted system is singular.')
+        raise ValueError('The restricted system is singular.')
 
     q /= scales[:, _np.newaxis]
     exits /= scales
@@ -565,7 +565,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
                 return x[:, 0] if vector else x
 
         if singular:
-            raise _npl.LinAlgError('The restricted system is singular.')
+            raise ValueError('The restricted system is singular.')
 
         if stable_pivots is None:
 
@@ -577,7 +577,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
 
                 if pivot == 0.0:
                     singular = True
-                    raise _npl.LinAlgError('The restricted system is singular.')
+                    raise ValueError('The restricted system is singular.')
 
                 stable_pivots[k] = pivot
 
@@ -924,7 +924,7 @@ def metastable_decomposition(p: _ct.tarray, pi: _ct.tarray, s: int, robust: bool
     x = evectors[:, _np.arange(size - 1, size - s - 1, -1)] / root[:, _np.newaxis]
     x[:, 0] = 1.0
 
-    if _np.abs(evalues[size - s] - evalues[size - s - 1]) < 1e-10:  # pragma: no cover
+    if _np.abs(evalues[size - s] - evalues[size - s - 1]) < 1e-10:
         raise ValueError('The requested dimension splits a degenerate eigenspace.')
 
     s = x.shape[1]

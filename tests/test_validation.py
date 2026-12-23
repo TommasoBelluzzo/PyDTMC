@@ -552,7 +552,7 @@ def test_validate_pattern_probabilities(value, is_valid):
     if is_valid:
         result = _validate_pattern_probabilities(value)
         assert isinstance(result, dict) and all(isinstance(k, str) and (len(k) == 1) and isinstance(v, float) for k, v in result.items())
-        assert _np.isclose(sum(result.values()), 1.0)
+        assert _np.isclose(sum(result.values()), 1.0, rtol=1e-5, atol=1e-8)
     else:
         with _pt.raises(Exception):
             _validate_pattern_probabilities(value)

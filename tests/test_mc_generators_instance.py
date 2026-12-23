@@ -284,7 +284,7 @@ def test_metastable_aggregation(p, s, robust, value):
             memberships, _ = mc.metastable_decomposition(s, True)
 
             actual = _np.dot(mc.p, memberships)
-            expected = _np.dot(memberships, actual)
+            expected = _np.dot(memberships, mc_aggregated.p)
 
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
 
@@ -293,7 +293,7 @@ def test_metastable_aggregation(p, s, robust, value):
 
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
 
-            actual = _np.sort(_npl.eigvals(actual))
+            actual = _np.sort(_npl.eigvals(mc_aggregated.p))
             expected = _np.sort(_npl.eigvals(mc.p))[-s:]
 
             _npt.assert_allclose(actual, expected, rtol=1e-8, atol=1e-10)
