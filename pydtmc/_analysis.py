@@ -211,12 +211,14 @@ def _extract_reactive_paths(rf: _ct.tarray, states1: _ct.tlist_int, states2: _ct
         yield path, flux
 
 
-def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray, mean: _ct.oarray = None, variance: _ct.oarray = None, scale: float = 1.0, solve: _ct.tany = None) -> _ct.tany:
+def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray, mean: _ct.oarray = None, variance: _ct.oarray = None, scale: float = 1.0, solve: _ct.tany = None) -> _ct.ttup_any:
 
     size = p.shape[0]
 
     if mean is None:
         mean = _np.zeros(size, dtype=float)
+
+    if variance is None:
         variance = _np.zeros(size, dtype=float)
 
     if states.size == 0:  # pragma: no cover
@@ -692,6 +694,8 @@ def mc_first_passage_probabilities(mc: _ct.tmc, steps: int, initial_state: int, 
     e = _np.ones((size, size), dtype=float) - _np.eye(size)
     g = _np.copy(p)
 
+    z: _ct.tarray
+
     if first_passage_states is None:
 
         z = _np.zeros((steps, size), dtype=float)
@@ -817,8 +821,8 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
 
     variance = _np.zeros((size, size), dtype=float)
 
-    for target in range(size):
-        variance[:, target] = mc_hitting_times(mc, 'variance', [target])
+    for i in range(size):
+        variance[:, i] = mc_hitting_times(mc, 'variance', [i])
 
     return variance
 
@@ -1276,12 +1280,12 @@ def hmm_entropy_rate(hmm: _ct.thmm, steps: int, samples: int, rng: _ct.trand) ->
 
             losses.append(loss / steps)
 
-        value = _np.mean(losses)
+        value = float(_np.mean(losses))
 
         if not _np.isfinite(value):  # pragma: no cover
             return None
 
-        value = max(lower_bound, min(upper_bound, float(value)))
+        value = max(lower_bound, min(upper_bound, value))
 
         h.append((value, (lower_bound, upper_bound)))
 
