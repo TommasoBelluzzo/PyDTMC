@@ -51,6 +51,7 @@ __all__ = [
 
 import collections as _cl
 import math as _mt
+import typing as _tp
 
 # Libraries
 
@@ -205,7 +206,7 @@ def find_cyclic_classes(p: _ct.tarray) -> _ct.tlists_int:
 
                 visited[j] = True
                 v[j] = v_ip
-                queue.append(j)
+                queue.append(int(j))
 
     v = _np.remainder(v, d)
 
@@ -280,7 +281,7 @@ def find_redundant_states(p: _ct.tarray, e: _ct.tarray) -> _ct.tlist_int:
 
     size = p.shape[0]
 
-    classes = []
+    classes: _ct.tlists_int = []
 
     for i in range(size):
 
@@ -299,7 +300,8 @@ def find_redundant_states(p: _ct.tarray, e: _ct.tarray) -> _ct.tlist_int:
 
         for group in classes:
 
-            signatures, subgroups = [], []
+            signatures: _ct.tlist_any = []
+            subgroups: _ct.tlists_int = []
 
             for i in group:
 
@@ -386,7 +388,7 @@ def verify_reachability(p: _ct.tarray, targets: _ct.tarray) -> _ct.tarray:
 
     size = p.shape[0]
 
-    predecessors = [[] for _ in range(size)]
+    predecessors: _ct.tlists_int = [[] for _ in range(size)]
 
     for i in range(size):
         for j in _np.flatnonzero(p[i, :] > 0.0):
@@ -826,14 +828,14 @@ def stochastic_matrix_power(p: _ct.tarray, exponent: int) -> _ct.tarray:
         if exponent > 0:
             base = normalize_matrix(_np.matmul(base, base))
 
-    return result
+    return _tp.cast(_ct.tarray, result)
 
 
 # SPECTRAL ALGORITHMS
 
 def aggregate_spectral_amplitudes(evalues: _ct.tarray, amplitudes: _ct.tarray) -> _ct.tpair_array:
 
-    groups = []
+    groups: _ct.tlists_int = []
 
     for i, evalue in enumerate(evalues):
 

@@ -151,14 +151,14 @@ def hmm_predict_trajectory(hmm: _ct.thmm, steps: int, initial_state: int) -> _ct
             vector = _np.dot(vector, p) * e[:, symbol]
 
         probability = float(_np.sum(vector))
-        is_close = _np.isclose(probability, best_score, rtol=1e-12, atol=0.0)
+        is_close = bool(_np.isclose(probability, best_score, rtol=1e-12, atol=0.0))
 
         if probability > best_score:
             best_trajectory, best_score, tied = trajectory, probability, is_close
         elif is_close:
             tied = True
 
-    if tied or (best_score == 0.0):
+    if tied or (best_trajectory is None) or (best_score == 0.0):
         prediction = None
     else:
         prediction = list(best_trajectory)
@@ -170,7 +170,7 @@ def hmm_predict_trajectory(hmm: _ct.thmm, steps: int, initial_state: int) -> _ct
 
 def hmm_propagate(hmm: _ct.thmm, target: str, steps: int, initial_distribution: _ct.tarray, output_last: bool) -> _ct.tredists:
 
-    distributions = _propagate(hmm.p, steps, initial_distribution, output_last)
+    distributions: _ct.tredists = _propagate(hmm.p, steps, initial_distribution, output_last)
 
     if target == 'symbols':
         distributions = _np.dot(distributions, hmm.e)
@@ -300,7 +300,7 @@ def mc_predict_trajectory(mc: _ct.tmc, steps: int, initial_state: int) -> _ct.ol
 
 def mc_propagate(mc: _ct.tmc, steps: int, initial_distribution: _ct.tarray, output_last: bool) -> _ct.tredists:
 
-    distributions = _propagate(mc.p, steps, initial_distribution, output_last)
+    distributions: _ct.tredists = _propagate(mc.p, steps, initial_distribution, output_last)
 
     if not output_last:
         distributions = list(distributions)

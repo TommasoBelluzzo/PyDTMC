@@ -20,6 +20,7 @@ import inspect as _ins
 
 import numpy as _np
 import numpy.linalg as _npl
+import typing as _tp
 
 # Internal
 
@@ -103,6 +104,11 @@ class HiddenMarkovModel(_bc.Model):
 
             if len(list(set(states) & set(symbols))) > 0:  # pragma: no cover
                 raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
+
+        p = _tp.cast(_ct.tarray, p)
+        e = _tp.cast(_ct.tarray, e)
+        states = _tp.cast(_ct.tlist_str, states)
+        symbols = _tp.cast(_ct.tlist_str, symbols)
 
         self.__digraph: _ct.tgraph = _u.build_hmm_graph(p, e, states, symbols)
         self.__e: _ct.tarray = e

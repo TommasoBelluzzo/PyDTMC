@@ -284,7 +284,7 @@ def _hmm_probability_parameters(p: _ct.tarray, e: _ct.tarray, initial_distributi
     return threshold, bound, interval
 
 
-def _hmm_to_logarithms(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray) -> _ct.otup_array:
+def _hmm_to_logarithms(p: _ct.tarray, e: _ct.tarray, initial_distribution: _ct.tarray) -> _ct.ttup_array:
 
     with _np.errstate(divide='ignore'):
         p = _np.log(p)

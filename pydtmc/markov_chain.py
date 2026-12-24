@@ -17,6 +17,7 @@ import copy as _cp
 import inspect as _ins
 import itertools as _it
 import math as _mt
+import typing as _tp
 
 # Libraries
 
@@ -90,6 +91,9 @@ class MarkovChain(_bc.Model):
                 raise _u.create_validation_error(ex, _ins.trace()) from None
 
             states = states if states is not None else _u.create_labels(p.shape[1])
+
+        p = _tp.cast(_ct.tarray, p)
+        states = _tp.cast(_ct.tlist_str, states)
 
         self.__digraph: _ct.tgraph = _u.build_mc_graph(p, states)
         self.__p: _ct.tarray = p

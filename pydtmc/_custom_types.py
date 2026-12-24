@@ -63,6 +63,7 @@ __all__ = [
     'tbndvals', 'obndvals',
     'tcache', 'ocache',
     'tfile', 'ofile',
+    'tgdict', 'ogdict',
     'tidx', 'oidx',
     'tival', 'oival',
     'tlim_float', 'olim_float',
@@ -168,11 +169,11 @@ odtype = _tp.Optional[tdtype]
 texc = Exception
 oexc = _tp.Optional[texc]
 
-tgraph = _nx.DiGraph
-ograph = _tp.Optional[tgraph]
+tgraph: _tp.TypeAlias = _nx.DiGraph
+ograph: _tp.TypeAlias = _tp.Optional[tgraph]
 
-tgraphs = _tp.Union[tgraph, _nx.MultiDiGraph]
-ographs = _tp.Optional[tgraphs]
+tgraphs: _tp.TypeAlias = _tp.Union[tgraph, _nx.MultiDiGraph]
+ographs: _tp.TypeAlias = _tp.Optional[tgraphs]
 
 titer = _tp.Iterator
 oiter = _tp.Optional[titer]
@@ -197,7 +198,7 @@ oarray = _tp.Optional[tarray]
 tnum = _tp.Union[float, int]
 onum = _tp.Optional[tnum]
 
-if _pd is not None:
+if _tp.TYPE_CHECKING or (_pd is not None):
     tvec = _tp.Union[_tp.List[tnum], tarray, _pd.Series]
     tmat = _tp.Union[_tp.List[_tp.List[tnum]], tarray, _spsp.spmatrix, _pd.DataFrame]
 else:
@@ -314,6 +315,9 @@ ocache = _tp.Optional[tcache]
 tfile = _tp.Tuple[_pl.Path, str]
 ofile = _tp.Optional[tfile]
 
+tgdict = _tp.Dict[tany, tany]
+ogdict = _tp.Optional[tgdict]
+
 tidx = _tp.Union[tarray, tlist_int]
 oidx = _tp.Optional[tidx]
 
@@ -355,7 +359,7 @@ oass_msc = _tp.Optional[tass_msc]
 tbcond = _tp.Union[tnum, str]
 obcond = _tp.Optional[tbcond]
 
-thmm_dec = _tp.Tuple[float, tarray, tarray, tarray, tarray, oarray]
+thmm_dec = _tp.Tuple[float, tarray, oarray, tarray, tarray, oarray]
 ohmm_dec = _tp.Optional[thmm_dec]
 
 thmm_gen = _tp.Tuple[tarray, tarray]
@@ -418,7 +422,7 @@ oredists = _tp.Optional[tredists]
 tseq = _tp.Union[tlist_int, tlist_str]
 oseq = _tp.Optional[tseq]
 
-tseqs = _tp.List[tseq]
+tseqs = _tp.Union[tlists_int, tlists_str, _tp.List[tseq]]
 oseqs = _tp.Optional[tseqs]
 
 tseqs_f = _tp.Union[tseq, tseqs]

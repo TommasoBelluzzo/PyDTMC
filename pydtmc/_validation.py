@@ -303,7 +303,7 @@ def validate_dictionary_hmm(value: _ct.tany) -> _ct.thmm_dict:
     _validate_dictionary_keys(value, 3)
 
     attributes = ['P', 'E']
-    labels_by_attribute = {attribute: set() for attribute in attributes}
+    labels_by_attribute: _ct.tgdict = {attribute: set() for attribute in attributes}
 
     for k in value.keys():
 
@@ -376,11 +376,11 @@ def validate_dpi(value: _ct.tany) -> int:
 
     value = int(value)
 
-    possible_values = (75, 100, 150, 200, 250, 300, 600)
+    possible_values = [75, 100, 150, 200, 250, 300, 600]
 
     if value not in possible_values:
-        possible_values = [str(possible_value) for possible_value in possible_values]
-        raise ValueError(f'The "@arg@" parameter must have one of the following values: {", ".join(possible_values)}.')
+        possible_values_text = [str(possible_value) for possible_value in possible_values]
+        raise ValueError(f'The "@arg@" parameter must have one of the following values: {", ".join(possible_values_text)}.')
 
     return value
 
@@ -494,7 +494,7 @@ def validate_graph_hmm(value: _ct.tany) -> _ct.tgraphs:
 
     layers = (0, 1)
     nodes = list(value.nodes(data='layer', default=-1))
-    nodes_by_layer = {layer: [] for layer in layers}
+    nodes_by_layer: _ct.tgdict = {layer: [] for layer in layers}
 
     for node in nodes:
 
@@ -850,7 +850,7 @@ def validate_model(value: _ct.tany) -> _ct.tmdl:
     if not value_module.startswith('pydtmc.'):
         raise TypeError('The "@arg@" parameter is wrongly typed.')
 
-    value_bases = value.__class__.__bases__ or ()
+    value_bases: _ct.ttup_any = value.__class__.__bases__ or ()
     value_base = None if len(value_bases) == 0 else _u.get_full_name(value_bases[0])
 
     if (value_base is None) or (value_base != 'pydtmc._base_classes.Model'):
