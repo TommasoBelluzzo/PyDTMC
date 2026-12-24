@@ -26,6 +26,7 @@ __all__ = [
     'mc_deviation_matrix',
     'mc_dobrushin_coefficient',
     'mc_doeblin_coefficient',
+    'mc_elasticity',
     'mc_entropy_production_rate',
     'mc_entropy_rate',
     'mc_entropy_rate_normalized',
@@ -2588,6 +2589,19 @@ def mc_quasi_stationary_distribution(mc: _ct.tmc) -> _ct.oarray:  # pylint: disa
     nu[transient_indices] = evector
 
     return nu
+
+
+def mc_elasticity(mc: _ct.tmc, state: int) -> _ct.oarray:
+
+    s = mc_sensitivity(mc, state)
+
+    if s is None:
+        return None
+
+    pi = mc.pi[0]
+    e = (mc.p * s) / pi[state]
+
+    return e
 
 
 def mc_sensitivity(mc: _ct.tmc, state: int) -> _ct.oarray:

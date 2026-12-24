@@ -1601,6 +1601,42 @@ class MarkovChain(_bc.Model):
 
         return _a.mc_cumulants(self, order, observable, observable_param)
 
+    def elasticity(self, state: _ct.tstate) -> _ct.oarray:
+
+        r"""
+        | The method computes the elasticity matrix associated with the stationary distribution of the Markov chain and the given state.
+        | The elasticity measures the relative response of the stationary probability to a relative perturbation of a transition probability:
+        | :math:`E_{ij}^{(s)} = \frac{\pi_i P_{ij}}{\pi_s}(Z_{js} - \pi_s)` where:
+
+        - :math:`s` is the target state;
+        - :math:`P` is the transition matrix;
+        - :math:`\pi` is the unique stationary distribution;
+        - :math:`Z` is the fundamental matrix.
+
+        | **Notes:**
+
+        - The perturbation of a transition is compensated across its origin row according to the stationary distribution.
+        - The returned matrix has one row and one column per state, corresponding to the origin and destination states of each transition.
+        - Zero transition probabilities have zero elasticity under the scaled-sensitivity definition.
+        - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
+
+        | **References:**
+
+        - The theoretical foundations are described in `Perturbation Theory and Finite Markov Chains (Schweitzer, 1968) <https://doi.org/10.2307/3212261>`_.
+
+        :param state: the target state.
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            state = _v.validate_label(state, self.__states)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        return _a.mc_elasticity(self, state)
+
     @_dc.object_mark(aliases=['er'])
     def expected_rewards(self, steps: int, rewards: _ct.tvec, discount_factor: float = 1.0) -> _ct.tarray:
 
@@ -2949,7 +2985,8 @@ class MarkovChain(_bc.Model):
     def sensitivity(self, state: _ct.tstate) -> _ct.oarray:
 
         r"""
-        | The method computes the sensitivity matrix associated with the stationary distribution of the Markov chain and the given state:
+        | The method computes the sensitivity matrix associated with the stationary distribution of the Markov chain and the given state.
+        | The sensitivity measures the absolute response of the stationary probability to an absolute perturbation of a transition probability:
         | :math:`S_{ij}^{(s)} = \pi_i(Z_{js} - \pi_s)` where:
 
         - :math:`s` is the target state;
@@ -2958,6 +2995,7 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
+        - The perturbation of a transition is compensated across its origin row according to the stationary distribution.
         - The returned matrix has one row and one column per state, corresponding to the origin and destination states of each transition.
         - If the Markov chain is not **irreducible**, then :py:obj:`None` is returned.
 

@@ -379,6 +379,61 @@ def test_cumulants_nearly_disconnected_fast_observable():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
+def test_elasticity(p, state, value):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.elasticity(state)
+    expected = value
+
+    if (actual is not None) and (expected is not None):
+        expected = _np.array(expected, dtype=float)
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+    else:
+        assert actual == expected
+
+
+def test_elasticity_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        p = [[1.0 - epsilon, epsilon], [epsilon, 1.0 - epsilon]]
+        mc = _MarkovChain(p)
+
+        actual = mc.elasticity(0)
+        expected = _np.array([[1.0 - epsilon, -epsilon], [epsilon, -(1.0 - epsilon)]], dtype=float) / (4.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'State: 0, Epsilon: {epsilon}')
+
+        actual = mc.elasticity(1)
+        expected = _np.array([[1.0 - epsilon, -epsilon], [epsilon, -(1.0 - epsilon)]], dtype=float) / (-4.0 * epsilon)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'State: 1, Epsilon: {epsilon}')
+
+
+def test_elasticity_relative_perturbation():
+
+    p = _np.array([[0.6, 0.3, 0.1], [0.2, 0.3, 0.5], [0.4, 0.1, 0.5]], dtype=float)
+    mc = _MarkovChain(p, ['A', 'B', 'C'])
+    epsilon = 1e-5
+
+    actual = mc.elasticity('B')
+    expected = _np.zeros_like(p)
+
+    for i in range(3):
+        for j in range(3):
+
+            p1, p2 = p.copy(), p.copy()
+            direction = -mc.pi[0].copy()
+            direction[j] += 1.0
+            p1[i, :] += epsilon * p[i, j] * direction
+            p2[i, :] -= epsilon * p[i, j] * direction
+
+            expected[i, j] = (_MarkovChain(p1).pi[0][1] - _MarkovChain(p2).pi[0][1]) / (2.0 * epsilon * mc.pi[0][1])
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
 def test_expected_rewards(p, steps, rewards, discount_factor, value):
 
     mc = _MarkovChain(p)

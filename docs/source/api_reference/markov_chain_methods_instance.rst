@@ -17,6 +17,7 @@ Instance Methods
       compose_with,
       conductance,
       cumulants,
+      elasticity,
       expected_rewards,
       expected_transitions,
       expected_visits,

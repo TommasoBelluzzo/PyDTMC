@@ -4,6 +4,7 @@ Long-Term Behavior
 | This guide explores the long-term behavior of a Markov chain through a machine maintenance model.
 | The machine can be either ``Operational`` or under ``Repair``.
 | We will study how often each state occurs, how long it takes to return, and the rewards earned over time.
+| We will also examine how stationary probabilities respond to changes in transition probabilities.
 
 Model Construction
 ------------------
@@ -136,3 +137,19 @@ The resulting values are:
 | Starting from ``Repair``, it is about 53 units.
 | These totals include the initial day's reward and the rewards after each of the next ten transitions.
 | Over longer periods, the average expected reward per day approaches 7 units from either starting state.
+
+Sensitivity & Elasticity
+------------------------
+
+| Changes in maintenance practices may affect the transition probabilities of the machine.
+| We may therefore want to understand how these changes influence its long-term availability.
+| The **sensitivity** measures the absolute response of a stationary probability to a transition probability perturbation.
+| The **elasticity** measures the same response in relative terms.
+
+.. code-block:: python
+
+   print(mc.sensitivity('Operational'))
+   print(mc.elasticity('Operational'))
+
+| The results help identify which transitions have the greatest local influence on the long-term availability of the machine.
+| They also indicate whether perturbations increase or decrease its stationary probability of being operational.
