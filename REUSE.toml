@@ -5,3 +5,9 @@ path = "**"
 precedence = "closest"
 SPDX-FileCopyrightText = "Tommaso Belluzzo"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

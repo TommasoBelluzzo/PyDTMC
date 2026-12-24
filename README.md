@@ -70,7 +70,12 @@ pip install git+https://github.com/TommasoBelluzzo/PyDTMC.git
 
 ## Resources
 
-For additional functionality, mathematical definitions, and usage examples, refer to the [documentation](https://pydtmc.readthedocs.io/).
+The official [documentation](https://pydtmc.readthedocs.io/) is organized into the following main sections:
+* [Getting Started](https://pydtmc.readthedocs.io/getting_started/index.html): introductory tutorials for Markov chains and hidden Markov models.
+* [Advanced Topics](https://pydtmc.readthedocs.io/advanced_topics/index.html): practical guides to mathematical and statistical methods.
+* [API Reference](https://pydtmc.readthedocs.io/api_reference/index.html): detailed documentation of public classes and functions.
+
+The repository also includes [standalone examples](https://github.com/TommasoBelluzzo/PyDTMC/tree/master/examples) covering real-world applications.
 
 If you use PyDTMC in your work, please cite the software using its [Zenodo DOI](https://doi.org/10.5281/zenodo.23423407).\
 For reproducibility, cite the version-specific DOI corresponding to the PyDTMC release used in your research, as available on Zenodo.\
