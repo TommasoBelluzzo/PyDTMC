@@ -3067,6 +3067,36 @@
       "is_valid": false
     },
     {
+      "value": 0.933,
+      "rows": null,
+      "columns": null,
+      "is_valid": false
+    },
+    {
+      "value": 1,
+      "rows": null,
+      "columns": null,
+      "is_valid": false
+    },
+    {
+      "value": "MASK",
+      "rows": null,
+      "columns": null,
+      "is_valid": false
+    },
+    {
+      "value": {},
+      "rows": 2,
+      "columns": 2,
+      "is_valid": false
+    },
+    {
+      "value": [],
+      "rows": 2,
+      "columns": 2,
+      "is_valid": false
+    },
+    {
       "value": [[], []],
       "rows": 2,
       "columns": 2,
@@ -3214,6 +3244,12 @@
     },
     {
       "value": true,
+      "columns": null,
+      "rows": null,
+      "is_valid": false
+    },
+    {
+      "value": "MATRIX",
       "columns": null,
       "rows": null,
       "is_valid": false

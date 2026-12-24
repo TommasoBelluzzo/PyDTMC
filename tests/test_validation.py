@@ -459,7 +459,8 @@ def test_validate_markov_chains(value, minimum_length, size, is_valid):
 
 def test_validate_mask(value, rows, columns, is_valid):
 
-    value = _np.array(value, dtype=float)
+    if isinstance(value, list):
+        value = _np.array(value, dtype=float)
 
     if is_valid:
         result = _validate_mask(value, rows, columns)
@@ -471,7 +472,8 @@ def test_validate_mask(value, rows, columns, is_valid):
 
 def test_validate_matrix(value, rows, columns, is_valid):
 
-    value = _np.array(value, dtype=float)
+    if isinstance(value, list):
+        value = _np.array(value, dtype=float)
 
     if is_valid:
         result = _validate_matrix(value, rows, columns)

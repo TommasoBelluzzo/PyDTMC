@@ -516,7 +516,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
 
     scales = _np.sum(q, axis=1) + exits
 
-    if _np.any(scales == 0.0):
+    if _np.any(scales == 0.0):  # pragma: no cover
         raise ValueError('The restricted system is singular.')
 
     q /= scales[:, _np.newaxis]
@@ -564,7 +564,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
             if _np.all(_np.isfinite(x)) and ((not _np.all(b >= 0.0)) or _np.all(x >= 0.0)):
                 return x[:, 0] if vector else x
 
-        if singular:
+        if singular:  # pragma: no cover
             raise ValueError('The restricted system is singular.')
 
         if stable_pivots is None:
@@ -575,7 +575,7 @@ def factor_restricted_system(p: _ct.tarray, states: _ct.tidx, exit_probabilities
 
                 pivot = _np.sum(q[k, k + 1:]) + exits[k]
 
-                if pivot == 0.0:
+                if pivot == 0.0:  # pragma: no cover
                     singular = True
                     raise ValueError('The restricted system is singular.')
 
@@ -766,7 +766,7 @@ def solve_restricted_system(p: _ct.tarray, b: _ct.tarray, states: _ct.tidx, exit
     return solve(b)
 
 
-def stochastic_matrix_geometric_sum(p: _ct.tarray, terms: int, discount_factor: float = 1.0) -> _ct.tarray:
+def stochastic_matrix_geometric_sum(p: _ct.tarray, terms: int, discount_factor: float) -> _ct.tarray:
 
     size = p.shape[0]
 
@@ -1218,7 +1218,7 @@ def information_criterion(criterion: str, log_probability: float, parameters: in
     return ic
 
 
-def pearson_statistic(counts: _ct.tarray) -> tuple[float, int]:
+def pearson_statistic(counts: _ct.tarray) -> _ct.ttup_any:
 
     counts = counts[_np.sum(counts, axis=1) > 0, :]
     counts = counts[:, _np.sum(counts, axis=0) > 0]

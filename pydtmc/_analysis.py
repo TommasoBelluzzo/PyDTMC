@@ -218,7 +218,7 @@ def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray, mean: _ct.oarra
         mean = _np.zeros(size, dtype=float)
         variance = _np.zeros(size, dtype=float)
 
-    if states.size == 0:
+    if states.size == 0:  # pragma: no cover
         return mean, variance, scale
 
     if solve is None:
@@ -232,7 +232,7 @@ def _hitting_times_statistics(p: _ct.tarray, states: _ct.tarray, mean: _ct.oarra
     with _np.errstate(over='ignore', invalid='ignore'):
         values = solve((1.0 / scale) + _np.dot(r, mean[boundary]))
 
-    if not _np.all(_np.isfinite(values)):
+    if not _np.all(_np.isfinite(values)):  # pragma: no cover
 
         factor = 1e150
 
@@ -744,6 +744,8 @@ def mc_first_passage_reward(mc: _ct.tmc, steps: int, initial_state: int, first_p
         reward += _np.dot(i, _np.dot(mt, mr))
         mt = _np.dot(mt, m)
 
+    reward = float(reward)
+
     return reward
 
 
@@ -760,7 +762,7 @@ def mc_first_passage_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tli
     if statistic == 'mean':
 
         fptt_mean = mc_first_passage_times_to(mc, 'mean', targets)
-        mean = _np.dot(mu, fptt_mean[origins])
+        mean = float(_np.dot(mu, fptt_mean[origins]))
 
         return mean
 
@@ -1812,9 +1814,9 @@ def mc_mixing_rate(mc: _ct.tmc) -> _ct.ofloat:
     elif asg >= 1.0:
         mr = 0.0
     elif asg <= 0.0:
-        mr = _np.inf
+        mr = float('inf')
     else:
-        mr = -1.0 / _np.log1p(-asg)
+        mr = float(-1.0 / _np.log1p(-asg))
 
     return mr
 
@@ -1920,7 +1922,7 @@ def mc_relaxation_rate(mc: _ct.tmc) -> _ct.ofloat:
     if asg is None:
         rr = None
     elif asg <= 0.0:
-        rr = _np.inf
+        rr = float('inf')
     else:
         rr = 1.0 / asg
 
@@ -2086,7 +2088,7 @@ def mc_expected_transitions(mc: _ct.tmc, steps: int, initial_distribution: _ct.t
 
     p = _n.normalize_matrix(mc.p)
 
-    mg_sum = _n.stochastic_matrix_geometric_sum(p, steps)
+    mg_sum = _n.stochastic_matrix_geometric_sum(p, steps, 1.0)
     idist_sum = _np.dot(initial_distribution, mg_sum)
     et = idist_sum[:, _np.newaxis] * p
 

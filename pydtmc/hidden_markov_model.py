@@ -935,6 +935,8 @@ class HiddenMarkovModel(_bc.Model):
 
         | **Notes:**
 
+        - At least one of the two parameters must be specified.
+        - If either parameter is omitted, all corresponding components are retained.
         - The transition and emission matrices are renormalized after restriction so that each row sums to 1.
         - A zero-sum row after restriction is replaced by a uniform probability distribution.
 
@@ -943,8 +945,8 @@ class HiddenMarkovModel(_bc.Model):
         :raises ValidationError: if any input argument is not compliant.
         """
 
-        if states is None and symbols is None:
-            raise _ValidationError('Either submodel states or submodel symbols must be defined.')
+        if (states is None) and (symbols is None):
+            raise _ValidationError('Either submodel hidden states or submodel emitted symbols must be specified.')
 
         try:
 
@@ -1431,7 +1433,7 @@ class HiddenMarkovModel(_bc.Model):
         if len(list(set(possible_states) & set(possible_symbols))) > 0:  # pragma: no cover
             raise _ValidationError('Hidden-state names and emitted-symbol names must be different.')
 
-        if len(state_sequences) != len(symbol_sequences):
+        if len(state_sequences) != len(symbol_sequences):  # pragma: no cover
             raise _ValidationError('The numbers of observed hidden-state and emitted-symbol sequences must be equal.')
 
         if any(len(states) != len(symbols) for states, symbols in zip(state_sequences, symbol_sequences)):

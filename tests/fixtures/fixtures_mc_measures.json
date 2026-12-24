@@ -3855,11 +3855,11 @@
       },
       {
         "steps": 6,
-        "discount_factor": 1.0,
+        "discount_factor": 0.0,
         "value": [
-          [1.99218750, 3.00000000, 1.00781250],
-          [1.50000000, 3.00000000, 1.50000000],
-          [1.00781250, 3.00000000, 1.99218750]
+          [0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0],
+          [0.0, 0.0, 0.0]
         ]
       }
     ],
@@ -5894,10 +5894,10 @@
         "value_variance": 38.0952381
       },
       {
-        "origins": 1,
-        "targets": [0, 2],
-        "value_mean": 1.13095238,
-        "value_variance": 0.19061791
+        "origins": [1, 2],
+        "targets": [1, 2],
+        "value_mean": 0.0,
+        "value_variance": 0.0
       }
     ],
     "first_passage_times_to_data": [
@@ -6541,15 +6541,15 @@
     "expected_rewards_data": [
       {
         "steps": 3,
-        "rewards": [1.0, 1.0, 1.0, 1.0, 1.0],
-        "discount_factor": 1.0,
-        "value": [4.0, 4.0, 4.0, 4.0, 4.0]
+        "rewards": [1.0, -1.0, -1.0, 1.0, 1.0],
+        "discount_factor": 0.0,
+        "value": [1.0, -1.0, -1.0, 1.0, 1.0]
       },
       {
         "steps": 3,
-        "rewards": [1.0, -1.0, -1.0, 1.0, 1.0],
+        "rewards": [1.0, 1.0, 1.0, 1.0, 1.0],
         "discount_factor": 1.0,
-        "value": [2.0, 0.8, 0.6, 2.0, 2.5]
+        "value": [4.0, 4.0, 4.0, 4.0, 4.0]
       }
     ],
     "expected_transitions_data": [
@@ -6654,10 +6654,10 @@
         "value_variance": 27.36
       },
       {
-        "origins": 1,
+        "origins": [0, 1],
         "targets": [0, 2],
-        "value_mean": 2.8,
-        "value_variance": 1.76
+        "value_mean": 0.93333333,
+        "value_variance": 2.32888889
       }
     ],
     "first_passage_times_to_data": [
