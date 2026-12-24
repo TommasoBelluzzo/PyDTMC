@@ -770,7 +770,7 @@ def mc_first_passage_times_between(mc: _ct.tmc, statistic: str, origins: _ct.tli
     target = _np.array(targets, dtype=int)
     non_target = _np.setdiff1d(_np.arange(size, dtype=int), target)
 
-    if non_target.size == 0:
+    if non_target.size == 0:  # pragma: no cover
         return 0.0
 
     ht_mean, ht_variance, scale = _hitting_times_statistics(p, non_target)

@@ -13,7 +13,7 @@ This section provides a detailed reference documentation for PyDTMC's public cla
 
    markov_chain
    hidden_markov_model
-   other_assessment_functions
-   other_comparison_functions
-   other_plotting_functions
-   custom_exceptions
+   assessment_functions
+   comparison_functions
+   plotting_functions
+   complete_api_usage

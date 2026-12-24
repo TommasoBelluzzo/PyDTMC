@@ -191,3 +191,11 @@ plot_trellis(hmm, 10, dpi=300)
 ```
 
 ![HiddenMarkovModel Plots](https://i.imgur.com/rSNUbdX.gif)
+
+## Contributing
+
+Contributions to PyDTMC are welcome.\
+For further information, please refer to:
+
+* [Contribution Guidelines](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/CONTRIBUTING.md)
+* [Code of Conduct](https://github.com/TommasoBelluzzo/PyDTMC/blob/master/CODE_OF_CONDUCT.md)
