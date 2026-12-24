@@ -15,12 +15,12 @@ __all__ = [
 
 import copy as _cp
 import inspect as _ins
+import typing as _tp
 
 # Libraries
 
 import numpy as _np
 import numpy.linalg as _npl
-import typing as _tp
 
 # Internal
 
