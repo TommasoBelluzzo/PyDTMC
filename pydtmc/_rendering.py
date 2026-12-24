@@ -889,9 +889,16 @@ def _get_boundaries(d: _ct.tarray) -> _ct.tpair_array:
     top = _np.zeros((n, k), dtype=float)
 
     for i in range(k):
+
         d_i = d[:, i]
-        bottom[:, i] = _np.cumsum(d_i + w) - d_i - w
-        top[:, i] = _np.cumsum(d_i + w) - w
+        active = d_i > 0.0
+        cumulative = _np.cumsum(d_i)
+
+        gaps = _np.maximum(_np.cumsum(active) - 1, 0) * w
+        offset = (1.0 - cumulative[-1] - gaps[-1]) / 2.0
+
+        top[:, i] = cumulative + gaps + offset
+        bottom[:, i] = top[:, i] - d_i
 
     bottom = _np.clip(bottom, 0.0, 1.0)
     top = _np.clip(top, 0.0, 1.0)
@@ -1512,6 +1519,8 @@ def plot_flow(mc: _ct.tmc, steps: int, interval: int, initial_status: _ct.oarray
 
     _xticks_steps(ax, ticks_data)
     ax.set_ylim(0.0, 1.0)
+    ax.set_yticks([], minor=False)
+    ax.set_yticks([], minor=True)
     ax.invert_yaxis()
 
     legend_margin = _draw_legend_bottom(figure, legend_handlers, legend_labels)

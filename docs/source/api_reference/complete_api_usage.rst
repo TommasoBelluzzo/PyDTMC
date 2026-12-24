@@ -3,7 +3,14 @@ Complete API Usage
 
 | This section provides usage examples for all public properties, methods, and functions of PyDTMC, using their canonical names.
 | The code blocks are intended to be executed sequentially, as models and data defined in earlier blocks are reused throughout the examples.
-| For parameter descriptions, return values, and applicability conditions, refer to the :doc:`API reference <index>`.
+| For parameter descriptions, return values, and applicability conditions, refer to the other sections of the :doc:`API reference <index>`.
+
+.. code-block:: python
+
+   import matplotlib.pyplot as plt
+   import numpy as np
+
+| These imports provide the numerical and plotting functionality required by the subsequent examples.
 
 Markov Chains
 -------------
@@ -13,28 +20,16 @@ Construction
 
 .. code-block:: python
 
-   from pathlib import Path
-   from tempfile import TemporaryDirectory
-
-   import numpy as np
-
    from pydtmc import MarkovChain
 
    states = ['A', 'B', 'C', 'D']
-   p = [
+
+   mc = MarkovChain([
        [0.65, 0.25, 0.06, 0.04],
        [0.25, 0.65, 0.04, 0.06],
        [0.06, 0.04, 0.70, 0.20],
        [0.04, 0.06, 0.20, 0.70]
-   ]
-
-   mc = MarkovChain(p, states)
-
-   mc_absorbing = MarkovChain([
-       [0.5, 0.3, 0.2],
-       [0.2, 0.5, 0.3],
-       [0.0, 0.0, 1.0]
-   ], ['A', 'B', 'C'])
+   ], states)
 
    mc_other = MarkovChain([
        [0.60, 0.25, 0.10, 0.05],
@@ -46,16 +41,13 @@ Construction
    state_sequence = mc.simulate(300, initial_state='A', seed=42)
    state_sequences = [state_sequence, mc.simulate(300, initial_state='B', seed=43)]
 
-   directory = TemporaryDirectory()
-   mc_path = Path(directory.name) / 'mc.json'
-
 Properties
 ~~~~~~~~~~
 
 .. code-block:: python
 
    print(mc.absolute_spectral_gap)
-   print(mc_absorbing.absorbing_states)
+   print(mc.absorbing_states)
    print(mc.accessibility_matrix)
    print(mc.adjacency_matrix)
    print(mc.communicating_classes)
@@ -78,9 +70,9 @@ Properties
    print(mc.global_metastability)
    print(mc.implied_timescales)
    print(mc.incidence_matrix)
-   print(mc_absorbing.is_absorbing)
+   print(mc.is_absorbing)
    print(mc.is_aperiodic)
-   print(mc_absorbing.is_canonical)
+   print(mc.is_canonical)
    print(mc.is_doubly_stochastic)
    print(mc.is_ergodic)
    print(mc.is_irreducible)
@@ -91,9 +83,9 @@ Properties
    print(mc.lumping_partitions)
    print(mc.mixing_rate)
    print(mc.n)
-   print(mc_absorbing.nu)
-   print(mc_absorbing.occupation_matrix)
-   print(mc_absorbing.occupation_trace)
+   print(mc.nu)
+   print(mc.occupation_matrix)
+   print(mc.occupation_trace)
    print(mc.ordinary_spectral_gap)
    print(mc.p)
    print(mc.parameters)
@@ -112,23 +104,23 @@ Properties
    print(mc.stationary_current)
    print(mc.stationary_flux)
    print(mc.topological_entropy)
-   print(mc_absorbing.transient_classes)
-   print(mc_absorbing.transient_states)
+   print(mc.transient_classes)
+   print(mc.transient_states)
 
 Instance Methods
 ~~~~~~~~~~~~~~~~
 
 .. code-block:: python
 
-   print(mc_absorbing.absorption_probabilities())
-   print(mc_absorbing.absorption_times('mean'))
+   print(mc.absorption_probabilities())
+   print(mc.absorption_times('mean'))
    print(mc.are_communicating('A', 'B'))
-   print(mc.censor(['A', 'B']))
-   print(mc_other.closest_reversible())
+   print(mc.censor(['A', 'B']).to_matrix())
+   print(mc.closest_reversible().to_matrix())
    print(mc.committor_probabilities('forward', ['A'], ['D']))
    print(mc.commute_times_between('mean', ['A'], ['D']))
    print(mc.commute_times_to('mean', ['D']))
-   print(mc.compose_with(mc_other))
+   print(mc.compose_with(mc_other).to_matrix())
    print(mc.conductance(['A', 'B']))
    print(mc.cumulants(2, 'state_occupation', 'A'))
    print(mc.elasticity('A'))
@@ -139,20 +131,20 @@ Instance Methods
    print(mc.first_passage_reward(5, 'A', ['D'], [1.0, 2.0, 3.0, 4.0]))
    print(mc.first_passage_times_between('mean', ['A'], ['D']))
    print(mc.first_passage_times_to('mean', ['D']))
-   print(mc_other.fundamental_cycle_profile())
+   print(mc.fundamental_cycle_profile())
    print(mc.hitting_probabilities(['D']))
    print(mc.hitting_times('mean', ['D']))
    print(mc.information_criterion('aic', state_sequence))
-   print(mc_absorbing.is_absorbing_state('C'))
+   print(mc.is_absorbing_state('C'))
    print(mc.is_accessible('B', 'A'))
    print(mc.is_cyclic_state('A'))
    print(mc.is_recurrent_state('A'))
-   print(mc_absorbing.is_transient_state('A'))
+   print(mc.is_transient_state('A'))
    print(mc.large_deviation_rate(0.4, 'state_occupation', 'A'))
-   print(mc.lump([['A', 'B'], ['C', 'D']]))
-   print(mc.merge_with(mc_other, 0.5))
+   print(mc.lump([['A', 'B'], ['C', 'D']]).to_matrix())
+   print(mc.merge_with(mc_other, 0.5).to_matrix())
    print(mc.metastability(['A', 'B']))
-   print(mc.metastable_aggregation(2, robust=True))
+   print(mc.metastable_aggregation(2, robust=True).to_matrix())
    print(mc.metastable_decomposition(2, robust=True))
    print(mc.mixing_time())
    print(mc.mixing_time_from([1.0, 0.0, 0.0, 0.0]))
@@ -168,34 +160,37 @@ Instance Methods
    print(mc.reactive_paths(['A'], ['D']))
    print(mc.recurrence_times('mean'))
    print(mc.residuals(state_sequence, seed=42))
-   print(mc_other.reversibilize())
-   print(mc.reweight([1.0, 2.0, 3.0, 4.0]))
+   print(mc.reversibilize().to_matrix())
+   print(mc.reweight([1.0, 2.0, 3.0, 4.0]).to_matrix())
    print(mc.sensitivity('A'))
    print(mc.sequence_probability(['A', 'B', 'C', 'D']))
    print(mc.simulate(5, initial_state='A', seed=42))
    print(mc.sojourn_times('mean'))
-   print(mc.sort(descending=True))
-   print(mc.spectral_aggregation(2))
+   print(mc.sort(descending=True).to_matrix())
+   print(mc.spectral_aggregation(2).to_matrix())
    print(mc.stationary_perturbation_bound(0.01))
    print(mc.stationary_sampling(seed=42))
-   print(mc.teleport(0.1))
-   print(mc.temper(2.0))
+   print(mc.teleport(0.1).to_matrix())
+   print(mc.temper(2.0).to_matrix())
    print(mc.time_correlations(['A', 'B'], time_points=[0, 1, 2]))
    print(mc.time_relaxations(['A', 'B'], time_points=[0, 1, 2]))
-   print(mc_other.time_reversal())
-   print(mc.to_bounded_chain('absorbing'))
-   print(mc_absorbing.to_canonical_form())
-   mc_dictionary = mc.to_dictionary()
-   print(mc_dictionary)
-   mc.to_file(str(mc_path))
-   mc_graph = mc.to_graph()
-   print(mc_graph)
-   print(mc.to_lazy_chain())
-   print(mc.to_matrix())
-   print(mc.to_nth_order(2))
-   print(mc.to_subchain(['A', 'B']))
+   print(mc.time_reversal().to_matrix())
+   print(mc.to_bounded_chain('absorbing').to_matrix())
+   print(mc.to_canonical_form().to_matrix())
+   print(mc.to_lazy_chain().to_matrix())
+   print(mc.to_nth_order(2).to_matrix())
+   print(mc.to_subchain(['A', 'B']).to_matrix())
    print(mc.transition_probabilities('A', steps=2))
    print(mc.transition_probability('B', 'A', steps=2))
+
+   mc_matrix = mc.to_matrix()
+   print(mc_matrix)
+
+   mc_dictionary = mc.to_dictionary()
+   print(mc_dictionary)
+
+   mc_graph = mc.to_graph()
+   print(mc_graph)
 
 Static Methods
 ~~~~~~~~~~~~~~
@@ -205,33 +200,32 @@ Static Methods
    def transition_function(x_index, x_value, y_index, y_value):
        return float(np.exp(-abs(x_value - y_value)))
 
-   print(MarkovChain.approximation(5, 'tauchen', 0.1, 0.8))
-   print(MarkovChain.bernoulli_trials(4, 0.5))
-   print(MarkovChain.birth_death([0.3, 0.3, 0.0], [0.0, 0.2, 0.2]))
-   print(MarkovChain.bonus_malus_model(5, 0.5))
-   print(MarkovChain.card_shuffling('riffle', 3))
-   print(MarkovChain.coupon_collector(4))
-   print(MarkovChain.dirichlet_process(4, 1.0, seed=42))
-   print(MarkovChain.epidemic_model('sir', 3, 0.2, 0.3))
-   print(MarkovChain.exclusion_process('ssep', 4, 2))
-   print(MarkovChain.fit_function('gauss-legendre', states, transition_function))
-   print(MarkovChain.fit_sequence('mle', states, state_sequences))
-   print(MarkovChain.from_dictionary(mc_dictionary))
-   print(MarkovChain.from_file(str(mc_path)))
-   print(MarkovChain.from_graph(mc_graph))
-   print(MarkovChain.from_matrix(p, states))
-   print(MarkovChain.gamblers_ruin(5, 0.5))
-   print(MarkovChain.gibbs_sampling([2, 2], [0.1, 0.2, 0.3, 0.4]))
-   print(MarkovChain.identity(4))
-   print(MarkovChain.ising_model('glauber', 3, 0.5))
-   print(MarkovChain.metropolis_hastings(4, [0.1, 0.2, 0.3, 0.4]))
-   print(MarkovChain.pattern_matching('ABA', {'A': 0.5, 'B': 0.5}))
-   print(MarkovChain.population_genetics_model('moran', 4))
-   print(MarkovChain.random(4, seed=42))
-   print(MarkovChain.random_distribution(4, 'uniform', seed=42))
-   print(MarkovChain.random_walk(4))
-   print(MarkovChain.self_attention([[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0], [0.0, 1.0]]))
-   print(MarkovChain.urn_model('ehrenfest', 4))
+   print(MarkovChain.approximation(5, 'tauchen', 0.1, 0.8).to_matrix())
+   print(MarkovChain.bernoulli_trials(4, 0.5).to_matrix())
+   print(MarkovChain.birth_death([0.3, 0.3, 0.0], [0.0, 0.2, 0.2]).to_matrix())
+   print(MarkovChain.bonus_malus_model(5, 0.5).to_matrix())
+   print(MarkovChain.card_shuffling('riffle', 3).to_matrix())
+   print(MarkovChain.coupon_collector(4).to_matrix())
+   print(MarkovChain.dirichlet_process(4, 1.0, seed=42).to_matrix())
+   print(MarkovChain.epidemic_model('sir', 3, 0.2, 0.3).to_matrix())
+   print(MarkovChain.exclusion_process('ssep', 4, 2).to_matrix())
+   print(MarkovChain.fit_function('gauss-legendre', states, transition_function).to_matrix())
+   print(MarkovChain.fit_sequence('mle', states, state_sequences).to_matrix())
+   print(MarkovChain.from_dictionary(mc_dictionary).to_matrix())
+   print(MarkovChain.from_graph(mc_graph).to_matrix())
+   print(MarkovChain.from_matrix(mc_matrix, states).to_matrix())
+   print(MarkovChain.gamblers_ruin(5, 0.5).to_matrix())
+   print(MarkovChain.gibbs_sampling([2, 2], [0.1, 0.2, 0.3, 0.4]).to_matrix())
+   print(MarkovChain.identity(4).to_matrix())
+   print(MarkovChain.ising_model('glauber', 3, 0.5).to_matrix())
+   print(MarkovChain.metropolis_hastings(4, [0.1, 0.2, 0.3, 0.4]).to_matrix())
+   print(MarkovChain.pattern_matching('ABA', {'A': 0.5, 'B': 0.5}).to_matrix())
+   print(MarkovChain.population_genetics_model('moran', 4).to_matrix())
+   print(MarkovChain.random(4, seed=42).to_matrix())
+   print(MarkovChain.random_distribution(4, 'uniform', seed=42).to_matrix())
+   print(MarkovChain.random_walk(4).to_matrix())
+   print(MarkovChain.self_attention([[1.0, 0.0], [0.0, 1.0]], [[1.0, 0.0], [0.0, 1.0]]).to_matrix())
+   print(MarkovChain.urn_model('ehrenfest', 4).to_matrix())
 
 Hidden Markov Models
 --------------------
@@ -246,23 +240,17 @@ Construction
    hidden_states = ['H1', 'H2', 'H3']
    symbols = ['X', 'Y', 'Z']
 
-   hp = [
+   hmm = HiddenMarkovModel([
        [0.75, 0.20, 0.05],
        [0.15, 0.70, 0.15],
        [0.05, 0.20, 0.75]
-   ]
-
-   he = [
+   ], [
        [0.80, 0.15, 0.05],
        [0.15, 0.70, 0.15],
        [0.05, 0.15, 0.80]
-   ]
+   ], hidden_states, symbols)
 
-   hmm = HiddenMarkovModel(hp, he, hidden_states, symbols)
-
-   hidden_sequence, symbol_sequence = hmm.simulate(100, initial_state='H1', seed=42)
-
-   hmm_path = Path(directory.name) / 'hmm.json'
+   hidden_state_sequence, symbol_sequence = hmm.simulate(100, initial_state='H1', seed=42)
 
 Properties
 ~~~~~~~~~~
@@ -307,46 +295,37 @@ Instance Methods
    print(hmm.predict_trajectory(5, 'H1'))
    print(hmm.propagate('symbols', 5, 'H1'))
    print(hmm.residuals(symbol_sequence, seed=42))
-   print(hmm.restrict(states=['H1', 'H2'], symbols=['X', 'Y']))
+   print(hmm.restrict(states=['H1', 'H2'], symbols=['X', 'Y']).to_matrices())
    print(hmm.sequence_probability(['X', 'Y', 'Z']))
    print(hmm.simulate(5, initial_state='H1', seed=42))
-   print(hmm.sort('symbols', descending=True))
+   print(hmm.sort('symbols', descending=True).to_matrices())
    print(hmm.synchronization_entropy(3))
-   print(hmm.synchronization_information())  # Infinite for this model.
-   hmm_dictionary = hmm.to_dictionary()
-   print(hmm_dictionary)
-   hmm.to_file(str(hmm_path))
-   hmm_graph = hmm.to_graph()
-   print(hmm_graph)
-   print(hmm.to_matrices())
+   print(hmm.synchronization_information())
    print(hmm.transition_probabilities('H1', steps=2))
    print(hmm.transition_probability('H2', 'H1', steps=2))
+
+   hmm_matrices = hmm.to_matrices()
+   print(hmm_matrices)
+
+   hmm_dictionary = hmm.to_dictionary()
+   print(hmm_dictionary)
+
+   hmm_graph = hmm.to_graph()
+   print(hmm_graph)
 
 Static Methods
 ~~~~~~~~~~~~~~
 
 .. code-block:: python
 
-   island_transitions = [
-       [0.15, 0.35, 0.35, 0.15],
-       [0.10, 0.20, 0.60, 0.10],
-       [0.15, 0.35, 0.35, 0.15],
-       [0.15, 0.35, 0.35, 0.15]
-   ]
-   background_transitions = np.full((4, 4), 0.25)
-
-   print(HiddenMarkovModel.cpg_islands(0.1, 0.2, island_transitions, background_transitions))
-   print(HiddenMarkovModel.dishonest_casino(0.1, 0.2))
-   print(HiddenMarkovModel.estimate(hidden_states, symbols, hidden_sequence, symbol_sequence))
-   print(HiddenMarkovModel.fit('bw', hidden_states, symbols, hp, he, symbol_sequence))
-   print(HiddenMarkovModel.from_dictionary(hmm_dictionary))
-   print(HiddenMarkovModel.from_file(str(hmm_path)))
-   print(HiddenMarkovModel.from_graph(hmm_graph))
-   print(HiddenMarkovModel.from_matrices(hp, he, hidden_states, symbols))
-   print(HiddenMarkovModel.gilbert_elliott(0.1, 0.2, 0.01, 0.3))
-   print(HiddenMarkovModel.random(3, 3, seed=42))
-
-   directory.cleanup()
+   print(HiddenMarkovModel.dishonest_casino(0.1, 0.2).to_matrices())
+   print(HiddenMarkovModel.estimate(hidden_states, symbols, hidden_state_sequence, symbol_sequence).to_matrices())
+   print(HiddenMarkovModel.fit('bw', hidden_states, symbols, hmm.p, hmm.e, symbol_sequence).to_matrices())
+   print(HiddenMarkovModel.from_dictionary(hmm_dictionary).to_matrices())
+   print(HiddenMarkovModel.from_graph(hmm_graph).to_matrices())
+   print(HiddenMarkovModel.from_matrices(hmm_matrices[0], hmm_matrices[1], hidden_states, symbols).to_matrices())
+   print(HiddenMarkovModel.gilbert_elliott(0.1, 0.2, 0.01, 0.3).to_matrices())
+   print(HiddenMarkovModel.random(3, 3, seed=42).to_matrices())
 
 Assessments
 -----------
@@ -404,8 +383,6 @@ Plotting
 --------
 
 .. code-block:: python
-
-   import matplotlib.pyplot as plt
 
    from pydtmc import (
        plot_comparison,
