@@ -16,4 +16,5 @@ This section provides a detailed reference documentation for PyDTMC's public cla
    assessment_functions
    comparison_functions
    plotting_functions
+   custom_exceptions
    complete_api_usage

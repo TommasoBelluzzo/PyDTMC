@@ -13,7 +13,6 @@ Current Version: |version|
 
    getting_started/index
    advanced_topics/index
-   comprehensive_example
    api_reference/index
    bibliography
    genindex
