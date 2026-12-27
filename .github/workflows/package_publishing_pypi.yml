@@ -36,6 +36,7 @@ jobs:
         TARGET: ${{ github.event.inputs.target }}
         VERSION_REGEX: ^__version__ = '[0-9]+\.[0-9]+\.[0-9]+'$
         VERSION_FILE: pydtmc/__init__.py
+        ZENODO_URL: https://github.com/TommasoBelluzzo/PyDTMC/tree/v
       run: |
         set -euo pipefail
         TARGET="${TARGET^^}"
@@ -65,6 +66,11 @@ jobs:
         sed -i -E "s/^__version__ = '[0-9]+\.[0-9]+\.[0-9]+'$/__version__ = '$VERSION'/" "$VERSION_FILE"
         if ! grep -Fxq "__version__ = '$VERSION'" "$VERSION_FILE"; then
           echo "VERSION UPDATE FAILED ($VERSION)"
+          exit 1
+        fi
+        sed -i -E "s|(\"identifier\": \"${ZENODO_URL})[0-9]+\.[0-9]+\.[0-9]+\"|\1${VERSION}\"|" .zenodo.json
+        if ! grep -Fq "\"identifier\": \"${ZENODO_URL}${VERSION}\"" .zenodo.json; then
+          echo "ZENODO URL UPDATE FAILED ($VERSION)"
           exit 1
         fi
         echo "target=$TARGET" >> "$GITHUB_OUTPUT"
@@ -133,7 +139,7 @@ jobs:
       run: |
         git config --local user.name "${{ secrets.BOT_USERNAME }}"
         git config --local user.email "${{ secrets.BOT_EMAIL }}"
-        git add pydtmc/__init__.py
+        git add pydtmc/__init__.py .zenodo.json
         git commit -m "Release $VERSION"
         git tag -a "v$VERSION" -m "PyDTMC $VERSION"
         git push --atomic origin HEAD:master "refs/tags/v$VERSION"

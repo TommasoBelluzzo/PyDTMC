@@ -4,7 +4,7 @@
   "isAccessibleForFree": true,
   "developmentStatus": "active",
   "name": "PyDTMC",
-  "description": "PyDTMC is a lightweight Python library focused on discrete-time Markov chains and hidden Markov models. It provides a comprehensive set of classes and functions for creating, manipulating, analyzing, simulating, and visualizing Markovian stochastic processes.",
+  "description": "PyDTMC is a lightweight Python library focused on finite-state, discrete-time Markov chains and hidden Markov models. It provides a comprehensive set of classes and functions for creating, manipulating, analyzing, simulating, and visualizing Markovian stochastic processes.",
   "identifier": "https://doi.org/10.5281/zenodo.23423407",
   "url": "https://github.com/TommasoBelluzzo/PyDTMC",
   "codeRepository": "https://github.com/TommasoBelluzzo/PyDTMC",

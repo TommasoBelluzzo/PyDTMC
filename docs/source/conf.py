@@ -201,7 +201,7 @@ man_pages = [(master_doc, _title.lower(), project_title, [author], 1)]
 
 # Texinfo
 
-texinfo_documents = [(master_doc, project, project_title, author, project, 'A full-featured and lightweight library for discrete-time Markov chains analysis.', 'Miscellaneous')]
+texinfo_documents = [(master_doc, project, project_title, author, project, 'A lightweight Python library focused on finite-state, discrete-time Markov chains and hidden Markov models.', 'Miscellaneous')]
 
 
 ###########
