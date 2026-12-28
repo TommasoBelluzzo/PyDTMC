@@ -38,7 +38,13 @@ from . import _utilities as _u
 
 # HMM FITTING
 
-def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial_distribution: _ct.tarray, symbol_sequences: _ct.tlists_int, regularization: float, fitting_param: _ct.tany) -> _ct.thmm_gen:
+def hmm_fit(
+    fitting_type: str, fitting_param: _ct.tany,
+    possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str,
+    symbol_sequences: _ct.tlists_int,
+    p_guess: _ct.oarray, e_guess: _ct.oarray, initial_distribution: _ct.tarray, regularization: float,
+    rng: _ct.trand
+) -> _ct.thmm_gen:
 
     def _common_iterator(ci_fitting_type, ci_p_guess, ci_e_guess, ci_initial_distribution, ci_symbols, ci_regularization, ci_fitting_param):
 
@@ -212,11 +218,11 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
         return fp_log_prob, fp_pc, fp_ec
 
-    def _fit_variational_bayes(vb_p_guess, vb_e_guess, vb_initial_distribution, vb_symbols, vb_regularization, vb_fitting_param):
+    def _fit_variational_bayes(vb_p_base, vb_e_base, vb_p_guess, vb_e_guess, vb_initial_distribution, vb_symbols, vb_regularization, vb_fitting_param):
 
         vb_p_support, vb_e_support = vb_p_guess > 0.0, vb_e_guess > 0.0
-        vb_p_prior = vb_p_posterior = _np.where(vb_p_support, 1.0 + vb_regularization * vb_p_guess, 0.0)
-        vb_e_prior = vb_e_posterior = _np.where(vb_e_support, 1.0 + vb_regularization * vb_e_guess, 0.0)
+        vb_p_prior = vb_p_posterior = _np.where(vb_p_support, 1.0 + (vb_regularization * vb_p_base), 0.0)
+        vb_e_prior = vb_e_posterior = _np.where(vb_e_support, 1.0 + (vb_regularization * vb_e_base), 0.0)
         vb_p_mean, vb_e_mean = vb_p_guess, vb_e_guess
 
         vb_p_log = _np.full_like(vb_p_guess, -_np.inf, dtype=float)
@@ -315,10 +321,21 @@ def hmm_fit(fitting_type: str, p_guess: _ct.tarray, e_guess: _ct.tarray, initial
 
         return nc_weights
 
+    n, k = len(possible_states), len(possible_symbols)
+
+    p_base = 1.0 / n if p_guess is None else p_guess
+    e_base = 1.0 / k if e_guess is None else e_guess
+
+    if p_guess is None:
+        p_guess = rng.dirichlet(_np.ones(n, dtype=float), size=n)
+
+    if e_guess is None:
+        e_guess = rng.dirichlet(_np.ones(k, dtype=float), size=n)
+
     if fitting_type == 'oem':
         result = _fit_online_em(p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
     elif fitting_type == 'vb':
-        result = _fit_variational_bayes(p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
+        result = _fit_variational_bayes(p_base, e_base, p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
     else:
         result = _common_iterator(fitting_type, p_guess, e_guess, initial_distribution, symbol_sequences, regularization, fitting_param)
 

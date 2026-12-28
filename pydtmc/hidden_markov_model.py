@@ -1452,16 +1452,17 @@ class HiddenMarkovModel(_bc.Model):
 
     @staticmethod
     @_dc.object_mark(instance_generator=True)
-    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, p_guess: _ct.tmat, e_guess: _ct.tmat, symbol_sequences: _ct.tseqs_f, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None) -> _ct.thmm:
+    def fit(fitting_type: str, possible_states: _ct.tlist_str, possible_symbols: _ct.tlist_str, symbol_sequences: _ct.tseqs_f, p_guess: _ct.omat = None, e_guess: _ct.omat = None, initial_status: _ct.ostatus = None, regularization: float = 0.0, fitting_param: _ct.tany = None, seed: _ct.oint = None) -> _ct.thmm:
 
         r"""
-        | The method fits a hidden Markov model from initial transition and emission matrices and one or more observed sequences of emitted symbols.
+        | The method fits a hidden Markov model from one or more observed sequences of emitted symbols.
 
         | **Notes:**
 
         - The first observed symbol of each sequence is associated with the initial hidden-state distribution, before any transition occurs.
         - Each observed sequence contributes to the estimation of transition and emission probabilities, without considering transitions between consecutive sequences.
-        - In the variational Bayesian approach, prior Dirichlet concentrations are set to 1 plus **regularization** times the initial probabilities, restricted to their support.
+        - In the variational Bayesian approach, prior Dirichlet concentrations are set to 1 plus **regularization** times the supplied initial probabilities, restricted to their support.
+        - In the variational Bayesian approach, omitted matrices are assigned symmetric Dirichlet priors, independently of their randomly generated initial probabilities.
 
         | **References:**
 
@@ -1477,9 +1478,9 @@ class HiddenMarkovModel(_bc.Model):
          - **vb** for variational bayesian fitting.
         :param possible_states: the possible hidden states of the model.
         :param possible_symbols: the possible emitted symbols of the model.
-        :param p_guess: the initial hidden-state transition matrix.
-        :param e_guess: the initial emission matrix.
         :param symbol_sequences: the observed sequence(s) of emitted symbols.
+        :param p_guess: the initial hidden-state transition matrix (*if omitted, its rows are independently drawn from a uniform Dirichlet distribution*).
+        :param e_guess: the initial emission matrix (*if omitted, its rows are independently drawn from a uniform Dirichlet distribution*).
         :param initial_status: the initial hidden state or initial hidden-state distribution (*if omitted, the hidden states are assumed to be uniformly distributed*).
         :param regularization:
          - For **vb**, the strength of the Dirichlet priors, restricted to the support of the initial matrices.
@@ -1487,18 +1488,25 @@ class HiddenMarkovModel(_bc.Model):
         :param fitting_param:
          - For **bw**, **map**, **mle**, **vb**, and **vit**, an integer greater than or equal to 100 specifying the maximum number of iterations (*if omitted, 500 iterations are used*).
          - For **oem**, a floating-point value in the interval (0.5, 1.0] specifying the learning-rate decay exponent (*if omitted, 0.7 is used*).
+        :param seed: a seed to be used as RNG initializer for reproducibility purposes.
         :raises ValidationError: if any input argument is not compliant.
         :raises ValueError: if the fitting algorithm fails to produce a valid estimate.
         """
 
         try:
 
+            rng = _u.create_rng(seed)
             fitting_type = _v.validate_enumerator(fitting_type, ['bw', 'map', 'mle', 'oem', 'vb', 'vit'])
             possible_states = _v.validate_labels_input(possible_states)
             possible_symbols = _v.validate_labels_input(possible_symbols)
-            p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
-            e_guess = _v.validate_emission_matrix(e_guess, len(possible_states), len(possible_symbols))
             symbol_sequences = _v.validate_sequences(symbol_sequences, possible_symbols, 1, 1)
+
+            if p_guess is not None:
+                p_guess = _v.validate_transition_matrix(p_guess, len(possible_states))
+
+            if e_guess is not None:
+                e_guess = _v.validate_emission_matrix(e_guess, len(possible_states), len(possible_symbols))
+
             initial_status = _v.validate_status(initial_status, possible_states, True)
             regularization = _v.validate_float(regularization, lower_limit=(0.0, False))
 
@@ -1523,7 +1531,14 @@ class HiddenMarkovModel(_bc.Model):
             else:
                 fitting_param = 500
 
-        p, e = _ft.hmm_fit(fitting_type, p_guess, e_guess, initial_status, symbol_sequences, regularization, fitting_param)
+        p, e = _ft.hmm_fit(
+            fitting_type, fitting_param,
+            possible_states, possible_symbols,
+            symbol_sequences,
+            p_guess, e_guess, initial_status, regularization,
+            rng
+        )
+
         hmm = HiddenMarkovModel(p, e, possible_states, possible_symbols)
 
         return hmm

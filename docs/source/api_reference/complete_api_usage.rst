@@ -320,7 +320,7 @@ Static Methods
 
    print(HiddenMarkovModel.dishonest_casino(0.1, 0.2).to_matrices())
    print(HiddenMarkovModel.estimate(hidden_states, symbols, hidden_state_sequence, symbol_sequence).to_matrices())
-   print(HiddenMarkovModel.fit('bw', hidden_states, symbols, hmm.p, hmm.e, symbol_sequence).to_matrices())
+   print(HiddenMarkovModel.fit('bw', hidden_states, symbols, symbol_sequence, seed=42).to_matrices())
    print(HiddenMarkovModel.from_dictionary(hmm_dictionary).to_matrices())
    print(HiddenMarkovModel.from_graph(hmm_graph).to_matrices())
    print(HiddenMarkovModel.from_matrices(hmm_matrices[0], hmm_matrices[1], hidden_states, symbols).to_matrices())

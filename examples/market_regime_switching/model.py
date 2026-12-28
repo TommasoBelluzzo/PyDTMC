@@ -15,6 +15,18 @@ class MarketRegimeModel:  # pylint: disable=missing-class-docstring
     _symbols = ['negative', 'neutral', 'positive']
     _threshold = 0.004
 
+    _p_guess = [
+        [0.90, 0.05, 0.05],
+        [0.05, 0.90, 0.05],
+        [0.05, 0.05, 0.90]
+    ]
+
+    _e_guess = [
+        [0.75, 0.20, 0.05],
+        [0.15, 0.70, 0.15],
+        [0.05, 0.20, 0.75]
+    ]
+
     def __init__(self, observations: list[tuple[date, float]]):
 
         if len(observations) < 10:
@@ -141,27 +153,13 @@ class MarketRegimeModel:  # pylint: disable=missing-class-docstring
 
         return instance
 
-    def fit(self, p_guess: list[list[float]] | None = None, e_guess: list[list[float]] | None = None) -> None:
-
-        if p_guess is None:
-            p_guess = [
-                [0.90, 0.05, 0.05],
-                [0.05, 0.90, 0.05],
-                [0.05, 0.05, 0.90]
-            ]
-
-        if e_guess is None:
-            e_guess = [
-                [0.75, 0.20, 0.05],
-                [0.15, 0.70, 0.15],
-                [0.05, 0.20, 0.75]
-            ]
+    def fit(self) -> None:
 
         hmm = HiddenMarkovModel.fit(
             'bw',
             self._states, self._symbols,
-            p_guess, e_guess,
-            self._observed_symbols
+            self._observed_symbols,
+            p_guess=self._p_guess, e_guess=self._e_guess
         )
 
         prediction = hmm.predict('vit', self._observed_symbols)

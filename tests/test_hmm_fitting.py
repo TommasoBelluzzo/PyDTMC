@@ -63,19 +63,30 @@ def test_estimate(possible_states, possible_symbols, states, symbols, value):
 
 
 # noinspection PyBroadException
-def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param, value):
+def test_fit(fitting_type, possible_states, possible_symbols, symbols, p_guess, e_guess, initial_status, regularization, fitting_param, value):
 
-    p_guess = _np.array(p_guess, dtype=float)
-    e_guess = _np.array(e_guess, dtype=float)
+    p_guess = None if p_guess is None else _np.array(p_guess, dtype=float)
+    e_guess = None if e_guess is None else _np.array(e_guess, dtype=float)
 
     if value is None:
 
         with _pt.raises(Exception):
-            _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
+            _HiddenMarkovModel.fit(
+                fitting_type, possible_states, possible_symbols,
+                symbols, p_guess, e_guess,
+                initial_status, regularization, fitting_param,
+                seed=42
+            )
 
     else:
 
-        hmm = _HiddenMarkovModel.fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, symbols, initial_status, regularization, fitting_param)
+        hmm = _HiddenMarkovModel.fit(
+            fitting_type, possible_states, possible_symbols,
+            symbols,
+            p_guess, e_guess,
+            initial_status, regularization, fitting_param,
+            seed=42
+        )
 
         actual = hmm.p
         expected = _np.array(value[0], dtype=float)
@@ -92,14 +103,16 @@ def test_fit(fitting_type, possible_states, possible_symbols, p_guess, e_guess, 
 
 def test_fit_baum_welch_small_initial_emission_probability():
 
+    p_guess = [[0.5, 0.5], [0.5, 0.5]]
+
     for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
 
-        p = [[0.5, 0.5], [0.5, 0.5]]
-        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+        e_guess = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
 
         hmm = _HiddenMarkovModel.fit(
             'bw', ['S1', 'S2'], ['E1', 'E2'],
-            p, e, ['E2', 'E1'],
+            ['E2', 'E1'],
+            p_guess=p_guess, e_guess=e_guess,
             initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
         )
 
@@ -119,13 +132,14 @@ def test_fit_extreme_regularization():
     p_guess = _np.full((2, 2), 0.5, dtype=float)
     e_guess = _np.full((2, 2), 0.5, dtype=float)
 
-    symbols = ['X', 'Y', 'X', 'Y']
+    symbol_sequences = ['X', 'Y', 'X', 'Y']
 
     for fitting_type in ('bw', 'oem', 'vb'):
 
         hmm = _HiddenMarkovModel.fit(
             fitting_type, possible_states, possible_symbols,
-            p_guess, e_guess, symbols, regularization=1e308
+            symbol_sequences,
+            p_guess=p_guess, e_guess=e_guess, regularization=1e308
         )
 
         actual = hmm.p
@@ -149,13 +163,14 @@ def test_fit_extreme_regularization_support():
     p_guess = _np.eye(2, dtype=float)
     e_guess = _np.full((2, 2), 0.5, dtype=float)
 
-    symbols = ['X', 'Y', 'X', 'Y']
+    symbol_sequences = ['X', 'Y', 'X', 'Y']
 
     for fitting_type in ['bw', 'oem', 'vb']:
 
         hmm = _HiddenMarkovModel.fit(
             fitting_type, possible_states, possible_symbols,
-            p_guess, e_guess, symbols, regularization=1e308
+            symbol_sequences,
+            p_guess=p_guess, e_guess=e_guess, regularization=1e308
         )
 
         actual = hmm.p
@@ -200,7 +215,8 @@ def test_fit_hard_assignment_counts():
 
             hmm = _HiddenMarkovModel.fit(
                 fitting_type, ['P1', 'P2'], ['E1', 'E2', 'E3'],
-                p_guess, e_guess, symbols, regularization=regularization
+                symbols,
+                p_guess=p_guess, e_guess=e_guess, regularization=regularization
             )
 
             actual = hmm.p
@@ -220,13 +236,13 @@ def test_fit_oem_small_transition_emission_probability():
 
     for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
 
-        p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
-        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+        p_guess = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
+        e_guess = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
 
         hmm = _HiddenMarkovModel.fit(
             'oem', ['S1', 'S2'], ['E1', 'E2'],
-            p, e, ['E1', 'E2', 'E1'],
-            initial_status=[1.0, 0.0], regularization=epsilon
+            ['E1', 'E2', 'E1'],
+            p_guess=p_guess, e_guess=e_guess, initial_status=[1.0, 0.0], regularization=epsilon
         )
 
         _assert_stochastic_matrix(hmm.p)
@@ -240,13 +256,13 @@ def test_fit_oem_multiple_sequences_small_initial_emission_probability():
 
     for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
 
-        p = [[0.5, 0.5], [0.5, 0.5]]
-        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+        p_guess = [[0.5, 0.5], [0.5, 0.5]]
+        e_guess = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
 
         hmm = _HiddenMarkovModel.fit(
             'oem', ['S1', 'S2'], ['E1', 'E2'],
-            p, e, [['E2', 'E1'], ['E1', 'E2'], ['E1', 'E1']],
-            initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
+            [['E2', 'E1'], ['E1', 'E2'], ['E1', 'E1']],
+            p_guess=p_guess, e_guess=e_guess, initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
         )
 
         assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
@@ -260,15 +276,16 @@ def test_fit_oem_multiple_sequences_small_initial_emission_probability():
 
 def test_fit_oem_small_initial_emission_probability():
 
+    p_guess = [[0.5, 0.5], [0.5, 0.5]]
+
     for epsilon in [1e-6, 1e-12, 1e-50, 1e-100, 1e-200, 1e-300]:
 
-        p = [[0.5, 0.5], [0.5, 0.5]]
-        e = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
+        e_guess = [[1.0, 0.0], [1.0 - epsilon, epsilon]]
 
         hmm = _HiddenMarkovModel.fit(
             'oem', ['S1', 'S2'], ['E1', 'E2'],
-            p, e, ['E2', 'E1'],
-            initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
+            ['E2', 'E1'],
+            p_guess=p_guess, e_guess=e_guess, initial_status=[1.0 - epsilon, epsilon], regularization=1e-6
         )
 
         assert _np.all(_np.isfinite(hmm.p)), f'Epsilon: {epsilon}'
@@ -383,8 +400,8 @@ def test_fit_variational_bayes_monotonicity():
 
         hmm = _HiddenMarkovModel.fit(
             'vb', ['S1', 'S2'], ['E1', 'E2'],
-            p, e, [0, 0, 1, 1, 1, 0, 1, 1, 1, 0],
-            initial_status=[0.6, 0.4], regularization=regularization
+            [0, 0, 1, 1, 1, 0, 1, 1, 1, 0],
+            p_guess=p, e_guess=e, initial_status=[0.6, 0.4], regularization=regularization
         )
 
     assert len(elbo) >= 2

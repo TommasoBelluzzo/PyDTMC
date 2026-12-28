@@ -209,22 +209,24 @@ def assess_hidden_states(possible_symbols: _ct.tlist_str, symbols: _ct.tseq, max
     except Exception as ex:  # pragma: no cover
         raise _u.create_validation_error(ex, _ins.trace()) from None
 
-    k = len(possible_symbols)
-
     scores = {}
 
     for n in range(2, maximum_hidden_states + 1):
 
-        initial_distribution = _np.full(n, 1.0 / n)
+        possible_states = _u.create_labels(n)
+        initial_distribution = _np.full(n, 1.0 / n, dtype=float)
         best_score = float('inf')
 
         for _ in range(restarts):
 
-            p_guess = rng.dirichlet(_np.ones(n), size=n)
-            e_guess = rng.dirichlet(_np.ones(k), size=n)
-
             try:
-                p, e = _ft.hmm_fit('bw', p_guess, e_guess, initial_distribution, [symbols], 0.0, 500)
+                p, e = _ft.hmm_fit(
+                    'bw', 500,
+                    possible_states, possible_symbols,
+                    [symbols],
+                    p_guess=None, e_guess=None, initial_distribution=initial_distribution, regularization=0.0,
+                    rng=rng
+                )
             except Exception:
                 continue
 

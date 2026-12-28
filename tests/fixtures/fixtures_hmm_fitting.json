@@ -195,6 +195,7 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "p_guess": [
         [0.4, 0.6],
         [0.3, 0.7]
@@ -203,7 +204,6 @@
         [0.1, 0.9],
         [0.5, 0.5]
       ],
-      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -218,6 +218,7 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "p_guess": [
         [0.4, 0.6],
         [0.3, 0.7]
@@ -226,7 +227,6 @@
         [0.1, 0.9],
         [0.5, 0.5]
       ],
-      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "initial_status": 0,
       "regularization": 0.0,
       "fitting_param": null,
@@ -241,6 +241,7 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "p_guess": [
         [0.4, 0.6],
         [0.3, 0.7]
@@ -249,7 +250,6 @@
         [0.1, 0.9],
         [0.5, 0.5]
       ],
-      "symbols": [0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1],
       "initial_status": 1,
       "regularization": 0.01,
       "fitting_param": null,
@@ -264,6 +264,7 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [1, 1, 1, 2, 1, 1],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -272,7 +273,6 @@
         [0.0, 1.0, 0.0],
         [0.6, 0.2, 0.2]
       ],
-      "symbols": [1, 1, 1, 2, 1, 1],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -287,6 +287,7 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [1, 1, 1, 2, 1, 1],
       "p_guess": [
         [0.9, 0.1],
         [0.8, 0.2]
@@ -295,7 +296,6 @@
         [0.1, 0.8, 0.1],
         [0.0, 0.8, 0.2]
       ],
-      "symbols": [1, 1, 1, 2, 1, 1],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -310,6 +310,7 @@
       "fitting_type": "map",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [1, 1, 1, 2, 1, 1],
       "p_guess": [
         [0.3, 0.7],
         [0.5, 0.5]
@@ -318,7 +319,6 @@
         [0.3, 0.4, 0.3],
         [0.5, 0.1, 0.4]
       ],
-      "symbols": [1, 1, 1, 2, 1, 1],
       "initial_status": null,
       "regularization": 0.05,
       "fitting_param": null,
@@ -333,6 +333,10 @@
       "fitting_type": "map",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -340,10 +344,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -359,6 +359,10 @@
       "fitting_type": "map",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -366,10 +370,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": 0,
       "regularization": 0.01,
@@ -385,6 +385,10 @@
       "fitting_type": "map",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -392,10 +396,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": 1,
       "regularization": 0.0,
@@ -411,6 +411,7 @@
       "fitting_type": "map",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
       "p_guess": [
         [0.6, 0.4],
         [0.7, 0.3]
@@ -419,7 +420,6 @@
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0]
       ],
-      "symbols": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -429,6 +429,10 @@
       "fitting_type": "mle",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -436,10 +440,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -455,6 +455,10 @@
       "fitting_type": "mle",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 1, 1, 2, 0, 1, 1, 2, 0],
+        [2, 2, 0, 2, 0, 2, 0, 0, 0, 2, 0, 0]
+      ],
       "p_guess": [
         [0.2, 0.8],
         [0.6, 0.4]
@@ -462,10 +466,6 @@
       "e_guess": [
         [0.2, 0.5, 0.3],
         [0.1, 0.8, 0.1]
-      ],
-      "symbols": [
-        [0, 1, 1, 1, 2, 0, 1, 1, 2, 0],
-        [2, 2, 0, 2, 0, 2, 0, 0, 0, 2, 0, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -481,6 +481,10 @@
       "fitting_type": "mle",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -488,10 +492,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": 0,
       "regularization": 0.0,
@@ -507,6 +507,10 @@
       "fitting_type": "mle",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
+        [2, 2, 1, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -514,10 +518,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2, 2, 1, 1, 2],
-        [2, 2, 1, 2, 1, 2, 0]
       ],
       "initial_status": 1,
       "regularization": 0.01,
@@ -533,6 +533,7 @@
       "fitting_type": "mle",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
       "p_guess": [
         [0.6, 0.4],
         [0.7, 0.3]
@@ -541,7 +542,6 @@
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0]
       ],
-      "symbols": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": 1000,
@@ -551,6 +551,7 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1],
       "p_guess": [
         [0.4, 0.6],
         [0.3, 0.7]
@@ -559,7 +560,6 @@
         [0.1, 0.9],
         [0.5, 0.5]
       ],
-      "symbols": [0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -574,6 +574,10 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 0, 2, 1, 2],
+        [2, 2, 1, 2, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -581,10 +585,6 @@
       "e_guess": [
         [0.6, 0.2, 0.2],
         [0.2, 0.2, 0.6]
-      ],
-      "symbols": [
-        [0, 1, 0, 2, 1, 2],
-        [2, 2, 1, 2, 0]
       ],
       "initial_status": 0,
       "regularization": 0.02,
@@ -600,6 +600,7 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [2, 2, 2, 2, 2, 2],
       "p_guess": [
         [0.6, 0.4],
         [0.7, 0.3]
@@ -608,7 +609,6 @@
         [1.0, 0.0, 0.0],
         [0.0, 1.0, 0.0]
       ],
-      "symbols": [2, 2, 2, 2, 2, 2],
       "initial_status": null,
       "regularization": 0.0,
       "fitting_param": null,
@@ -618,6 +618,7 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [1, 1, 2, 1, 1, 2, 1, 1],
       "p_guess": [
         [0.9, 0.1],
         [0.8, 0.2]
@@ -626,7 +627,6 @@
         [0.1, 0.8, 0.1],
         [0.0, 0.8, 0.2]
       ],
-      "symbols": [1, 1, 2, 1, 1, 2, 1, 1],
       "initial_status": 1,
       "regularization": 0.0,
       "fitting_param": 0.7,
@@ -641,6 +641,7 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2", "P3"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1],
       "p_guess": [
         [0.6, 0.3, 0.1],
         [0.2, 0.6, 0.2],
@@ -651,7 +652,6 @@
         [0.3, 0.7],
         [0.5, 0.5]
       ],
-      "symbols": [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 1],
       "initial_status": null,
       "regularization": 0.01,
       "fitting_param": 0.7,
@@ -668,6 +668,10 @@
       "fitting_type": "vb",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 0, 1, 1],
+        [1, 0, 0]
+      ],
       "p_guess": [
         [0.80, 0.20],
         [0.25, 0.75]
@@ -675,10 +679,6 @@
       "e_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
-      ],
-      "symbols": [
-        [0, 0, 1, 1],
-        [1, 0, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -694,6 +694,10 @@
       "fitting_type": "vb",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 0, 1, 1],
+        [1, 0, 0]
+      ],
       "p_guess": [
         [0.80, 0.20],
         [0.25, 0.75]
@@ -701,10 +705,6 @@
       "e_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
-      ],
-      "symbols": [
-        [0, 0, 1, 1],
-        [1, 0, 0]
       ],
       "initial_status": null,
       "regularization": 4.0,
@@ -720,6 +720,11 @@
       "fitting_type": "vb",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
+        [1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
+        [1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0]
+      ],
       "p_guess": [
         [0.7, 0.3],
         [0.9, 0.1]
@@ -727,11 +732,6 @@
       "e_guess": [
         [0.8, 0.2],
         [0.2, 0.8]
-      ],
-      "symbols": [
-        [0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],
-        [1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0],
-        [1, 1, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1, 1, 0, 0]
       ],
       "initial_status": [0.6, 0.4],
       "regularization": 1.0,
@@ -747,6 +747,11 @@
       "fitting_type": "vb",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 0, 1, 1, 0, 0, 1, 2],
+        [1, 2, 2, 0, 1, 0, 0, 0, 1, 1, 1, 2, 0, 2],
+        [1, 1, 0, 2, 1, 1, 2, 1, 0, 0, 0]
+      ],
       "p_guess": [
         [0.8, 0.2],
         [0.4, 0.6]
@@ -754,11 +759,6 @@
       "e_guess": [
         [0.7, 0.2, 0.1],
         [0.2, 0.4, 0.4]
-      ],
-      "symbols": [
-        [0, 0, 1, 1, 0, 0, 1, 2],
-        [1, 2, 2, 0, 1, 0, 0, 0, 1, 1, 1, 2, 0, 2],
-        [1, 1, 0, 2, 1, 1, 2, 1, 0, 0, 0]
       ],
       "initial_status": [0.2, 0.8],
       "regularization": 1.0,
@@ -774,6 +774,7 @@
       "fitting_type": "vb",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [2, 2, 0, 0, 1, 2, 1, 0, 1, 1, 0, 2, 1, 1, 0, 0, 0, 0, 2, 1, 1, 0, 1, 1, 0, 0, 2, 2, 2, 0, 0, 2, 1],
       "p_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
@@ -782,7 +783,6 @@
         [0.8, 0.2, 0.0],
         [0.3, 0.4, 0.3]
       ],
-      "symbols": [2, 2, 0, 0, 1, 2, 1, 0, 1, 1, 0, 2, 1, 1, 0, 0, 0, 0, 2, 1, 1, 0, 1, 1, 0, 0, 2, 2, 2, 0, 0, 2, 1],
       "initial_status": 0,
       "regularization": 0.0,
       "fitting_param": null,
@@ -792,6 +792,9 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 1, 0]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -799,9 +802,6 @@
       "e_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
-      ],
-      "symbols": [
-        [0, 1, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -817,6 +817,9 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -824,9 +827,6 @@
       "e_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
-      ],
-      "symbols": [
-        [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -842,6 +842,10 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 0, 1, 1],
+        [0, 1, 0, 1]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.5, 0.5]
@@ -849,10 +853,6 @@
       "e_guess": [
         [1.0, 0.0],
         [0.0, 1.0]
-      ],
-      "symbols": [
-        [0, 0, 1, 1],
-        [0, 1, 0, 1]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -868,6 +868,11 @@
       "fitting_type": "bw",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2"],
+      "symbols": [
+        [0, 0, 1, 1, 0, 0, 0, 0, 0, 1],
+        [0, 1, 0, 1, 1, 1],
+        [0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+      ],
       "p_guess": [
         [0.6, 0.4],
         [0.3, 0.7]
@@ -875,11 +880,6 @@
       "e_guess": [
         [0.6, 0.4],
         [0.1, 0.9]
-      ],
-      "symbols": [
-        [0, 0, 1, 1, 0, 0, 0, 0, 0, 1],
-        [0, 1, 0, 1, 1, 1],
-        [0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0]
       ],
       "initial_status": null,
       "regularization": 0.0,
@@ -895,6 +895,11 @@
       "fitting_type": "oem",
       "possible_states": ["P1", "P2"],
       "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 2, 1, 2, 2, 0, 0, 2],
+        [2, 2, 2, 2, 2, 2],
+        [0, 1, 2, 2, 0, 1, 2, 2, 2]
+      ],
       "p_guess": [
         [0.5, 0.5],
         [0.7, 0.3]
@@ -903,15 +908,175 @@
         [0.2, 0.8, 0.0],
         [0.2, 0.2, 0.6]
       ],
-      "symbols": [
-        [0, 2, 1, 2, 2, 0, 0, 2],
-        [2, 2, 2, 2, 2, 2],
-        [0, 1, 2, 2, 0, 1, 2, 2, 2]
-      ],
       "initial_status": 0,
       "regularization": 2.5,
       "fitting_param": 0.55,
       "value": null
+    },
+    {
+      "fitting_type": "bw",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2"],
+      "symbols": [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": [0.7, 0.3],
+      "regularization": 0.1,
+      "fitting_param": null,
+      "value": [
+        [[0.74145961, 0.25854039],
+         [0.15445064, 0.84554936]],
+        [[0.98030564, 0.01969436],
+         [0.02318149, 0.97681851]]
+      ]
+    },
+    {
+      "fitting_type": "bw",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 0, 0, 1, 1, 1, 2, 2, 1, 1, 0, 0],
+        [1, 2, 2, 2, 0, 0, 0, 1, 1, 2, 2, 1]
+      ],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.49999467, 0.50000533],
+         [0.49999877, 0.50000123]],
+        [[0.33333435, 0.36666680, 0.29999885],
+         [0.33333232, 0.36666653, 0.30000115]]
+      ]
+    },
+    {
+      "fitting_type": "map",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [0, 1, 2, 0, 2, 1, 0, 1],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.20000000, 0.80000000],
+         [0.83333333, 0.16666667]],
+        [[0.28571429, 0.57142857, 0.14285714],
+         [0.42857143, 0.14285714, 0.42857143]]
+      ]
+    },
+    {
+      "fitting_type": "mle",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [0, 0, 1, 2, 2, 1, 0, 1],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.20000000, 0.80000000],
+         [0.66666667, 0.33333333]],
+        [[0.28571429, 0.57142857, 0.14285714],
+         [0.42857143, 0.14285714, 0.42857143]]
+      ]
+    },
+    {
+      "fitting_type": "oem",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 2],
+        [2, 1, 1, 0]
+      ],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.48986871, 0.51013129],
+         [0.50286268, 0.49713732]],
+        [[0.33161500, 0.34960188, 0.31878313],
+         [0.33162742, 0.34928154, 0.31909104]]
+      ]
+    },
+    {
+      "fitting_type": "vit",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [0, 1, 2, 2, 0, 0, 2, 1, 1],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.16666667, 0.83333333],
+         [0.83333333, 0.16666667]],
+        [[0.28571429, 0.42857143, 0.28571429],
+         [0.37500000, 0.25000000, 0.37500000]]
+      ]
+    },
+    {
+      "fitting_type": "vit",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 1, 2, 2, 0, 0, 2, 1, 1],
+        [2, 2, 2, 1, 2, 0, 1, 2, 2, 2, 0, 1, 0, 2, 1, 1]
+      ],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 1.0,
+      "fitting_param": null,
+      "value": [
+        [[0.07692308, 0.92307692],
+         [0.92857143, 0.07142857]],
+        [[0.20000000, 0.40000000, 0.40000000],
+         [0.31250000, 0.25000000, 0.43750000]]
+      ]
+    },
+    {
+      "fitting_type": "vb",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [0, 1, 2, 2, 1, 0],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": null,
+      "regularization": 3.0,
+      "fitting_param": null,
+      "value": [
+        [[0.49999999, 0.50000001],
+         [0.49999999, 0.50000001]],
+        [[0.33333334, 0.33333333, 0.33333333],
+         [0.33333333, 0.33333334, 0.33333334]]
+      ]
+    },
+    {
+      "fitting_type": "vb",
+      "possible_states": ["P1", "P2"],
+      "possible_symbols": ["E1", "E2", "E3"],
+      "symbols": [
+        [0, 0, 0, 1, 1, 2, 2],
+        [0, 0, 1, 2, 2, 2]
+      ],
+      "p_guess": null,
+      "e_guess": null,
+      "initial_status": [0.7, 0.3],
+      "regularization": 1.5,
+      "fitting_param": null,
+      "value": [
+        [[0.54275395, 0.45724605],
+         [0.27263307, 0.72736693]],
+        [[0.55136754, 0.23962994, 0.20900252],
+         [0.20345679, 0.30096721, 0.49557600]]
+      ]
     }
   ]
 }
