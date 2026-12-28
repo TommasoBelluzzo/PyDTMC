@@ -39,7 +39,7 @@ Construction
    ], states)
 
    state_sequence = mc.simulate(300, initial_state='A', seed=42)
-   state_sequences = [state_sequence, mc.simulate(300, initial_state='B', seed=43)]
+   state_sequences = [state_sequence, mc.simulate(300, initial_state='B', seed=104)]
 
 Properties
 ~~~~~~~~~~
