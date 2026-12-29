@@ -51,6 +51,7 @@ __all__ = [
     'mc_is_reversible',
     'mc_kemeny_constant',
     'mc_large_deviation_rate',
+    'mc_limit_matrix',
     'mc_mixing_rate',
     'mc_mixing_time',
     'mc_mixing_time_from',
@@ -284,6 +285,19 @@ def _passage_times_mixture_variance(probabilities: _ct.tarray, mean: _ct.tarray,
     return ptmv
 
 
+def _recurrent_class_probabilities(p: _ct.tarray, transient_indices: _ct.tlist_int, recurrent_classes_indices: _ct.tlists_int) -> _ct.tarray:
+
+    b = _np.zeros((len(transient_indices), len(recurrent_classes_indices)), dtype=float)
+
+    for i, recurrent_indices in enumerate(recurrent_classes_indices):
+        r = p[_np.ix_(transient_indices, recurrent_indices)]
+        b[:, i] = _np.sum(r, axis=1)
+
+    rcp = _n.solve_restricted_system(p, b, transient_indices)
+
+    return rcp
+
+
 def _rescale_passage_variance(variance: _ct.tany, scale: float) -> _ct.tany:
 
     with _np.errstate(over='ignore'):
@@ -491,28 +505,19 @@ def mc_absorption_probabilities(mc: _ct.tmc, initial_distribution: _ct.oarray = 
         return None
 
     p, states = mc.p, mc.states
+
     states_indices = {state: index for index, state in enumerate(states)}
     transient_indices = [states_indices[state] for state in mc.transient_states]
+    recurrent_classes_indices = [[states_indices[state] for state in recurrent_class] for recurrent_class in mc.recurrent_classes]
 
-    b = _np.zeros((len(transient_indices), len(mc.recurrent_classes)), dtype=float)
-
-    for i, recurrent_class in enumerate(mc.recurrent_classes):
-
-        recurrent_indices = [states_indices[state] for state in recurrent_class]
-        r = p[_np.ix_(transient_indices, recurrent_indices)]
-
-        b[:, i] = _np.sum(r, axis=1)
-
-    ap = _n.solve_restricted_system(p, b, transient_indices)
-    ap = _np.transpose(ap)
+    ap = _np.transpose(_recurrent_class_probabilities(p, transient_indices, recurrent_classes_indices))
 
     if initial_distribution is None:
         return ap
 
     ap = _np.dot(ap, initial_distribution[transient_indices])
 
-    for i, recurrent_class in enumerate(mc.recurrent_classes):
-        recurrent_indices = [states_indices[state] for state in recurrent_class]
+    for i, recurrent_indices in enumerate(recurrent_classes_indices):
         ap[i] += _np.sum(initial_distribution[recurrent_indices])
 
     return ap
@@ -2473,6 +2478,26 @@ def mc_kemeny_constant(mc: _ct.tmc) -> _ct.ofloat:
         kc = None
 
     return kc
+
+
+def mc_limit_matrix(mc: _ct.tmc, transient_states_indices: _ct.tlist_int, recurrent_classes_indices: _ct.tlists_int) -> _ct.tarray:
+
+    pi = _np.vstack(mc.pi, dtype=float)
+
+    if len(recurrent_classes_indices) == 1:
+        lm = _np.repeat(pi, mc.size, axis=0)
+    else:
+
+        lm = _np.zeros((mc.size, mc.size), dtype=float)
+
+        for i, indices in enumerate(recurrent_classes_indices):
+            lm[indices, :] = pi[i, :]
+
+        if transient_states_indices:
+            probabilities = _recurrent_class_probabilities(mc.p, transient_states_indices, recurrent_classes_indices)
+            lm[transient_states_indices, :] = _np.dot(probabilities, pi)
+
+    return lm
 
 
 def mc_ordinary_spectral_gap(mc: _ct.tmc) -> _ct.obndval:

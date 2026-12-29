@@ -95,9 +95,9 @@ def test_spectral_gaps_nonlazy_reversible():
 
             mc = _MarkovChain(p[_np.ix_(indices, indices)])
 
-            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0)
-            _npt.assert_allclose(mc.ordinary_spectral_gap[0], gaps[0], rtol=1e-8, atol=0.0)
-            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+            _npt.assert_allclose(mc.ordinary_spectral_gap[0], gaps[0], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_spectral_gaps_nearly_periodic_reversible():
@@ -110,8 +110,8 @@ def test_spectral_gaps_nearly_periodic_reversible():
 
             mc = _MarkovChain(p[_np.ix_(indices, indices)])
 
-            _npt.assert_allclose(mc.absolute_spectral_gap, epsilon, rtol=1e-8, atol=0.0)
-            _npt.assert_allclose(mc.implied_timescales[1], -1.0 / _np.log1p(-epsilon), rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.absolute_spectral_gap, epsilon, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+            _npt.assert_allclose(mc.implied_timescales[1], -1.0 / _np.log1p(-epsilon), rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
     mc = _MarkovChain([[0.0, 1.0, 0.0], [0.5, 0.0, 0.5], [0.0, 1.0, 0.0]])
 
@@ -129,8 +129,8 @@ def test_spectral_gaps_multiple_slow_modes():
 
             mc = _MarkovChain(p[_np.ix_(indices, indices)])
 
-            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0)
-            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0)
+            _npt.assert_allclose(mc.absolute_spectral_gap, gaps[0], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Delta: {delta}')
+            _npt.assert_allclose(mc.implied_timescales, _np.append(_np.inf, -1.0 / _np.log1p(-gaps)), rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}, Delta: {delta}')
 
 
 def test_attributes(p, is_absorbing, is_canonical, is_doubly_stochastic, is_ergodic, is_irreducible, is_reversible, is_stochastically_monotone, is_symmetric):
@@ -671,6 +671,44 @@ def test_kemeny_constant_small_escape_probability():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
+def test_limit_matrix(p, limit_matrix):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.limit_matrix
+    expected = _np.array(limit_matrix, dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = _np.dot(mc.p, mc.limit_matrix)
+    expected = mc.limit_matrix
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = _np.dot(mc.limit_matrix, mc.p)
+    expected = mc.limit_matrix
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    actual = _np.dot(mc.limit_matrix, mc.limit_matrix)
+    expected = mc.limit_matrix
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+
+def test_limit_matrix_small_escape_probabilities():
+
+    for epsilon in [1e-10, 1e-18, 1e-310]:
+
+        p = [[1.0 - (3.0 * epsilon), epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
+
+        actual = mc.limit_matrix[0, :]
+        expected = [0.0, 1.0 / 3.0, 2.0 / 3.0]
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
 def test_lumping_partitions(p, lumping_partitions):
 
     mc = _MarkovChain(p)
@@ -911,7 +949,7 @@ def test_pi(p, stationary_distributions):
     mc = _MarkovChain(p)
 
     stationary_distributions = [_np.array(stationary_distribution, dtype=float) for stationary_distribution in stationary_distributions]
-    ss_matrix = _np.vstack(mc.pi)
+    pi_matrix = _np.vstack(mc.pi, dtype=float)
 
     actual = len(mc.pi)
     expected = len(stationary_distributions)
@@ -923,8 +961,8 @@ def test_pi(p, stationary_distributions):
 
     assert actual == expected
 
-    actual = _npl.matrix_rank(ss_matrix)
-    expected = min(ss_matrix.shape)
+    actual = _npl.matrix_rank(pi_matrix)
+    expected = min(pi_matrix.shape)
 
     assert actual == expected
 

@@ -40,6 +40,7 @@ Properties
       is_stochastically_monotone,
       is_symmetric,
       kemeny_constant,
+      limit_matrix,
       lumping_partitions,
       mixing_rate,
       n,

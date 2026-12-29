@@ -80,6 +80,7 @@ Properties
    print(mc.is_stochastically_monotone)
    print(mc.is_symmetric)
    print(mc.kemeny_constant)
+   print(mc.limit_matrix)
    print(mc.lumping_partitions)
    print(mc.mixing_rate)
    print(mc.n)

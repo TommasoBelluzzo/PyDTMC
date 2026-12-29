@@ -470,7 +470,7 @@ def test_propagate(p, e, target, steps, initial_status, output_last, value):
     distributions = hmm.propagate(target, steps, initial_status, output_last)
     distributions = distributions if isinstance(distributions, list) else [distributions]
 
-    actual = _np.vstack(distributions)
+    actual = _np.vstack(distributions, dtype=float)
     expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)

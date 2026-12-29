@@ -785,6 +785,27 @@ class MarkovChain(_bc.Model):
         return _a.mc_kemeny_constant(self)
 
     @_dc.cached_property
+    def limit_matrix(self) -> _ct.tarray:
+
+        r"""
+        | A property representing the Cesàro limit matrix of the Markov chain:
+        | :math:`\Pi = \lim_{m \to \infty} \frac{1}{m} \sum_{k=0}^{m-1} P^k` where:
+
+        - :math:`m` is the number of time points averaged, including time zero;
+        - :math:`\Pi_{ij}` is the limiting average probability of occupying state :math:`j` when starting in state :math:`i`.
+
+        | **Notes:**
+
+        - The limit exists for every finite Markov chain, even when the powers of the transition matrix do not converge.
+        - Each row is a mixture of the stationary distributions of the recurrent classes, weighted by the probabilities of eventually entering those classes.
+        - All rows are identical if there is only one recurrent class.
+        - The columns corresponding to transient states are zero.
+        - The matrix satisfies :math:`P\Pi = \Pi P = \Pi` and :math:`\Pi^2 = \Pi`.
+        """
+
+        return _a.mc_limit_matrix(self, self.__transient_states_indices, self.__recurrent_classes_indices)
+
+    @_dc.cached_property
     def lumping_partitions(self) -> _ct.tparts_str:
 
         r"""
