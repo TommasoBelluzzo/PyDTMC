@@ -794,7 +794,7 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
         return None
 
     if targets is not None:
-        return mc_hitting_times(mc, statistic, targets)
+        return mc_hitting_times(mc, statistic, targets, False)
 
     size, pi = mc.size, mc.pi[0]
 
@@ -827,7 +827,7 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
     variance = _np.zeros((size, size), dtype=float)
 
     for i in range(size):
-        variance[:, i] = mc_hitting_times(mc, 'variance', [i])
+        variance[:, i] = mc_hitting_times(mc, 'variance', [i], False)
 
     return variance
 
@@ -857,7 +857,7 @@ def mc_hitting_probabilities(mc: _ct.tmc, targets: _ct.tlist_int) -> _ct.tarray:
     return hp
 
 
-def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int) -> _ct.tarray:
+def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int, conditional: bool) -> _ct.tarray:
 
     p, size = mc.p, mc.size
 
@@ -873,19 +873,40 @@ def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int) -> _ct
     for k in range(size):
         reachable |= reachable[:, [k]] & reachable[[k], :]
 
-    bad = _np.array([index for index in non_target if not _np.any(reachable[index, target])], dtype=int)
+    can_hit = _np.any(reachable[:, target], axis=1)
+    bad = non_target[~can_hit[non_target]]
+    can_fail = _np.any(reachable[:, bad], axis=1)
+    finite = non_target[~can_fail[non_target]]
 
-    if bad.size > 0:
-        finite = non_target[~_np.any(reachable[_np.ix_(non_target, bad)], axis=1)]
-    else:
-        finite = non_target
+    if conditional:
+
+        possible = non_target[can_hit[non_target]]
+        partial = possible[can_fail[possible]]
+
+        if partial.size > 0:
+
+            hp = mc_hitting_probabilities(mc, targets)
+            hp[finite] = 1.0
+
+            unresolved = partial[~_np.isfinite(hp[partial]) | (hp[partial] <= 0.0)]
+            hp[unresolved] = 0.0
+
+            finite = possible[~_np.any(reachable[_np.ix_(possible, unresolved)], axis=1)]
+            partial = finite[can_fail[finite]]
+
+            rows = p[partial, :]
+            weights = _np.minimum(rows, hp) / hp[partial, _np.newaxis]
+            p_modified[partial, :] = weights * _np.maximum(rows, hp)
+            p_modified[partial, partial] = p[partial, partial]
+
+            p = p_modified
 
     non_finite = _np.setdiff1d(non_target, finite)
 
     if statistic == 'mean':
 
         mean = _np.zeros(size, dtype=float)
-        mean[non_finite] = _np.inf
+        mean[non_finite] = _np.nan if conditional else _np.inf
 
         if finite.size > 0:
             mean[finite] = _n.solve_restricted_system(p, _np.ones(finite.size, dtype=float), finite)

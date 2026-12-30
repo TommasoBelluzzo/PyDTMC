@@ -1990,7 +1990,7 @@ class MarkovChain(_bc.Model):
         return _a.mc_hitting_probabilities(self, targets)
 
     @_dc.object_mark(aliases=['ht'])
-    def hitting_times(self, statistic: str, targets: _ct.ostates = None) -> _ct.tarray:
+    def hitting_times(self, statistic: str, targets: _ct.ostates = None, conditional: bool = False) -> _ct.tarray:
 
         r"""
         | The method computes a statistic of the first hitting times of the given target states of the Markov chain.
@@ -1999,22 +1999,24 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - The returned vector contains the selected statistic for each initial state.
-        - For target states, both the mean and the variance are equal to 0.
-        - For the mean, infinity is returned for states from which the target set is not reached with probability 1.
-        - For the variance, *NaN* is returned for states from which the target set is not reached with probability 1.
+        - The returned vector contains one value per starting state, with zero for each target state.
+        - For unconditional statistics: if the probability of reaching the target set is less than 1, the mean is infinite and the variance is *NaN*.
+        - For conditional statistics: if the probability of reaching the target set is zero, both the mean and the variance are *NaN*.
+        - Both statistics may overflow to infinity; conditional statistics are returned as *NaN* when the required hitting probabilities cannot be reliably computed.
         - The method can also be accessed through the alias **ht**.
 
         :param statistic:
          - **mean** to compute the mean;
          - **variance** to compute the variance.
         :param targets: the target states (*if omitted, all the states are targeted*).
+        :param conditional: a boolean indicating whether to compute the statistic conditional on reaching the target set.
         :raises ValidationError: if any input argument is not compliant.
         """
 
         try:
 
             statistic = _v.validate_enumerator(statistic, ['mean', 'variance'])
+            conditional = _v.validate_boolean(conditional)
 
             if targets is None:
                 targets = self.__states_indices.copy()
@@ -2024,7 +2026,7 @@ class MarkovChain(_bc.Model):
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        return _a.mc_hitting_times(self, statistic, targets)
+        return _a.mc_hitting_times(self, statistic, targets, conditional)
 
     @_dc.object_mark(aliases=['ic'])
     def information_criterion(self, criterion: str, states: _ct.tseq) -> float:

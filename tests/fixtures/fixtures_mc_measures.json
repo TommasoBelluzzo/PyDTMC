@@ -269,11 +269,25 @@
     "hitting_times_data": [
       {
         "targets": null,
+        "conditional": false,
+        "value_mean": [0.0, 0.0],
+        "value_variance": [0.0, 0.0]
+      },
+      {
+        "targets": null,
+        "conditional": true,
         "value_mean": [0.0, 0.0],
         "value_variance": [0.0, 0.0]
       },
       {
         "targets": 1,
+        "conditional": false,
+        "value_mean": [1.0, 0.0],
+        "value_variance": [0.0, 0.0]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
         "value_mean": [1.0, 0.0],
         "value_variance": [0.0, 0.0]
       }
@@ -906,11 +920,25 @@
     "hitting_times_data": [
       {
         "targets": 0,
+        "conditional": false,
+        "value_mean": [0.0, 4.0],
+        "value_variance": [0.0, 12.0]
+      },
+      {
+        "targets": 0,
+        "conditional": true,
         "value_mean": [0.0, 4.0],
         "value_variance": [0.0, 12.0]
       },
       {
         "targets": 1,
+        "conditional": false,
+        "value_mean": [1.42857143, 0.00000000],
+        "value_variance": [0.6122449, 0.0000000]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
         "value_mean": [1.42857143, 0.00000000],
         "value_variance": [0.6122449, 0.0000000]
       }
@@ -1539,12 +1567,26 @@
     "hitting_times_data": [
       {
         "targets": null,
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0]
+      },
+      {
+        "targets": null,
+        "conditional": true,
         "value_mean": [0.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0]
       },
       {
         "targets": [1, 2],
+        "conditional": false,
         "value_mean": ["Infinity", 0.0, 0.0],
+        "value_variance": ["NaN", 0.0, 0.0]
+      },
+      {
+        "targets": [1, 2],
+        "conditional": true,
+        "value_mean": ["NaN", 0.0, 0.0],
         "value_variance": ["NaN", 0.0, 0.0]
       }
     ],
@@ -2108,11 +2150,25 @@
     "hitting_times_data": [
       {
         "targets": 1,
+        "conditional": false,
+        "value_mean": [1.0, 0.0, 2.0],
+        "value_variance": [0.0, 0.0, 0.0]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
         "value_mean": [1.0, 0.0, 2.0],
         "value_variance": [0.0, 0.0, 0.0]
       },
       {
         "targets": 2,
+        "conditional": false,
+        "value_mean": [2.0, 1.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0]
+      },
+      {
+        "targets": 2,
+        "conditional": true,
         "value_mean": [2.0, 1.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0]
       }
@@ -2710,12 +2766,26 @@
     "hitting_times_data": [
       {
         "targets": null,
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0]
+      },
+      {
+        "targets": null,
+        "conditional": true,
         "value_mean": [0.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0]
       },
       {
         "targets": 1,
+        "conditional": false,
         "value_mean": ["Infinity", 0.0, 2.0],
+        "value_variance": ["NaN", 0.0, 2.0]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
+        "value_mean": ["NaN", 0.0, 2.0],
         "value_variance": ["NaN", 0.0, 2.0]
       }
     ],
@@ -3342,13 +3412,27 @@
     "hitting_times_data": [
       {
         "targets": [0, 1],
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 2.0],
+        "value_variance": [0.0, 0.0, 2.0]
+      },
+      {
+        "targets": [0, 1],
+        "conditional": true,
         "value_mean": [0.0, 0.0, 2.0],
         "value_variance": [0.0, 0.0, 2.0]
       },
       {
         "targets": [0, 2],
+        "conditional": false,
         "value_mean": [0.00000000, 1.42857143, 0.00000000],
         "value_variance": [0.0000000, 0.6122449, 0.0000000]
+      },
+      {
+        "targets": [0, 2],
+        "conditional": true,
+        "value_mean": [0.00000000, 1.42857143, 0.00000000],
+        "value_variance": [0.00000000, 0.61224490, 0.00000000]
       }
     ],
     "information_criterion_data": [
@@ -4060,11 +4144,25 @@
     "hitting_times_data": [
       {
         "targets": 0,
+        "conditional": false,
+        "value_mean": [0.0, 6.0, 8.0],
+        "value_variance": [0.0, 38.0, 40.0]
+      },
+      {
+        "targets": 0,
+        "conditional": true,
         "value_mean": [0.0, 6.0, 8.0],
         "value_variance": [0.0, 38.0, 40.0]
       },
       {
         "targets": [0, 1],
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 2.0],
+        "value_variance": [0.0, 0.0, 2.0]
+      },
+      {
+        "targets": [0, 1],
+        "conditional": true,
         "value_mean": [0.0, 0.0, 2.0],
         "value_variance": [0.0, 0.0, 2.0]
       }
@@ -4805,11 +4903,25 @@
     "hitting_times_data": [
       {
         "targets": 1,
+        "conditional": false,
+        "value_mean": [4.0, 0.0, 4.0],
+        "value_variance": [12.0, 0.0, 12.0]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
         "value_mean": [4.0, 0.0, 4.0],
         "value_variance": [12.0, 0.0, 12.0]
       },
       {
         "targets": [0, 1, 2],
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0]
+      },
+      {
+        "targets": [0, 1, 2],
+        "conditional": true,
         "value_mean": [0.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0]
       }
@@ -5475,11 +5587,25 @@
     "hitting_times_data": [
       {
         "targets": null,
+        "conditional": false,
         "value_mean": [0.0, 0.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0, 0.0]
       },
       {
+        "targets": 0,
+        "conditional": true,
+        "value_mean": [0.00000000, 1.66666667, 2.66666667, "NaN"],
+        "value_variance": [0.00000000, 1.77777778, 1.77777778, "NaN"]
+      },
+      {
+        "targets": 1,
+        "conditional": true,
+        "value_mean": ["NaN", 0.0, 1.0, "NaN"],
+        "value_variance": ["NaN", 0.0, 0.0, "NaN"]
+      },
+      {
         "targets": [1, 2],
+        "conditional": false,
         "value_mean": ["Infinity", 0.0, 0.0, "Infinity"],
         "value_variance": ["NaN", 0.0, 0.0, "NaN"]
       }
@@ -6125,11 +6251,25 @@
     "hitting_times_data": [
       {
         "targets": null,
+        "conditional": false,
+        "value_mean": [0.0, 0.0, 0.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0, 0.0]
+      },
+      {
+        "targets": null,
+        "conditional": true,
         "value_mean": [0.0, 0.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0, 0.0]
       },
       {
         "targets": [0, 2, 3],
+        "conditional": false,
+        "value_mean": [0.00000000, 1.05263158, 0.00000000, 0.00000000],
+        "value_variance": [0.00000000, 0.05540166, 0.00000000, 0.00000000]
+      },
+      {
+        "targets": [0, 2, 3],
+        "conditional": true,
         "value_mean": [0.00000000, 1.05263158, 0.00000000, 0.00000000],
         "value_variance": [0.00000000, 0.05540166, 0.00000000, 0.00000000]
       }
@@ -6883,11 +7023,25 @@
     "hitting_times_data": [
       {
         "targets": [0, 4],
+        "conditional": false,
         "value_mean": [0.0, 1.2, 1.4, 1.0, 0.0],
         "value_variance": [0.00, 0.16, 0.24, 0.00, 0.00]
       },
       {
+        "targets": [0, 4],
+        "conditional": true,
+        "value_mean": [0.0, 1.2, 1.4, 1.0, 0.0],
+        "value_variance": [0.0, 0.16, 0.24, 0.0, 0.0]
+      },
+      {
         "targets": [3, 4],
+        "conditional": false,
+        "value_mean": [2.0, 1.0, 1.0, 0.0, 0.0],
+        "value_variance": [0.0, 0.0, 0.0, 0.0, 0.0]
+      },
+      {
+        "targets": [3, 4],
+        "conditional": true,
         "value_mean": [2.0, 1.0, 1.0, 0.0, 0.0],
         "value_variance": [0.0, 0.0, 0.0, 0.0, 0.0]
       }
@@ -7593,13 +7747,27 @@
     "hitting_times_data": [
       {
         "targets": 1,
+        "conditional": false,
         "value_mean": ["Infinity", 0.0, "Infinity", "Infinity", "Infinity", "Infinity"],
         "value_variance": ["NaN", 0.0, "NaN", "NaN", "NaN", "NaN"]
       },
       {
+        "targets": 1,
+        "conditional": true,
+        "value_mean": ["NaN", 0.00000000, 7.58293839, 6.58293839, 4.95135944, 2.73678454],
+        "value_variance": ["NaN", 0.00000000, 18.63839536, 18.63839536, 16.97634550, 11.53780365]
+      },
+      {
         "targets": 3,
+        "conditional": false,
         "value_mean": ["Infinity", "Infinity", "Infinity", 0.0, "Infinity", "Infinity"],
         "value_variance": ["NaN", "NaN", "NaN", 0.0, "NaN", "NaN"]
+      },
+      {
+        "targets": 3,
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", 1.00000000, 0.00000000, 1.63157895, 2.63157895],
+        "value_variance": ["NaN", "NaN", 0.00000000, 0.00000000, 1.66204986, 1.66204986]
       }
     ],
     "information_criterion_data": [
@@ -8173,13 +8341,27 @@
     "hitting_times_data": [
       {
         "targets": [2, 5],
+        "conditional": false,
         "value_mean": ["Infinity", "Infinity", 0.00000000, 1.84210500, 2.10526300, 0.00000000],
         "value_variance": ["NaN", "NaN", 0.00000000, 1.82825485, 1.91135734, 0.00000000]
       },
       {
+        "targets": [2, 5],
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", 0.00000000, 1.84210500, 2.10526300, 0.00000000],
+        "value_variance": ["NaN", "NaN", 0.00000000, 1.82825485, 1.91135734, 0.00000000]
+      },
+      {
         "targets": [3, 5],
+        "conditional": false,
         "value_mean": ["Infinity", "Infinity", "Infinity", 0.0, 1.0, 0.0],
         "value_variance": ["NaN", "NaN", "NaN", 0.0, 0.0, 0.0]
+      },
+      {
+        "targets": [3, 5],
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", 1.0, 0.0, 1.0, 0.0],
+        "value_variance": ["NaN", "NaN", 0.0, 0.0, 0.0, 0.0]
       }
     ],
     "information_criterion_data": [
@@ -8779,12 +8961,26 @@
     "hitting_times_data": [
       {
         "targets": [0, 1, 2],
+        "conditional": false,
         "value_mean": [0.0, 0.0, 0.0, "Infinity", "Infinity", "Infinity"],
         "value_variance": [0.0, 0.0, 0.0, "NaN", "NaN", "NaN"]
       },
       {
+        "targets": [0, 1, 2],
+        "conditional": true,
+        "value_mean": [0.0, 0.0, 0.0, "NaN", "NaN", "NaN"],
+        "value_variance": [0.0, 0.0, 0.0, "NaN", "NaN", "NaN"]
+      },
+      {
         "targets": [3, 4, 5],
-        "value_mean": ["Infinity", "Infinity", "Infinity" ,0.0, 0.0, 0.0],
+        "conditional": false,
+        "value_mean": ["Infinity", "Infinity", "Infinity", 0.0, 0.0, 0.0],
+        "value_variance": ["NaN", "NaN", "NaN", 0.0, 0.0, 0.0]
+      },
+      {
+        "targets": [3, 4, 5],
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", "NaN", 0.0, 0.0, 0.0],
         "value_variance": ["NaN", "NaN", "NaN", 0.0, 0.0, 0.0]
       }
     ],
@@ -9483,14 +9679,28 @@
     ],
     "hitting_times_data": [
       {
+        "targets": 4,
+        "conditional": true,
+        "value_mean": [6.11731315, 5.65327311, 5.83186338, 5.13530760, 0.00000000, 5.63820777, "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN"],
+        "value_variance": [26.77452741, 26.63953623, 26.54457898, 25.82968774, 0.00000000, 26.71934287, "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN"]
+      },
+      {
+        "targets": 10,
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", 6.90520100, 6.60196221, 7.03984830, 6.37656485, 0.00000000, 6.46238419, 6.70738033],
+        "value_variance": ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", 38.10881296, 38.01407688, 38.16047708, 37.66373918, 0.00000000, 37.71197690, 38.06697839]
+      },
+      {
         "targets": [0, 1, 2, 9],
-        "value_mean": [0.000000, 0.000000, 0.000000, 2.068930, 2.160585, 1.818338, 6.601962, 7.039848, 6.376565, 0.000000, 6.462384, 6.707380, 6.905201],
-        "value_variance": [0.000000, 0.000000, 0.000000, 2.131158,  2.120289,  1.830058, 38.014077, 38.160477, 37.663739,  0.000000, 37.711977, 38.066978, 38.108813]
+        "conditional": false,
+        "value_mean": [0.00000000, 0.00000000, 0.00000000, 2.06893001, 2.16058494, 1.81833785, 6.60196221, 7.03984830, 6.37656485, 0.00000000, 6.46238419, 6.70738033, 6.90520100],
+        "value_variance": [0.00000000, 0.00000000, 0.00000000, 2.13115793, 2.12028932, 1.83005831, 38.01407688, 38.16047708, 37.66373918, 0.000000, 37.71197690, 38.06697839, 38.10881296]
       },
       {
         "targets": [6, 9, 12],
-        "value_mean": ["Infinity", "Infinity", "Infinity", "Infinity", "Infinity", "Infinity", 0.000000, 2.313926, 2.230766, 0.000000, 2.271295, 2.275094, 0.000000],
-        "value_variance": ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", 0.000000, 2.924235, 2.855621, 0.000000, 2.889051, 2.899118, 0.000000]
+        "conditional": true,
+        "value_mean": ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", 0.000000, 2.31392638, 2.23076594, 0.00000000, 2.27129517, 2.27509430, 0.00000000],
+        "value_variance": ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", 0.000000, 2.92423455, 2.85562138, 0.000000, 2.88905087, 2.89911807, 0.00000000]
       }
     ],
     "information_criterion_data": [

@@ -46,7 +46,7 @@ PyDTMC computes this probability from every possible starting state:
 
 .. code-block:: python
 
-   print(mc.hitting_probabilities(['High']))
+   print(mc.hitting_probabilities('High'))
 
 The result is:
 
@@ -69,7 +69,7 @@ For the ``High`` traffic level, the expected hitting times can be computed as fo
 
 .. code-block:: python
 
-   print(mc.hitting_times('mean', ['High']))
+   print(mc.hitting_times('mean', 'High', conditional=False))
 
 The result is:
 
@@ -80,6 +80,9 @@ The result is:
 | Starting from ``Low``, reaching ``High`` takes eight steps on average.
 | Starting from ``Moderate``, it takes six steps on average.
 | Starting from ``High``, the hitting time is zero.
+
+| With ``conditional=True``, the mean is computed only over paths that eventually reach ``High``.
+| In this model, traffic reaches ``High`` with probability 1 from every starting state, so the mean hitting times are unchanged.
 
 | Let :math:`m_L` and :math:`m_M` denote the expected times to reach ``High`` from ``Low`` and ``Moderate``.
 | Each transition uses one step, followed by the expected remaining time:
@@ -104,7 +107,7 @@ The first-passage probabilities for the first four steps are:
 
 .. code-block:: python
 
-   print(mc.first_passage_probabilities(4, 'Low', ['High']))
+   print(mc.first_passage_probabilities(4, 'Low', 'High'))
 
 The result is:
 
@@ -125,7 +128,7 @@ PyDTMC can compute the mean commute time between two subsets of the state space:
 
 .. code-block:: python
 
-   print(mc.commute_times_between('mean', ['Low'], ['High']))
+   print(mc.commute_times_between('mean', 'Low', 'High'))
 
 The result is:
 

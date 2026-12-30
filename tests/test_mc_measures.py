@@ -731,19 +731,42 @@ def test_hitting_probabilities_heterogeneous_transition_probabilities():
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
 
-def test_hitting_times(p, targets, value_mean, value_variance):
+def test_hitting_times(p, targets, conditional, value_mean, value_variance):
 
     mc = _MarkovChain(p)
 
-    actual = mc.hitting_times('mean', targets)
+    actual = mc.hitting_times('mean', targets, conditional=conditional)
     expected = _np.array(value_mean, dtype=float)
-
-    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
-
-    actual = mc.hitting_times('variance', targets)
-    expected = _np.array(value_variance, dtype=float)
+    print(actual)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
+
+    actual = mc.hitting_times('variance', targets, conditional=conditional)
+    expected = _np.array(value_variance, dtype=float)
+    print(actual)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8, equal_nan=True)
+
+
+def test_hitting_times_conditional_underflow():
+
+    mc = _MarkovChain([
+        [0.0, 1e-200, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 1e-200, 1.0, 0.0],
+        [1.0, 0.0, 0.0, 0.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0, 0.0, 0.0]
+    ])
+
+    actual = mc.hitting_times('mean', 2, conditional=True)
+    expected = _np.array([_np.nan, 1.0, 0.0, _np.nan, 1.0], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, equal_nan=True)
+
+    actual = mc.hitting_times('variance', 2, conditional=True)
+    expected = _np.array([_np.nan, 0.0, 0.0, _np.nan, 0.0], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, equal_nan=True)
 
 
 def test_hitting_times_small_escape_probability():
@@ -753,15 +776,28 @@ def test_hitting_times_small_escape_probability():
         p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
         mc = _MarkovChain(p)
 
-        actual = mc.hitting_times('mean', 1)
+        actual = mc.hitting_times('mean', 1, conditional=False)
         expected = _np.array([1.0 / epsilon, 0.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        actual = mc.hitting_times('variance', 1)
+        actual = mc.hitting_times('variance', 1, conditional=False)
         expected = _np.array([(1.0 - epsilon) / epsilon**2.0, 0.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        p = [[1.0 - (3.0 * epsilon), epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
+
+        actual = mc.hitting_times('mean', 1, conditional=True)
+        expected = _np.array([1.0 / (3.0 * epsilon), 0.0, _np.nan], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, equal_nan=True, err_msg=f'Epsilon: {epsilon}')
+
+        actual = mc.hitting_times('variance', 1, conditional=True)
+        expected = _np.array([(1.0 - (3.0 * epsilon)) / (3.0 * epsilon)**2.0, 0.0, _np.nan], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, equal_nan=True, err_msg=f'Epsilon: {epsilon}')
 
 
 def test_information_criterion(p, criterion, states, value):
@@ -930,7 +966,7 @@ def test_passage_times_nearly_closed_class():
         actual = mc.absorption_times('variance')
         expected = expected_variance[:2]
 
-        _npt.assert_allclose(mc.absorption_times('variance'), expected_variance[:2], rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
         actual = mc.committor_probabilities('forward', 3, 2)
         expected = _np.array([1.0 / 3.0, 1.0 / 3.0, 1.0, 0.0], dtype=float)
@@ -942,12 +978,12 @@ def test_passage_times_nearly_closed_class():
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        actual = mc.hitting_times('mean', [2, 3])
+        actual = mc.hitting_times('mean', [2, 3], conditional=False)
         expected = expected_mean
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        actual = mc.hitting_times('variance', [2, 3])
+        actual = mc.hitting_times('variance', [2, 3], conditional=False)
         expected = expected_variance
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
@@ -996,7 +1032,7 @@ def test_passage_time_variances_nearly_deterministic():
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 
-        actual = mc.hitting_times('variance', 1)
+        actual = mc.hitting_times('variance', 1, conditional=False)
         expected = _np.array([probability, 0.0], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
@@ -1333,12 +1369,13 @@ def test_recurrence_times_variance_probability_weighted_overflow():
 
     _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0)
 
-    actual = mc.hitting_times('variance', 0)
+    actual = mc.hitting_times('variance', 0, conditional=False)
     expected = _np.array([0.0, _np.inf], dtype=float)
 
     _npt.assert_array_equal(actual, expected)
 
-    assert _np.isposinf(mc.commute_times_between('variance', 0, 1))
+    ctb = mc.commute_times_between('variance', 0, 1)
+    assert _np.isposinf(ctb)
 
     actual = mc.commute_times_to('variance', 1)
     expected = _np.array([_np.inf, 0.0], dtype=float)
