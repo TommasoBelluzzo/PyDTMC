@@ -685,32 +685,54 @@ def test_fundamental_cycle_profile(p, fundamental_cycle_profile_data):
                 assert _np.isclose(current_actual[cycle], current_expected[cycle], rtol=1e-5, atol=1e-8)
 
 
-def test_hitting_probabilities(p, targets, value):
+def test_hitting_probabilities(p, targets, steps, by_target, value):
 
     mc = _MarkovChain(p)
+    hp = mc.hitting_probabilities(targets, steps, by_target)
 
-    actual = mc.hitting_probabilities(targets)
+    actual = hp
     expected = _np.array(value, dtype=float)
 
     _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
-    if mc.is_irreducible:
+    if by_target:
 
+        actual = _np.sum(hp, axis=1)
+        expected = mc.hitting_probabilities(targets, steps, False)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+
+    if (steps is None) and mc.is_irreducible:
+
+        actual = _np.sum(hp, axis=1) if by_target else hp
         expected = _np.ones(mc.size, dtype=float)
+
         _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
-def test_hitting_probabilities_small_escape_probability():
+def test_hitting_probabilities_first_target():
 
-    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+    mc = _MarkovChain([
+        [0.500, 0.250, 0.125, 0.125],
+        [0.000, 0.000, 1.000, 0.000],
+        [0.000, 1.000, 0.000, 0.000],
+        [0.000, 0.000, 0.000, 1.000]
+    ])
 
-        p = [[1.0 - (3.0 * epsilon), epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-        mc = _MarkovChain(p)
+    actual = mc.hitting_probabilities([2, 1], steps=0, by_target=True)
+    expected = _np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], dtype=float)
 
-        actual = mc.hitting_probabilities(['2'])
-        expected = _np.array([1.0 / 3.0, 1.0, 0.0], dtype=float)
+    _npt.assert_array_equal(actual, expected)
 
-        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+    actual = mc.hitting_probabilities([2, 1], steps=2, by_target=True)
+    expected = _np.array([[0.3750, 0.1875], [1.0000, 0.0000], [0.0000, 1.0000], [0.0000, 0.0000]], dtype=float)
+
+    _npt.assert_array_equal(actual, expected)
+
+    actual = mc.hitting_probabilities([2, 1], steps=None, by_target=True)
+    expected = _np.array([[0.50, 0.25], [1.00, 0.00], [0.00, 1.00], [0.00, 0.00]], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
 
 
 def test_hitting_probabilities_heterogeneous_transition_probabilities():
@@ -729,6 +751,24 @@ def test_hitting_probabilities_heterogeneous_transition_probabilities():
 
         actual = mc.hitting_probabilities(['5'])
         expected = _np.array([0.9 * probability, probability, 0.1 + (0.9 * probability), 0.0, 1.0], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+
+def test_hitting_probabilities_small_escape_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        p = [[1.0 - (3.0 * epsilon), epsilon, 2.0 * epsilon], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+        mc = _MarkovChain(p)
+
+        actual = mc.hitting_probabilities(1, by_target=False)
+        expected = _np.array([1.0 / 3.0, 1.0, 0.0], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
+
+        actual = mc.hitting_probabilities([1, 2], by_target=True)
+        expected = _np.array([[1.0 / 3.0, 2.0 / 3.0], [1.0, 0.0], [0.0, 1.0]], dtype=float)
 
         _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')
 

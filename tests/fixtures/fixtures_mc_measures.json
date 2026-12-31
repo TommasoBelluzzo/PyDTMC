@@ -259,11 +259,30 @@
     "hitting_probabilities_data": [
       {
         "targets": null,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0]
       },
       {
         "targets": 1,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0]
+      },
+      {
+        "targets": 0,
+        "steps": 0,
+        "by_target": false,
+        "value": [1.0, 0.0]
+      },
+      {
+        "targets": 1,
+        "steps": 1,
+        "by_target": true,
+        "value": [
+          [1.0],
+          [1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -938,11 +957,30 @@
     "hitting_probabilities_data": [
       {
         "targets": 0,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0]
       },
       {
         "targets": 1,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0]
+      },
+      {
+        "targets": 0,
+        "steps": 2,
+        "by_target": false,
+        "value": [1.0000, 0.4375]
+      },
+      {
+        "targets": 1,
+        "steps": 2,
+        "by_target": true,
+        "value": [
+          [0.91],
+          [1.00]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -1613,11 +1651,31 @@
     "hitting_probabilities_data": [
       {
         "targets": null,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": [1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [0.0, 1.0, 1.0]
+      },
+      {
+        "targets": [1, 2],
+        "steps": 0,
+        "by_target": false,
+        "value": [0.0, 1.0, 1.0]
+      },
+      {
+        "targets": null,
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [1.0, 0.0, 0.0],
+          [0.0, 1.0, 0.0],
+          [0.0, 0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -2224,11 +2282,31 @@
     "hitting_probabilities_data": [
       {
         "targets": 0,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": [1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 0,
+        "steps": 1,
+        "by_target": false,
+        "value": [1.0, 0.0, 1.0]
+      },
+      {
+        "targets": [1, 2],
+        "steps": 2,
+        "by_target": true,
+        "value": [
+          [1.0, 0.0],
+          [1.0, 0.0],
+          [0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -2868,11 +2946,31 @@
     "hitting_probabilities_data": [
       {
         "targets": null,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": 1,
+        "steps": null,
+        "by_target": false,
         "value": [0.0, 1.0, 1.0]
+      },
+      {
+        "targets": 0,
+        "steps": 2,
+        "by_target": false,
+        "value": [1.00, 0.75, 0.25]
+      },
+      {
+        "targets": [0, 2],
+        "steps": 1,
+        "by_target": true,
+        "value": [
+          [1.0, 0.0],
+          [0.5, 0.0],
+          [0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -3542,11 +3640,31 @@
     "hitting_probabilities_data": [
       {
         "targets": [0, 1],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": [1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 1,
+        "steps": 2,
+        "by_target": false,
+        "value": [0.49, 1.00, 0.27]
+      },
+      {
+        "targets": [0, 2],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [1.00000000, 0.00000000],
+          [0.28571429, 0.71428571],
+          [0.00000000, 1.00000000]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -4302,11 +4420,31 @@
     "hitting_probabilities_data": [
       {
         "targets": [1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": [2, 1],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 2,
+        "steps": 4,
+        "by_target": false,
+        "value": [0.359375, 0.546875, 1.000000]
+      },
+      {
+        "targets": [2, 0],
+        "steps": 2,
+        "by_target": true,
+        "value": [
+          [1.000, 0.000],
+          [0.375, 0.375],
+          [0.000, 1.000]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -5089,11 +5227,31 @@
     "hitting_probabilities_data": [
       {
         "targets": [0, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
       },
       {
         "targets": [1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 1,
+        "steps": 2,
+        "by_target": false,
+        "value": [0.4375, 1.0000, 0.4375]
+      },
+      {
+        "targets": [0, 2],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [1.0, 0.0],
+          [0.5, 0.5],
+          [0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -5801,11 +5959,32 @@
     "hitting_probabilities_data": [
       {
         "targets": null,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0]
       },
       {
         "targets": [0, 1],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 0.5, 0.0]
+      },
+      {
+        "targets": [1, 2],
+        "steps": 0,
+        "by_target": false,
+        "value": [0.0, 1.0, 1.0, 0.0]
+      },
+      {
+        "targets": [0, 3],
+        "steps": 2,
+        "by_target": true,
+        "value": [
+          [1.00, 0.00],
+          [0.50, 0.25],
+          [0.25, 0.50],
+          [0.00, 1.00]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -6493,11 +6672,32 @@
     "hitting_probabilities_data": [
       {
         "targets": 0,
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0]
       },
       {
         "targets": [0, 1],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0]
+      },
+      {
+        "targets": [0, 1],
+        "steps": 1,
+        "by_target": false,
+        "value": [1.0, 1.0, 0.4, 0.6]
+      },
+      {
+        "targets": [0, 1],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [1.0, 0.0],
+          [0.0, 1.0],
+          [0.5, 0.5],
+          [0.5, 0.5]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -7293,11 +7493,33 @@
     "hitting_probabilities_data": [
       {
         "targets": [0, 4],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0, 1.0]
       },
       {
         "targets": [3, 4],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 4,
+        "steps": 2,
+        "by_target": false,
+        "value": [0.7, 0.8, 0.6, 0.0, 1.0]
+      },
+      {
+        "targets": [3, 4],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [0.3, 0.7],
+          [0.2, 0.8],
+          [0.4, 0.6],
+          [1.0, 0.0],
+          [0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -8045,11 +8267,34 @@
     "hitting_probabilities_data": [
       {
         "targets": 1,
-        "value": [0.0, 1.0, 0.07582938, 0.18957346, 0.36018957, 0.61611374]
+        "steps": null,
+        "by_target": false,
+        "value": [0.00000000, 1.00000000, 0.07582938, 0.18957346, 0.36018957, 0.61611374]
       },
       {
         "targets": 3,
-        "value": [0.0, 0.0, 0.4, 1.0, 0.78947368, 0.47368421]
+        "steps": null,
+        "by_target": false,
+        "value": [0.00000000, 0.00000000, 0.40000000, 1.00000000, 0.78947368, 0.47368421]
+      },
+      {
+        "targets": 3,
+        "steps": 2,
+        "by_target": false,
+        "value": [0.00, 0.00, 0.40, 1.00, 0.60, 0.36]
+      },
+      {
+        "targets": [0, 1],
+        "steps": 2,
+        "by_target": true,
+        "value": [
+          [1.00, 0.00],
+          [0.00, 1.00],
+          [0.60, 0.00],
+          [0.36, 0.00],
+          [0.00, 0.16],
+          [0.00, 0.40]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -8667,11 +8912,34 @@
     "hitting_probabilities_data": [
       {
         "targets": 4,
+        "steps": null,
+        "by_target": false,
         "value": [0.00000000, 0.00000000, 0.21052600, 0.52631600, 1.00000000, 0.60000000]
       },
       {
         "targets": [3, 5],
+        "steps": null,
+        "by_target": false,
         "value": [0.0, 0.0, 0.4, 1.0, 1.0, 1.0]
+      },
+      {
+        "targets": [0, 1],
+        "steps": 2,
+        "by_target": false,
+        "value": [1.00, 1.00, 0.60, 0.36, 0.16, 0.40]
+      },
+      {
+        "targets": [3, 5],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [0.0, 0.0],
+          [0.0, 0.0],
+          [0.4, 0.0],
+          [1.0, 0.0],
+          [0.6, 0.4],
+          [0.0, 1.0]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -9315,11 +9583,34 @@
     "hitting_probabilities_data": [
       {
         "targets": [0, 1, 2],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 0.0, 0.0, 0.0]
       },
       {
         "targets": [3, 4, 5],
+        "steps": null,
+        "by_target": false,
         "value": [0.0, 0.0, 0.0, 1.0, 1.0, 1.0]
+      },
+      {
+        "targets": 3,
+        "steps": 2,
+        "by_target": false,
+        "value": [0.00, 0.00, 0.00, 1.00, 0.69, 0.61]
+      },
+      {
+        "targets": [0, 1],
+        "steps": null,
+        "by_target": true,
+        "value": [
+          [1.00000000, 0.00000000],
+          [0.00000000, 1.00000000],
+          [0.64705882, 0.35294118],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000],
+          [0.00000000, 0.00000000]
+        ]
       }
     ],
     "hitting_times_data": [
@@ -10062,11 +10353,41 @@
     "hitting_probabilities_data": [
       {
         "targets": [0, 1, 2, 3, 4, 5],
+        "steps": null,
+        "by_target": false,
         "value": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
       },
       {
         "targets": [6, 7, 8, 9, 10, 11, 12],
+        "steps": null,
+        "by_target": false,
         "value": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+      },
+      {
+        "targets": [1, 2],
+        "steps": 1,
+        "by_target": false,
+        "value": [0.41, 1.00, 1.00, 0.29, 0.28, 0.32, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00]
+      },
+      {
+        "targets": [0, 6],
+        "steps": 1,
+        "by_target": true,
+        "value": [
+          [1.00, 0.00],
+          [0.20, 0.00],
+          [0.09, 0.00],
+          [0.19, 0.00],
+          [0.13, 0.00],
+          [0.28, 0.00],
+          [0.00, 1.00],
+          [0.00, 0.18],
+          [0.00, 0.15],
+          [0.00, 0.11],
+          [0.00, 0.17],
+          [0.00, 0.09],
+          [0.00, 0.20]
+        ]
       }
     ],
     "hitting_times_data": [

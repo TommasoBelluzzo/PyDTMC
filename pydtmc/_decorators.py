@@ -20,6 +20,7 @@ import functools as _ft
 import inspect as _ins
 import re as _re
 import threading as _th
+import typing as _tp
 
 # Libraries
 
@@ -82,6 +83,7 @@ class cached_property(property):
         self._func = fget
         self._func_name = None
 
+        # noinspection PyTypeChecker
         _ft.update_wrapper(self, fget)
 
     def __set_name__(self, owner, name):
@@ -155,12 +157,12 @@ class object_mark:
         self.instance_generator = instance_generator
         self.random_output = random_output
 
-    def __call__(self, obj):
+    def __call__[T](self, obj: T) -> T:
 
         if self.mark_applied:  # pragma: no cover
             return obj
 
-        target = obj.fget if isinstance(obj, property) else obj
+        target: _tp.Any = obj.fget if isinstance(obj, property) else obj
 
         if self.aliases is not None:
             target._aliases = self.aliases

@@ -834,24 +834,49 @@ def mc_first_passage_times_to(mc: _ct.tmc, statistic: str, targets: _ct.olist_in
     return variance
 
 
-def mc_hitting_probabilities(mc: _ct.tmc, targets: _ct.tlist_int) -> _ct.tarray:
+def mc_hitting_probabilities(mc: _ct.tmc, targets: _ct.tlist_int, steps: _ct.oint, by_target: bool) -> _ct.tarray:
 
-    p, size = mc.p, mc.size
+    size, p = mc.size, mc.p
 
     target = _np.array(targets, dtype=int)
     non_target = _np.setdiff1d(_np.arange(size, dtype=int), target)
 
-    hp = _np.zeros(size, dtype=float)
-    hp[target] = 1.0
+    if (steps is not None) and (steps > 0) and (non_target.size > 0):
 
-    if non_target.size == 0:
+        p[target, :] = 0.0
+        p[target, target] = 1.0
+
+        transition = _n.stochastic_matrix_power(p, steps)
+
+        hp = transition[:, target]
+
+        if not by_target:
+            hp = _np.sum(hp, axis=1)
+
+        hp = _np.clip(hp, 0.0, 1.0)
+
+        return hp
+
+    if by_target:
+        hp = _np.zeros((size, target.size), dtype=float)
+        hp[target, _np.arange(target.size)] = 1.0
+    else:
+        hp = _np.zeros(size, dtype=float)
+        hp[target] = 1.0
+
+    if (steps == 0) or (non_target.size == 0):
         return hp
 
     reachable = _n.verify_reachability(p, target)
     solve = non_target[reachable[non_target]]
 
     if solve.size > 0:
-        b = _np.sum(p[_np.ix_(solve, target)], axis=1)
+
+        b = p[_np.ix_(solve, target)]
+
+        if not by_target:
+            b = _np.sum(b, axis=1)
+
         hp[solve] = _n.solve_restricted_system(p, b, solve)
 
     hp = _np.clip(hp, 0.0, 1.0)
@@ -887,7 +912,7 @@ def mc_hitting_times(mc: _ct.tmc, statistic: str, targets: _ct.tlist_int, condit
 
         if partial.size > 0:
 
-            hp = mc_hitting_probabilities(mc, targets)
+            hp = mc_hitting_probabilities(mc, targets, None, False)
             hp[finite] = 1.0
 
             unresolved = partial[~_np.isfinite(hp[partial]) | (hp[partial] <= 0.0)]

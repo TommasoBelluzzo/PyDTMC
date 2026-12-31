@@ -1801,11 +1801,11 @@ class MarkovChain(_bc.Model):
         | The method computes the expected cumulative reward before reaching the given first passage states:
         | :math:`g_i^{(t)} = \mathbb{E}_i\left[\sum_{k=1}^{t} r(X_k)\mathbb{1}_{\{T_S>k\}}\right]` where:
 
-        - :math:`g_i^{(t)}` is the expected cumulative reward starting from state :math:`i`;
         - :math:`t` is the number of steps;
-        - :math:`r(X_k)` is the reward assigned to the state occupied at time :math:`k`;
         - :math:`S` is the set of first passage states;
-        - :math:`T_S` is the first hitting time of the target set.
+        - :math:`T_S` is the first hitting time of the target set;
+        - :math:`r(X_k)` is the reward assigned to the state occupied at time :math:`k`;
+        - :math:`g_i^{(t)}` is the expected cumulative reward starting from state :math:`i`.
 
         | **Notes:**
 
@@ -1957,23 +1957,29 @@ class MarkovChain(_bc.Model):
         return fcp
 
     @_dc.object_mark(aliases=['hp'])
-    def hitting_probabilities(self, targets: _ct.ostates = None) -> _ct.tarray:
+    def hitting_probabilities(self, targets: _ct.ostates = None, steps: _ct.oint = None, by_target: bool = False) -> _ct.tarray:
 
         r"""
-        | The method computes the probabilities of eventually reaching the given target states of the Markov chain:
-        | :math:`h_i(S) = \mathbb{P}_i(T_S < \infty)` where:
+        | The method computes the probabilities of reaching a set of target states of the Markov chain, with or without a limit on the number of steps:
+        | :math:`h_i(S, t) = \begin{cases} \mathbb{P}_i(T_S \leq t), & t < \infty, \\ \mathbb{P}_i(T_S < \infty), & t = \infty. \end{cases}` where:
 
         - :math:`S` is the set of target states;
+        - :math:`t` is the maximum number of steps allowed to reach the target set, or :math:`\infty` if no limit applies;
         - :math:`T_S` is the first hitting time of the target set;
-        - :math:`\mathbb{P}_i` denotes probability conditional on starting from state :math:`i`.
+        - :math:`\mathbb{P}_i` denotes the probability of reaching the target set from state :math:`i`.
 
         | **Notes:**
 
-        - The returned vector contains the probability of eventually reaching any state in the target set, starting from each state.
-        - Target states have hitting probability equal to 1; states from which the target set is inaccessible have hitting probability equal to 0.
+        - If no step limit is specified, the method computes :math:`\mathbb{P}_i(T_S < \infty)`.
+        - The initial state counts as a hit if it belongs to the target set, even at 0 steps.
+        - By default, the method returns a vector with one probability per starting state.
+        - With **by_target** enabled, the method returns a matrix with one row per starting state and one column per target, in the order of the states of the Markov chain.
+        - Each column gives the probabilities of reaching that target first. The row sums give the probabilities of reaching the target set.
         - The method can also be accessed through the alias **hp**.
 
         :param targets: the target states (*if omitted, all the states are targeted*).
+        :param steps: the maximum number of steps allowed to reach the target set (*if omitted, no limit applies*).
+        :param by_target: a boolean indicating whether to distinguish which target is reached first.
         :raises ValidationError: if any input argument is not compliant.
         """
 
@@ -1984,10 +1990,15 @@ class MarkovChain(_bc.Model):
             else:
                 targets = _v.validate_labels_current(targets, self.__states, False)
 
+            if steps is not None:
+                steps = _v.validate_integer(steps, lower_limit=(0, False))
+
+            by_target = _v.validate_boolean(by_target)
+
         except Exception as ex:  # pragma: no cover
             raise _u.create_validation_error(ex, _ins.trace()) from None
 
-        return _a.mc_hitting_probabilities(self, targets)
+        return _a.mc_hitting_probabilities(self, targets, steps, by_target)
 
     @_dc.object_mark(aliases=['ht'])
     def hitting_times(self, statistic: str, targets: _ct.ostates = None, conditional: bool = False) -> _ct.tarray:

@@ -133,7 +133,7 @@ Instance Methods
    print(mc.first_passage_times_between('mean', 'A', 'D'))
    print(mc.first_passage_times_to('mean', 'D'))
    print(mc.fundamental_cycle_profile())
-   print(mc.hitting_probabilities('D'))
+   print(mc.hitting_probabilities(['C', 'D'], steps=5, by_target=True))
    print(mc.hitting_times('mean', 'D'))
    print(mc.information_criterion('aic', state_sequence))
    print(mc.is_absorbing_state('C'))
