@@ -1970,11 +1970,11 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - If no step limit is specified, the method computes :math:`\mathbb{P}_i(T_S < \infty)`.
-        - The initial state counts as a hit if it belongs to the target set, even at 0 steps.
-        - By default, the method returns a vector with one probability per starting state.
-        - With **by_target** enabled, the method returns a matrix with one row per starting state and one column per target, in the order of the states of the Markov chain.
-        - Each column gives the probabilities of reaching that target first. The row sums give the probabilities of reaching the target set.
+        - By default, the method returns a vector with one entry per starting state. Each entry gives the probability of reaching any state in the target set.
+        - With ``by_target=True``, the method returns a matrix with one row per starting state and one column per target.
+        - Each entry gives the probability that the chain reaches the corresponding target first. The row sums equal the entries of the default vector.
+        - Both rows and columns follow the order of the states in the Markov chain, regardless of the order in which the targets are supplied.
+        - If the initial state belongs to the target set, it counts as the first target reached, even at 0 steps.
         - The method can also be accessed through the alias **hp**.
 
         :param targets: the target states (*if omitted, all the states are targeted*).
