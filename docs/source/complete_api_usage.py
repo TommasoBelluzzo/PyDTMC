@@ -38,7 +38,7 @@ def main():
 
     for line, source in blocks:
         code = compile('\n' * (line - 1) + source, str(path), 'exec')
-        exec(code, namespace)
+        exec(code, namespace)  # pylint: disable=exec-used
 
 
 if __name__ == '__main__':

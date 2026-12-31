@@ -962,7 +962,7 @@ def mc_last_visit_probabilities(mc: _ct.tmc, steps: int, targets: _ct.tlist_int,
 
     for step in range(steps, 0, -1):
 
-        probabilities[step] = _np.dot(occupancy[step-1, :], avoidance[targets])
+        probabilities[step] = _np.dot(occupancy[step - 1, :], avoidance[targets])
 
         avoidance[targets] = 0.0
         avoidance = _np.dot(p, avoidance)
@@ -2290,7 +2290,7 @@ def mc_visit_count_probabilities(mc: _ct.tmc, steps: int, targets: _ct.tlist_int
         propagated = _np.dot(joint[:step, :], p)
 
         joint[:step, non_target] = propagated[:, non_target]
-        joint[1:step+1, targets] = propagated[:, targets]
+        joint[1:step + 1, targets] = propagated[:, targets]
         joint[0, targets] = 0.0
 
     probabilities = _np.sum(joint, axis=1)

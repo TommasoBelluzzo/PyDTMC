@@ -3812,7 +3812,6 @@ class MarkovChain(_bc.Model):
 
         return _a.mc_visit_count_probabilities(self, steps, targets, initial_status)
 
-
     @staticmethod
     @_dc.object_mark(instance_generator=True)
     def approximation(size: int, approximation_type: str, sigma: float, rho: float, states: _ct.olist_str = None, k: _ct.ofloat = None) -> _ct.tmc:
