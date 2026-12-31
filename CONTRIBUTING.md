@@ -36,7 +36,7 @@ python -m pip install --upgrade pip
 python -m pip install -e ".[lint,docs,package,build,tests]"
 ```
 
-The development dependency groups are defined in `setup.cfg`.\
+The development dependency groups are defined in `pyproject.toml`.\
 [Graphviz](https://graphviz.org/) must be installed separately and available on the system path for extended graph rendering.
 
 Create a branch from `master` for your changes:
@@ -95,7 +95,7 @@ python -m pytest --benchmark-skip tests/
 To generate a coverage report using the project configuration:
 
 ```bash
-python -m pytest --benchmark-skip --cov --cov-config=setup.cfg tests/
+python -m pytest --benchmark-skip --cov --cov-config=pyproject.toml tests/
 ```
 
 ## Documentation

@@ -1,8 +1,13 @@
 {% set data = load_setup_py_data(from_recipe_dir=True) %}
-{% set name = data['name'] %}
+{% set project = load_file_data('pyproject.toml', from_recipe_dir=True)['project'] %}
+
+{% set name = project['name'] %}
 {% set version = data['version'] %}
-{% set summary = data['description'] %}
-{% set description = data['long_description'][:data['long_description'].index('<table>')].replace('\n\n### Scope\n\n', '\n\n').strip() %}
+{% set summary = project['description'] %}
+
+{% set description_intro = data['long_description'].split('\n\n', 1)[0].strip() %}
+{% set description_scope = data['long_description'].partition('\n## Scope\n')[2].split('\n## ', 1)[0].strip() %}
+{% set description = (description_intro ~ '\n\n' ~ description_scope).strip() %}
 
 package:
   name: {{ name.lower() }}
@@ -19,12 +24,12 @@ build:
 
 requirements:
   host:
-    - python {{ data['python_requires'] }}
+    - python {{ project['requires-python'] }}
     - pip
     - setuptools >=77.0.3
   run:
-    - python {{ data['python_requires'] }}
-{% for dep in data['install_requires'] %}
+    - python {{ project['requires-python'] }}
+{% for dep in project['dependencies'] %}
 {% if dep.lower().startswith('matplotlib') %}
     - {{ ('matplotlib-base ' ~ dep[10:].strip()).strip() }}
 {% else %}
@@ -44,8 +49,8 @@ test:
 
 about:
   home: {{ data['url'] }}
-  license: {{ data['license'] }}
-  license_file: {{ data['license_files'][0] }}
+  license: {{ project['license'] }}
+  license_file: {{ project['license-files'][0] }}
   summary: {{ summary }}
   description: |-
 {{ description | indent(4, true) }}

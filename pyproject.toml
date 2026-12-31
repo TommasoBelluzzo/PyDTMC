@@ -1,3 +1,185 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
+requires = [
+    "setuptools>=77.0.3"
+]
 build-backend = "setuptools.build_meta"
+
+[project]
+name = "PyDTMC"
+description = "Python library for analyzing, simulating, and visualizing finite-state, discrete-time Markov chains and hidden Markov models."
+authors = [{ name = "Tommaso Belluzzo", email = "tommaso.belluzzo@gmail.com" }]
+maintainers = [{ name = "Tommaso Belluzzo", email = "tommaso.belluzzo@gmail.com" }]
+license = "MIT"
+license-files = ["LICENSE.md"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Visualization",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Other/Nonlisted Topic"
+]
+keywords = [
+    "markov-chain",
+    "markov-chains",
+    "hidden-markov-model",
+    "hidden-markov-models",
+    "markov-model",
+    "markov-models",
+    "markov-state-model",
+    "markov-state-models",
+    "stochastic-process",
+    "stochastic-processes",
+    "simulation",
+    "simulations",
+    "scientific-computing",
+    "mathematics",
+    "statistics",
+    "probability",
+    "analysis",
+    "plot",
+    "plots",
+    "plotting"
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.10",
+    "networkx",
+    "numpy",
+    "scipy"
+]
+dynamic = ["version", "readme"]
+
+[project.urls]
+"Documentation" = "https://pydtmc.readthedocs.io/"
+"Bug Tracker" = "https://github.com/TommasoBelluzzo/PyDTMC/issues"
+"DOI" = "https://doi.org/10.5281/zenodo.23423407"
+"Donation" = "https://www.paypal.com/donate?hosted_button_id=D8LH6DNYN7EN8"
+
+[project.optional-dependencies]
+build = [
+    "build",
+    "setuptools",
+    "wheel",
+    "twine"
+]
+docs = [
+    "docutils",
+    "typing-extensions",
+    "sphinx",
+    "sphinx-autodoc-typehints",
+    "sphinx-rtd-theme"
+]
+lint = [
+    "flake8",
+    "flake8-pyproject",
+    "mypy",
+    "pylint"
+]
+package = [
+    "defusedxml",
+    "pandas",
+    "pydot"
+]
+tests = [
+    "pytest",
+    "pytest-benchmark",
+    "pytest-cov",
+    "coverage",
+    "coveralls"
+]
+
+[tool.setuptools]
+platforms = ["any"]
+packages = ["pydtmc"]
+include-package-data = true
+
+[tool.coverage.run]
+source = ["pydtmc"]
+relative_files = true
+omit = [
+    "setup.py",
+    "docs/*",
+    "tests/*",
+    "pydtmc/__init__.py",
+    "pydtmc/_base_classes.py",
+    "pydtmc/_constants.py",
+    "pydtmc/_custom_types.py",
+    "pydtmc/_decorators.py",
+    "pydtmc/exceptions.py"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __eq__",
+    "def __hash__",
+    "def __repr__",
+    "def __str__",
+    'if self\.debug',
+]
+
+[tool.flake8]
+count = true
+ignore = [
+    "C901",
+    "E501",
+    "W605"
+]
+exclude = [
+    ".venv",
+    "build"
+]
+max-complexity = 10
+max-line-length = 120
+statistics = true
+
+[tool.mypy]
+disable_error_code = [
+    "import-untyped"
+]
+
+[tool.pylint.format]
+max-line-length = 120
+
+[tool.pylint.messages_control]
+disable = [
+    "C0103",
+    "C0114",
+    "C0116",
+    "C0132",
+    "C0301",
+    "C0302",
+    "C0415",
+    "R0801",
+    "R0903",
+    "R0904",
+    "R0912",
+    "R0913",
+    "R0914",
+    "R0915",
+    "R0917",
+    "R1702",
+    "W0107",
+    "W0123",
+    "W0212",
+    "W0611",
+    "W0632",
+    "W0703",
+    "W1401",
+    "W1514"
+]

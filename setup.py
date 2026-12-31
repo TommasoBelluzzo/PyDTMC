@@ -48,6 +48,5 @@ _st.setup(
     version=_current_version,
     long_description=_long_description_text,
     long_description_content_type='text/markdown',
-    packages=_st.find_packages(include=['pydtmc']),
-    include_package_data=True
+    url='https://github.com/TommasoBelluzzo/PyDTMC'
 )

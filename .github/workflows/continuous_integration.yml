@@ -33,7 +33,7 @@ jobs:
         cache: pip
         cache-dependency-path: |
           requirements.txt
-          setup.cfg
+          pyproject.toml
     - name: Dependencies Installation
       run: |
         python -m pip install --quiet --upgrade pip
@@ -71,7 +71,7 @@ jobs:
       env:
         COVERAGE_FILE: .coverage.${{ matrix.os }}.${{ matrix.python-version }}
       run: |
-        python -m pytest --capture=no --benchmark-skip --cov --cov-config=setup.cfg tests/
+        python -m pytest --capture=no --benchmark-skip --cov --cov-config=pyproject.toml tests/
     - name: Coverage Artifact Upload
       uses: actions/upload-artifact@v7
       with:
@@ -95,7 +95,7 @@ jobs:
         cache: pip
         cache-dependency-path: |
           requirements.txt
-          setup.cfg
+          pyproject.toml
     - name: Dependencies Installation
       run: |
         python -m pip install --quiet --upgrade pip
@@ -116,7 +116,7 @@ jobs:
     needs: minimal_installation
     runs-on: ubuntu-latest
     env:
-      COVERAGE_RCFILE: setup.cfg
+      COVERAGE_RCFILE: pyproject.toml
     steps:
     - name: Repository Checkout
       uses: actions/checkout@v7
