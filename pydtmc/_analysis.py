@@ -50,6 +50,7 @@ __all__ = [
     'mc_is_canonical',
     'mc_is_reversible',
     'mc_kemeny_constant',
+    'mc_last_visit_probabilities',
     'mc_large_deviation_rate',
     'mc_limit_matrix',
     'mc_mixing_rate',
@@ -936,6 +937,39 @@ def mc_is_absorbing(graph: _ct.tgraph, states: _ct.tlist_str, absorbing_states_i
     result = len(reachable) == len(states)
 
     return result
+
+
+def mc_last_visit_probabilities(mc: _ct.tmc, steps: int, targets: _ct.tlist_int, initial_status: _ct.tarray) -> _ct.tarray:
+
+    size = mc.size
+
+    probabilities = _np.zeros(steps + 1, dtype=float)
+
+    if (steps == 0) or (len(targets) == size):
+        probabilities[steps] = 1.0
+        return probabilities
+
+    p = mc.p
+
+    occupancy = _np.empty((steps, len(targets)), dtype=float)
+    distribution = initial_status
+
+    for step in range(steps):
+        distribution = _np.dot(distribution, p)
+        occupancy[step, :] = distribution[targets]
+
+    avoidance = _np.ones(size, dtype=float)
+
+    for step in range(steps, 0, -1):
+
+        probabilities[step] = _np.dot(occupancy[step-1, :], avoidance[targets])
+
+        avoidance[targets] = 0.0
+        avoidance = _np.dot(p, avoidance)
+
+    probabilities[0] = _np.dot(initial_status, avoidance)
+
+    return probabilities
 
 
 def mc_occupation_matrix(mc: _ct.tmc, transient_states_indices: _ct.tlist_int) -> _ct.oarray:

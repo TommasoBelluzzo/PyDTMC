@@ -142,6 +142,7 @@ Instance Methods
    print(mc.is_recurrent_state('A'))
    print(mc.is_transient_state('A'))
    print(mc.large_deviation_rate(0.4, 'state_occupation', 'A'))
+   print(mc.last_visit_probabilities(5, ['C', 'D'], initial_status='A'))
    print(mc.lump([['A', 'B'], ['C', 'D']]).to_matrix())
    print(mc.merge_with(mc_other, 0.5).to_matrix())
    print(mc.metastability(['A', 'B']))

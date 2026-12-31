@@ -35,6 +35,7 @@ Instance Methods
       is_recurrent_state,
       is_transient_state,
       large_deviation_rate,
+      last_visit_probabilities,
       lump,
       merge_with,
       metastability,

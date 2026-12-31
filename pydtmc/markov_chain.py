@@ -2238,6 +2238,40 @@ class MarkovChain(_bc.Model):
 
         return _a.mc_large_deviation_rate(self, target_average, observable, observable_param)
 
+    def last_visit_probabilities(self, steps: int, targets: _ct.tstates, initial_status: _ct.ostatus = None) -> _ct.tarray:
+
+        r"""
+        | The method computes the probability distribution of the last visit to a set of target states over a given number of steps:
+        | :math:`p_k = \mathbb{P}(L_S(t) = k)` where:
+
+        - :math:`t` is the number of steps;
+        - :math:`S` is the set of target states;
+        - :math:`L_S(t)` is the last step from 1 through :math:`t` at which the chain visits the target set, or 0 if no visit occurs;
+        - :math:`p_k` is the probability that :math:`L_S(t) = k`, for :math:`k = 0, \ldots, t`.
+
+        | **Notes:**
+
+        - The method returns the vector :math:`(p_0, \ldots, p_t)`.
+        - The initial state is not counted as a visit, even if it belongs to the target set.
+        - At 0 steps, the probability of no visits is 1.
+
+        :param steps: the number of steps.
+        :param targets: the target states.
+        :param initial_status: the initial state or initial state distribution (*if omitted, the states are assumed to be uniformly distributed*).
+        :raises ValidationError: if any input argument is not compliant.
+        """
+
+        try:
+
+            steps = _v.validate_integer(steps, lower_limit=(0, False))
+            targets = _v.validate_labels_current(targets, self.__states, False)
+            initial_status = _v.validate_status(initial_status, self.__states, True)
+
+        except Exception as ex:  # pragma: no cover
+            raise _u.create_validation_error(ex, _ins.trace()) from None
+
+        return _a.mc_last_visit_probabilities(self, steps, targets, initial_status)
+
     @_dc.object_mark(instance_generator=True)
     def lump(self, partition: _ct.tpart) -> _ct.tmc:
 

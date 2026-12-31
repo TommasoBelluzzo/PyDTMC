@@ -683,6 +683,7 @@ def assess_multistep_consistency(possible_states: _ct.tlist_str, states: _ct.tse
         raw[informative] = (exceedances[informative] + 1) / (simulations + 1)
 
     order = _np.argsort(raw)
+
     adjusted = _np.empty_like(raw)
     adjusted[order] = _np.minimum(1.0, _np.maximum.accumulate(raw[order] * _np.arange(maximum_lag - 1, 0, -1)))
 

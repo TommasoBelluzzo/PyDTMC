@@ -1,8 +1,8 @@
 Hitting & Passage Problems
 ==========================
 
-| This guide explores how long a Markov chain takes to reach particular states.
-| The example models network traffic with three levels: ``Low``, ``Moderate``, and ``High``.
+| This guide explores when a Markov chain visits particular states and how long it takes to return to the starting state.
+| This guide uses a Markov chain to model network traffic at three levels: ``Low``, ``Moderate``, and ``High``.
 
 Model Construction
 ------------------
@@ -113,16 +113,46 @@ The result is:
 
 .. code-block:: text
 
-   [0.0000, 0.1250, 0.1250, 0.1094]
+   [0.000000, 0.125000, 0.125000, 0.109375]
 
 | Reaching ``High`` on the first step is impossible.
 | The probability of first reaching it on the second step is :math:`0.5 \times 0.25 = 0.125`.
 
+Last Visit Probabilities
+------------------------
+
+| First-passage probabilities tell us when traffic first reaches ``High``.
+| The **last visit probabilities** tell us when the last visit occurs within a given number of steps.
+| Starting from ``Low``, how likely is traffic to be ``High`` on step 3 or 4?
+
+Last visit probabilities can be computed as follows:
+
+.. code-block:: python
+
+   print(mc.last_visit_probabilities(4, 'High', 'Low'))
+
+The result is:
+
+.. code-block:: text
+
+   [0.640625, 0.000000, 0.046875, 0.093750, 0.218750]
+
+| The first entry is the probability of no visits to ``High`` during the four steps.
+| The remaining entries give the probabilities that the last visit occurs at steps 1 through 4.
+
+| Traffic first reaches ``High`` on step 2 with probability ``0.125``.
+| For this to be the last visit, traffic must move to ``Moderate`` on step 3 and stay below ``High`` on step 4.
+| The probability is therefore :math:`0.125 \times 0.50 \times 0.75 = 0.046875`.
+
+| Traffic can be ``High`` on both steps 3 and 4, but only one of them can be the last visit.
+| The probability of at least one visit during these two steps is therefore :math:`0.09375 + 0.21875 = 0.3125`.
+
 Commute Times
 -------------
 
-| The **commute time** between two states is the expected time to travel from one to the other and then return.
-| Unlike a hitting time, it describes a complete round trip.
+| So far, we have considered when traffic reaches ``High`` after starting from ``Low``.
+| How long does it take to reach ``High`` and then return to ``Low``?
+| The **commute time** between two states is the expected time to complete this round trip.
 
 PyDTMC can compute the mean commute time between two subsets of the state space:
 
