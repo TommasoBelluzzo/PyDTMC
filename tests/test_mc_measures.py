@@ -1574,3 +1574,53 @@ def test_time_relaxations(p, states, initial_distribution, time_points, value_me
 
     else:
         assert actual == expected
+
+
+def test_visit_count_probabilities(p, steps, targets, initial_status, value):
+
+    mc = _MarkovChain(p)
+
+    actual = mc.visit_count_probabilities(steps, targets, initial_status)
+    expected = _np.array(value, dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-5, atol=1e-8)
+    _npt.assert_allclose(_np.sum(actual), 1.0, rtol=1e-12, atol=0.0)
+
+
+def test_visit_count_probabilities_expected_visits():
+
+    p = [
+        [0.5, 0.25, 0.25, 0.0],
+        [0.0, 0.5, 0.25, 0.25],
+        [0.0, 0.0, 1.0, 0.0],
+        [0.0, 0.0, 0.0, 1.0]
+    ]
+
+    mc = _MarkovChain(p, ['Submitted', 'Review', 'Approved', 'Rejected'])
+
+    actual = mc.visit_count_probabilities(2, 'Review', 'Submitted')
+    expected = _np.array([0.625, 0.25, 0.125], dtype=float)
+
+    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=0.0)
+
+    steps = 10
+    initial_status = _np.array([0.5, 0.25, 0.25, 0.0], dtype=float)
+    probabilities = mc.visit_count_probabilities(steps, ['Submitted', 'Review'], initial_status)
+
+    actual = _np.dot(_np.arange(steps + 1), probabilities)
+    expected = _np.dot(initial_status, _np.sum(mc.expected_visits(steps)[:, :2], axis=1))
+
+    _npt.assert_allclose(actual, expected, rtol=1e-12, atol=0.0)
+
+
+def test_visit_count_probabilities_small_transition_probability():
+
+    for epsilon in [1e-6, 1e-10, 1e-12, 1e-16, 1e-18]:
+
+        p = [[1.0 - epsilon, epsilon], [0.0, 1.0]]
+        mc = _MarkovChain(p)
+
+        actual = mc.visit_count_probabilities(2, 1, 0)
+        expected = _np.array([(1.0 - epsilon)**2.0, (1.0 - epsilon) * epsilon, epsilon], dtype=float)
+
+        _npt.assert_allclose(actual, expected, rtol=1e-8, atol=0.0, err_msg=f'Epsilon: {epsilon}')

@@ -79,4 +79,5 @@ Instance Methods
       to_nth_order,
       to_subchain,
       transition_probabilities,
-      transition_probability
+      transition_probability,
+      visit_count_probabilities

@@ -78,7 +78,8 @@ __all__ = [
     'mc_time_correlations',
     'mc_time_relaxations',
     'mc_time_reversal',
-    'mc_topological_entropy'
+    'mc_topological_entropy',
+    'mc_visit_count_probabilities'
 ]
 
 
@@ -1857,7 +1858,7 @@ def mc_mixing_time(mc: _ct.tmc, cutoff: float, maximum_iterations: int) -> _ct.o
     if not mc.is_ergodic:
         return None
 
-    p, pi = _n.normalize_matrix(mc.p), mc.pi[0]
+    p, pi = mc.p, mc.pi[0]
     pt = _np.copy(p)
 
     for t in range(1, maximum_iterations + 1):
@@ -2117,7 +2118,7 @@ def mc_expected_rewards(mc: _ct.tmc, steps: int, rewards: _ct.tarray, discount_f
 
 def mc_expected_transitions(mc: _ct.tmc, steps: int, initial_distribution: _ct.tarray) -> _ct.tarray:
 
-    p = _n.normalize_matrix(mc.p)
+    p = mc.p
 
     mg_sum = _n.stochastic_matrix_geometric_sum(p, steps, 1.0)
     idist_sum = _np.dot(initial_distribution, mg_sum)
@@ -2135,9 +2136,7 @@ def mc_expected_visits(mc: _ct.tmc, steps: _ct.oint, discount_factor: float) -> 
 
     if steps is not None:
 
-        p = _n.normalize_matrix(p)
         mg_sum = _n.stochastic_matrix_geometric_sum(p, steps, discount_factor)
-
         ev = discount_factor * _np.dot(p, mg_sum)
 
         return ev
@@ -2232,6 +2231,37 @@ def mc_sojourn_times(mc: _ct.tmc, statistic: str) -> _ct.tarray:
         variance[positive] = (d / probabilities) / probabilities
 
     return variance
+
+
+def mc_visit_count_probabilities(mc: _ct.tmc, steps: int, targets: _ct.tlist_int, initial_status: _ct.tarray) -> _ct.tarray:
+
+    size = mc.size
+
+    if (steps == 0) or (len(targets) == size):
+
+        probabilities = _np.zeros(steps + 1, dtype=float)
+        probabilities[steps] = 1.0
+
+        return probabilities
+
+    p = mc.p
+
+    non_target = _np.setdiff1d(_np.arange(size, dtype=int), targets)
+
+    joint = _np.zeros((steps + 1, size), dtype=float)
+    joint[0, :] = initial_status
+
+    for step in range(1, steps + 1):
+
+        propagated = _np.dot(joint[:step, :], p)
+
+        joint[:step, non_target] = propagated[:, non_target]
+        joint[1:step+1, targets] = propagated[:, targets]
+        joint[0, targets] = 0.0
+
+    probabilities = _np.sum(joint, axis=1)
+
+    return probabilities
 
 
 # STATIONARY & ASYMPTOTIC ANALYSIS
