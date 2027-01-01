@@ -1970,10 +1970,9 @@ class MarkovChain(_bc.Model):
 
         | **Notes:**
 
-        - By default, the method returns a vector with one entry per starting state. Each entry gives the probability of reaching any state in the target set.
-        - With ``by_target=True``, the method returns a matrix with one row per starting state and one column per target.
-        - Each entry gives the probability that the chain reaches the corresponding target first. The row sums equal the entries of the default vector.
-        - Both rows and columns follow the order of the states in the Markov chain, regardless of the order in which the targets are supplied.
+        - By default, the method returns a vector of hitting probabilities, one per starting state.
+        - If **by_target** is :py:obj:`True`, the method returns a matrix of first-hit probabilities, with one row per starting state and one column per target.
+        - The columns follow the order of the target states in the Markov chain.
         - If the initial state belongs to the target set, it counts as the first target reached, even at 0 steps.
         - The method can also be accessed through the alias **hp**.
 
