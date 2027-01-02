@@ -6,7 +6,9 @@ __author__ = 'Tommaso Belluzzo'
 
 __all__ = [
     'ValidationError',
-    'HiddenMarkovModel', 'MarkovChain',
+    'MarkovChain',
+    'HiddenMarkovModel',
+    'MarkovPosteriorSamples',
     # Assessments
     'assess_change_point',
     'assess_hidden_states',
@@ -54,6 +56,10 @@ from pydtmc.markov_chain import (
 
 from pydtmc.hidden_markov_model import (
     HiddenMarkovModel
+)
+
+from pydtmc.markov_posterior_samples import (
+    MarkovPosteriorSamples
 )
 
 from pydtmc.assessments import (

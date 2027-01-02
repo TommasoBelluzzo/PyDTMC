@@ -87,6 +87,7 @@ __all__ = [
     'thmm_step', 'ohmm_step',
     'tmc_gen', 'omc_gen',
     'tmc_gen_x', 'omc_gen_x',
+    'tmps_stats', 'omps_stats',
     'tmsdec', 'omsdec',
     'tmsdec_int', 'omsdec_int',
     'tmsdec_str', 'omsdec_str',
@@ -385,6 +386,9 @@ omc_gen = _tp.Optional[tmc_gen]
 
 tmc_gen_x = _tp.Tuple[tarray, tlist_str]
 omc_gen_x = _tp.Optional[tmc_gen_x]
+
+tmps_stats = _tp.Dict[str, float | int | tarray]
+omps_stats = _tp.Optional[tmps_stats]
 
 tmsdec = _tp.Tuple[tarray, _tp.Union[tlists_int, tlists_str]]
 omsdec = _tp.Optional[tmsdec]
